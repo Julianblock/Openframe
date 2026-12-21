@@ -127,6 +127,7 @@ export type Session = {
   go: (page: string) => void
   seek: (n: number) => void
   time: number
+  preview: (a: Asset) => void
   add: (a: Asset) => void
   load: (r: Input) => void
   select: (ids: string[]) => void

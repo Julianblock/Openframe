@@ -93,6 +93,7 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
   }
   function move(e: PointerEvent, c: Clip, edge: string) {
     e.stopPropagation()
+    if(e.button!==0)return
     if (e.shiftKey) {
       select(selected.includes(c.id) ? selected.filter((i) => i !== c.id) : [...selected, c.id])
       return
@@ -131,6 +132,7 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
     window.addEventListener('pointerup', up, { once: true })
   }
   function scrub(e: PointerEvent<HTMLElement>) {
+    if(e.type==="pointerdown"&&e.button!==0)return
     if (e.type === 'pointermove' && !e.currentTarget.hasPointerCapture(e.pointerId)) return
     e.currentTarget.setPointerCapture(e.pointerId)
     seek(Math.max(0, frame((e.clientX - e.currentTarget.getBoundingClientRect().left) / px)))
@@ -276,6 +278,7 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
                       <button
                         type="button"
                         key={c.id}
+                        data-clip={c.id}
                         disabled={t.lock}
                         onClick={(e) => {
                           if (!e.detail) select([c.id])

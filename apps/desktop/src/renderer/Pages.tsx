@@ -165,7 +165,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     (filter === 'Favorites' && p.favorites.includes(a.id))),
               )
               .map((a) => (
-                <div key={a.id} className={'card ' + (list ? 'row' : '')}>
+                <div data-asset={a.id} key={a.id} className={'card ' + (list ? 'row' : '')}>
                   <button type="button" className="thumb" onClick={() => choose(a)}>
                     {a.kind === 'audio' ? <Wave a={a} /> : <img src={url(p, a, 'thumb.jpg')} alt={a.name} />}
                   </button>
