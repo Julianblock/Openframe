@@ -76,10 +76,10 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
       ) : (
         <>
           <div className="forms">
-            <label>
-              Make something
+            <div>
+              <b>Create</b>
               <span className="formatTabs">{[['Video','Text to video'],['Image','Text to image'],['Audio','Text to speech']].map(([name,mode])=><button type="button" aria-pressed={m.mode===mode} key={name} onClick={()=>s.load(preset(mode==='Text to video'?'fal-ai/veo3.1/fast':models.find(x=>x.mode===mode)!.id,r.prompt))}>{name}</button>)}</span>
-            </label>
+            </div>
             <label>
               Generation type
               <select

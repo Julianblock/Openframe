@@ -440,7 +440,7 @@ function Costs({ s }: { s: Session }) {
     </>
   )
 }
-export function Export({ s, close, flush }: { s: Session; close: () => void; flush: () => Promise<void> }) {
+export function Export({ s, close, flush,onRendered }: {onRendered:()=>void; s: Session; close: () => void; flush: () => Promise<void> }) {
   const [o, O] = useState<Options>({
       height: 1080,
       fps: 24,
@@ -461,7 +461,7 @@ export function Export({ s, close, flush }: { s: Session; close: () => void; flu
     try {
       await flush()
       const x = await api('render', { key: s.p.id, options: o })
-      if (x) close()
+      if (x) {onRendered();close()}
     } catch (e) {
       E(String(e))
     } finally {

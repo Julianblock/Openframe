@@ -453,3 +453,10 @@ dialog .connections {
 .connectionShortcut .mark{width:24px;height:24px}
 .connectionShortcut img{width:18px}
 .setup{grid-template-columns:minmax(0,1fr)}
+.practice{display:grid;grid-template-columns:24px 1fr 19px;text-align:left;white-space:normal;font-weight:650;color:var(--blue);background:var(--pale);padding:13px 14px}
+.practice small{font-weight:450;display:block;margin-top:3px}
+.lesson progress{width:100%;height:6px}
+.lesson h3{font-size:23px;line-height:1.14}
+.lesson p{font-size:14px}
+.formatTabs{margin-top:7px}
+@media(max-height:820px){.welcome section{padding-block:3vh}.launch{gap:9px}.launch .overline{margin-top:10px}.welcome .guide{padding:10px 5px}}

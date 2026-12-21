@@ -139,7 +139,7 @@ export function Credentials({init,refresh,focus,choose}:ConnectionsProps){
  {!groups.flat().length&&<p>No match. Clear the search or try a model name like Veo.</p>}
  </section>
 }
-export function Setup({init,refresh,focus,choose,providersOnly=false}:ConnectionsProps&{providersOnly?:boolean}){
+export function Setup({init,refresh,focus,choose,practice,providersOnly=false}:ConnectionsProps&{providersOnly?:boolean;practice:()=>void}){
  const [tab, T] = useState(providersOnly ? 1 : 0)
   return (
     <div className="setup">
@@ -152,7 +152,10 @@ export function Setup({init,refresh,focus,choose,providersOnly=false}:Connection
       </div>
       {tab === 0 ? (
         <>
-          <h3>Local workspace</h3>
+          <h3>Start here</h3>
+          <p>You can edit your own videos for free. Try cutting a sample movie first. To create new footage with AI, connect one account under API keys & models.</p>
+          <button type="button" className="primary" onClick={practice}>Make my first movie</button>
+          <h3>Where your files go</h3>
           <div className="row">
             <HardDrive />
             <small className="grow">{init.library}</small>
@@ -167,6 +170,8 @@ export function Setup({init,refresh,focus,choose,providersOnly=false}:Connection
               Change folder
             </button>
           </div>
+          <h3>Can this computer play and save movies?</h3>
+          <p>OpenFrame uses two free tools. FFmpeg makes the video and FFprobe checks it. If both have a check mark, you’re ready.</p>
           {init.binaries.map((v, i) => (
             <div className="row" key={i ? 'probe' : 'ff'}>
               {v && <Check />}
@@ -188,6 +193,7 @@ export function Setup({init,refresh,focus,choose,providersOnly=false}:Connection
         <Credentials focus={focus} choose={choose} init={init} refresh={refresh} />
       ) : (
         <>
+          <h3>Make a 12-second movie</h3><p>We’ll open a fresh practice project, cut a shot, put your title on screen and adjust the music. Your existing footage stays untouched.</p><button type="button" className="primary" onClick={practice}>Make my first movie</button>
           {tour.map(([title, detail]) => (
             <div key={title}>
               <b>{title}</b>
