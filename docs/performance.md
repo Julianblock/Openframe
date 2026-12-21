@@ -17,6 +17,8 @@ The installer fetches a fixed Git commit, builds a separate Python 3.12 environm
 3. Review the consent and license boxes. **Generate local voice** queues one request. Only one voice job runs at once. See **Queue** for status or cancellation. Synthesis may take minutes. The worker times out after 15 minutes.
 4. Listen to the synthetic take. **Insert take** adds it at the playhead. **Use for lip sync** selects it as replacement audio and sends nothing.
 
+![A local take generated from synthetic reference audio in Voice studio](voice.png)
+
 The worker prefers Apple MPS or CUDA when detected and otherwise runs on CPU. Set OPENFRAME_VOICE_CPU=1 before launch to force CPU. If synthesis fails, check your transcript and available memory and confirm FFmpeg can read the source. Use the same OPENFRAME_HOME for the installer and app. The default is ~/.openframe-studio. To uninstall, quit first and remove only the optional omnivoice and omnivoice-model subdirectories under engines. Existing reference recordings, takes and jobs remain in your library. The environment and model are separate from project archives.
 
 ## Match a performance
