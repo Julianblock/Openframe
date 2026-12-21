@@ -70,3 +70,12 @@ dialog .connections{padding:0;border:0}
 .estimate{background:var(--paper);border-left:3px solid var(--accent)}
 .take{display:grid;gap:12px;border-top:1px solid var(--border)}
 @media(max-width:1120px){.performance{grid-template-columns:1fr}.page{padding:20px}}
+.performance .audition{flex-wrap:nowrap}
+.audition input{flex:1;padding:0;box-shadow:none}
+.audition code{white-space:nowrap}
+.chatlog h3{font-size:19px;margin:6px 0}
+.chatlog>p{margin-bottom:16px}
+.binRows p{padding:10px}
+.chatting .timeline header{overflow-x:auto;overflow-y:hidden}
+.chatting .timeline header>*{flex-shrink:0}
+@media(max-width:1449px){.chatting .mediaBin{visibility:hidden}}

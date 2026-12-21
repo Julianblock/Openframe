@@ -1,5 +1,5 @@
 import {useState,useRef,useEffect} from 'react'
-import {Mic2,Plus,Play,Pause,RotateCcw,ArrowRight,Headphones} from 'lucide-react'
+import {Plus,Play,Pause,RotateCcw,ArrowRight} from 'lucide-react'
 import {api,type Asset,type Session,type Input,models,model,field,url,money,validate} from './shared.js'
 import {Wave} from './Timeline.js'
 import {Mark} from './Connections.js'
@@ -12,8 +12,8 @@ export function Performance({s,voice,r,importMedia}:{s:Session;voice:boolean;r:I
  const a=sounds.find(x=>x.id===sound)||sounds[0],v=videos.find(x=>x.id===film)||videos[0]
  const [which,W]=useState(voice?'omnivoice':returning?r.model:'sync-3'),m=model(which)
  const [start,S]=useState(voice&&returning?r.audioIn||0:0),[offset,O]=useState(0),[length,L]=useState(returning?r.sampleLength||5:5)
- const [transcript,R]=useState(voice&&returning?r.transcript||'':''),[text,T]=useState(voice&&returning?r.prompt:''),[target,D]=useState(''),[steps,Q]=useState<16|32|48>(32)
- const [consent,C]=useState(false),[nc,N]=useState(false),[occlusion,K]=useState(true),[busy,B]=useState(''),[at,P]=useState(0),[playing,H]=useState(false)
+ const [transcript,R]=useState(voice&&returning?r.transcript||'':''),[text,T]=useState(voice&&returning?r.prompt:''),[target,D]=useState(returning&&r.targetSeconds?String(r.targetSeconds):''),[steps,Q]=useState<16|32|48>(returning?r.steps||32:32)
+ const [consent,C]=useState(false),[nc,N]=useState(false),[occlusion,K]=useState(returning?r.occlusion??true:true),[busy,B]=useState(''),[at,P]=useState(0),[playing,H]=useState(false)
  const [note,E]=useState(''),[submitted,J]=useState('')
  const soundRef=useRef<HTMLAudioElement>(null),videoRef=useRef<HTMLVideoElement>(null)
  const max=Math.max(0,Math.min(voice?20:60,(a?.duration||0)/1000-start,voice?Infinity:(v?.duration||0)/1000-offset))
@@ -26,7 +26,7 @@ export function Performance({s,voice,r,importMedia}:{s:Session;voice:boolean;r:I
  if(videoRef.current)videoRef.current.currentTime=offset+t
  P(t)
  }
- useEffect(()=>{stop();seek(0);C(false);E('')},[a?.id,v?.id,start,offset,len])
+ useEffect(()=>{stop();seek(0);C(false);E('')},[a?.id,v?.id,start,offset,len,which])
  useEffect(()=>{
  if(!playing)return
  let frame:number
@@ -46,6 +46,7 @@ export function Performance({s,voice,r,importMedia}:{s:Session;voice:boolean;r:I
  }
  const ready=s.init.configured.includes(m.provider)
  async function submit(){
+ if(busy)return
  if(!ready){s.go('Provider Integrations');return}
  B(voice?'Preparing reference…':'Preparing matched segments…');E('');stop()
  try{
@@ -71,7 +72,7 @@ export function Performance({s,voice,r,importMedia}:{s:Session;voice:boolean;r:I
  {v?<video muted playsInline ref={videoRef} src={url(s.p,v)} aria-label="Timing preview"/>:<div className="noSource">Import a performance with a clearly visible face.</div>}</>}
  <label>{voice?'Voice reference':'Replacement audio'}<select {...field(a?.id||'',A)}>{!a&&<option>Import audio</option>}{sounds.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
  {a?<><audio ref={soundRef} src={url(s.p,a)}/><div className="scope"><Wave a={a}/><div style={{left:100*start*1000/a.duration+'%',width:100*len*1000/a.duration+'%'}}><i style={{left:(len?100*at/len:0)+'%'}}/></div></div>
- <div className="row"><button type="button" title="Preview from start" onClick={()=>seek(0)}><RotateCcw/></button><button type="button" className="play" title="Play selected range" onClick={play} disabled={!len}>{playing?<Pause/>:<Play/>}</button>
+ <div className="row audition"><button type="button" title="Preview from start" onClick={()=>seek(0)}><RotateCcw/></button><button type="button" className="play" title="Play selected range" onClick={play} disabled={!len}>{playing?<Pause/>:<Play/>}</button>
  <input aria-label="Audition position" type="range" min={0} max={len} step={.01} value={Math.min(len,at)} onChange={e=>seek(+e.target.value)}/><code>{at.toFixed(2)} / {len.toFixed(2)}s</code></div></>:<p>Import a clean recording to get started.</p>}
  <div className="row">{!voice&&<label>Video in · s<input type="number" min={0} step={.04} value={offset} onChange={e=>O(Math.max(0,+e.target.value))}/></label>}
  <label>Audio in · s<input type="number" min={0} step={.04} value={start} onChange={e=>S(Math.max(0,+e.target.value))}/></label>
@@ -79,7 +80,7 @@ export function Performance({s,voice,r,importMedia}:{s:Session;voice:boolean;r:I
  {len<length&&<small>Range limited to {len.toFixed(2)} seconds by source length or model limit.</small>}
  {voice?<><label>Exact words in the selected recording<textarea rows={3} placeholder="Transcribe only the highlighted speech…" {...field(transcript,R)}/></label><small>Use 3–20 seconds from one consenting speaker. Avoid music and overlapping dialogue.</small></>:<>
  <div className="row"><button className="outline" type="button" onClick={()=>L(3)}>3 s test</button><button className="outline" type="button" onClick={()=>L(max)}>Match shorter source</button><button type="button" onClick={()=>s.go('Voice')}>Create a voice →</button></div>
- <p>Use isolated vocals for singing. Preview the two sources together and adjust the in points by 40 ms per frame. Only the chosen range is prepared at 25 fps.</p></>}
+ <p>Use one clearly visible face and isolated vocals for singing. Preview the two sources together and adjust the in points by 40 ms per frame. Only the chosen range is prepared at 25 fps.</p></>}
  </section>
  <section><div className="row"><Mark name={m.provider}/><div><b>{m.provider}</b><small>{voice?'On device · No provider fee':'Cloud · Billable video generation'}</small></div></div>
  {voice?<><label>New dialogue<textarea rows={4} maxLength={600} placeholder="Write the new performance…" {...field(text,T)}/></label>

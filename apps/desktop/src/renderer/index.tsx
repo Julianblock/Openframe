@@ -99,6 +99,7 @@ function App() {
     [r, R] = useState<Input>(preset()),
     [query, F] = useState(''),
     [chat,Chat]=useState(false),[tour,TourOpen]=useState(false),[menu,MenuOpen]=useState<Context>(),[preview,Preview]=useState<Asset>(),[take,Take]=useState<Input>(preset()),
+    [width,Width]=useState(innerWidth),
     [layout, L] = useState<number[]>(JSON.parse(localStorage.layout || '[298,285,222]'))
   const history = useRef<Project[]>([]),
     redo = useRef<Project[]>([]),
@@ -166,10 +167,12 @@ function App() {
       const a = await api('init')
       I(a)
     })()
+    const measure=()=>Width(innerWidth)
+    window.addEventListener('resize',measure)
     const interval = setInterval(() => {
       if (current.current) void refresh()
     }, 3500)
-    return () => clearInterval(interval)
+    return () => {clearInterval(interval);window.removeEventListener('resize',measure)}
   }, [])
   function persist(next: Project) {
     P(next)
@@ -257,7 +260,7 @@ function App() {
     select: Q,
     scene,
     setScene: N,
-    preview:Preview,openExport: () => {
+    preview:(asset)=>{H(false);Preview(asset)},openExport: () => {
       H(false)
       D('Export')
     },
@@ -391,7 +394,7 @@ function App() {
         </section>
       </div>}
       {p && init && (
-        <div className={'app'+(chat?' chatting':'')} role="application" aria-label="Production workspace" onContextMenu={e=>editorMenu(e,s,MenuOpen,importMedia,toggle)}>
+        <div className={'app'+(chat?' chatting':'')} role="application" aria-label="Production workspace" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('dialog'))editorMenu(e,s,MenuOpen,importMedia,toggle)}}>
           <nav>
             <div className="navlist">
               {pages.map((name,i)=>{
@@ -456,7 +459,7 @@ function App() {
               <div
                 className="workspace"
                 style={{
-                  gridTemplateColumns: (chat && innerWidth<1360?'0px 0px ':layout[2]+'px 4px ')+'minmax(0,1fr) 4px ' + layout[0] + 'px',
+                  gridTemplateColumns: (chat && width<1450?'0px 0px ':layout[2]+'px 4px ')+'minmax(0,1fr) 4px ' + layout[0] + 'px',
                   gridTemplateRows: 'minmax(0,1fr) 5px min(' + layout[1] + 'px,45vh)',
                 }}
               >
