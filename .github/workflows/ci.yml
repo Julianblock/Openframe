@@ -20,6 +20,7 @@ jobs:
       - run: npm test
       - run: node scripts/mcp-test.mjs
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/e2e.mjs
+      - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/first-movie.mjs
   compile:
     strategy:
       matrix:
