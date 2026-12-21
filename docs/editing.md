@@ -2,10 +2,16 @@
 
 ## Offline rehearsal
 
-1. Select **Open offline demo** on first launch, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
+1. Select **Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
 2. Play the program. Select a clip, scrub the ruler and press S. Drag either edge or enter millisecond bounds under Clip. Undo and redo with the toolbar.
 3. Use **Studio → Generate → Simulated image**. Enter a description and generate a fixture. The illustration is predetermined. Compare two results using Preview in the queue or library. Choose Add to timeline at the current playhead.
 4. Choose **Export**, select 360 for a quick MP4, and pick a fresh filename. A successful render opens its containing folder. See Settings for history. Use **Projects → Export portable project** for a file containing editable data and originals.
+
+## Find your way
+
+Open **Setup** from the navigation rail at any time. Essentials reports FFmpeg support and lets you choose a storage folder. First edit explains six steps. Start the guided tour inside a project to see the controls in place. The launch screen always offers setup and an optional offline demo. The Color button selects an interface palette. Daylight is the default. Iris is an opt-in purple palette. Your choice persists without changing project media.
+
+Open **Assistant** and try “Open storyboard”, “Go to 2 seconds”, “Summarize my project” or “Split selected clip”. Review and apply edits explicitly. These are local commands. For open-ended conversation, choose Chat model and enter a locally installed Ollama tag. Each model request requires confirmation and includes recent chat. Closing the dock clears the conversation. The model tag persists. Model responses cannot execute actions.
 
 ## Controls
 
@@ -13,13 +19,15 @@
 |---|---|
 | Cmd/Ctrl K | Workspace search |
 | Space, left, right | Toggle playback or step a 24 fps frame with focus outside form controls |
+| Cmd/Ctrl D | Duplicate into available space |
+| Cmd/Ctrl / | Toggle the assistant |
 | Shift click | Add or remove a clip from selection |
 | S | Split selected clips under playhead |
 | Backspace or Delete | Delete selected clips |
 | Shift Delete | Ripple later clips on the same tracks |
 | Cmd/Ctrl Z, Cmd/Ctrl Shift Z | Undo, redo outside text inputs |
 
-Drag from the Studio Media tab to a compatible unlocked track. Click a bin item for keyboard-accessible insertion at the playhead. Move between tracks in clip properties. Drag dividers to resize panels. Color controls at the foot of navigation switch palettes and pause motion. The app honors system reduced motion.
+Drag from Project media to a compatible unlocked track. Click a bin item to preview it and access Insert at playhead. Right-click a clip to split or trim under the pointer. Right-click a lane to mute, solo or lock. Right-click a source to reveal it, insert it or send it to the recording workspace. Move between tracks in clip properties. Drag dividers to resize panels. Color controls at the foot of navigation switch palettes and pause motion. The app honors system reduced motion.
 
 ## Performance and music
 
@@ -27,7 +35,7 @@ Import a song and footage. Select the song in Audio, detect transients if desire
 
 Import timed lyrics as SRT or WebVTT, or enter a line at the playhead. Select text clips to edit timing, font size and content. Export separate subtitles from Audio. Keep burned lines short. Long-form wrapping, overlapping subtitle layout and complex markup are limited.
 
-For lip sync, open Audio → Open lip sync. Select video and audio, prepare matching segments with the start and length controls and review each source. The segment buttons create new local MP4 or WAV files. Until clicked, the full selected file will be sent. Check permission, source lengths and current provider rates. Submit only with an authorized Sync account. Compare the result with the source before inserting. Mute duplicated score or voice audio as needed.
+See [Recording and sync](performance.md) to clone an authorized voice locally, audition a replacement vocal or prepare a short matched pair for Sync Labs.
 
 ## Planning
 

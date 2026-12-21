@@ -6,7 +6,7 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 ![OpenFrame Studio running on macOS with the Beyond the Ridge demo](docs/studio.png)
 
-**0.1 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.2 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Select **Open offline demo**. Scrub the ruler, select a shot, press S to split, then trim a clip edge. Click **Export**, choose MP4 and a new destination. The demo history and the built-in image fixture are explicitly simulated. No API request or API key is needed.
+The launch desk appears on every start. Choose **Setup & tutorial** to check storage and FFmpeg, or **Continue** to resume your last project. Select **Open offline demo** to explore. Scrub the ruler, select a shot, press S to split, then trim a clip edge. Click **Export**, choose MP4 and a new destination. The demo history and the built-in image fixture are explicitly simulated. No API request or API key is needed.
 
 ![First launch and media setup](docs/welcome.png)
 
@@ -25,9 +25,13 @@ Select **Open offline demo**. Scrub the ruler, select a shot, press S to split, 
 
 - Draft a scene in Script, split it into a storyboard and attach reusable person and location references. Choose **Compose shot** to review the generated prompt.
 - Compare model capabilities and estimates. Use your own credentials and approve outgoing jobs individually. Downloaded takes stay on disk.
-- Browse media, compare two takes and drag from Studio's Media tab to the timeline. Layer images, video, titles and sound. Trim, move, split, change speed, adjust levels and fade.
+- Browse media, compare two takes and drag from the Project media bin to the timeline. Layer images, video, titles and sound. Trim, move, split, change speed, adjust levels and fade.
+- Right-click clips, track lanes, footage or the preview for contextual tools. Ask the docked Assistant to navigate, seek, summarize the cut or propose an edit. Use **Setup → Start guided tour** for a walkthrough.
+- Record a new line with optional local [OmniVoice voice cloning](docs/performance.md). The pretrained model is for noncommercial use only.
 - Analyze a song for transients, correct markers, assemble a rough cut and add timed lyrics. Prepare short MP4 and WAV segments for lip sync.
-- Switch palettes, pause decorative motion, resize the workspace or press Cmd/Ctrl K to navigate. Save an editable archive with source media.
+- Choose from 12 palettes, pause decorative motion, resize the workspace or press Cmd/Ctrl K to navigate. Save an editable archive with source media.
+
+![Assistant navigating the demo](docs/assistant.png)
 
 ![Storyboard with original key art and CC0 landscape footage](docs/storyboard.png)
 
@@ -40,12 +44,15 @@ Select **Open offline demo**. Scrub the ruler, select a shot, press S to split, 
 | Demo | Offline illustrative fixture | Desktop and CLI tested |
 | fal.ai | FLUX, Kontext, Wan, Veo references, Stable Audio | Mocked |
 | Replicate | FLUX schnell | Mocked |
-| Sync Labs | Lipsync 2 multipart upload | Mocked |
+| OmniVoice | Optional local voice cloning with consent and CC BY-NC weights | Tested on Apple Silicon with a synthetic reference |
+| Sync Labs | Lipsync 2, Lipsync 2 Pro and Sync 3 | Timing preview and local preparation tested, cloud mocked |
 | Google Vertex AI | Imagen 4 Fast | Mocked |
 | ElevenLabs | Multilingual v2 speech | Mocked |
-| ComfyUI, Ollama and local HTTP | Basic image graph, next scene and custom PNG/JPEG response | Mocked |
+| ComfyUI, Ollama and local HTTP | Basic image graph, next scene, assistant replies and custom PNG/JPEG response | Mocked |
 
-In **Provider Integrations** select a temporary key file using the native picker. OS-backed encryption is required. Keep private media out of cloud prompts unless you have permission. The app adds no markup. Estimates are local reservations, not bills. Check the provider rate and account before confirming. [Setup, official API links and limitations](docs/providers.md).
+![Provider setup and key import](docs/connections.png)
+
+In **Setup → API keys & models** select a temporary key file using the native picker. OS-backed encryption is required. Keep private media out of cloud prompts unless you have permission. The app adds no markup. Estimates are local reservations, not bills. Check the provider rate and account before confirming. [Setup, official API links and limitations](docs/providers.md).
 
 ## Development
 
