@@ -1,6 +1,6 @@
 import type { Input, Asset, Job, Project } from '../core/schema.js'
 export const providers = [
-  'Demo',
+  'Demo','Gemini','OpenAI','Runway',
   'fal.ai',
   'Replicate',
   'Sync Labs',
@@ -27,6 +27,7 @@ export interface Model {
   cancel?: boolean
   output: Asset['kind']
   async?: boolean
+  videoRate?:{silent:number;audio?:number;quality:string}
   syncRange?: [number, number]
 }
 const fal = (
@@ -51,6 +52,16 @@ const fal = (
   ...options,
 })
 const wan = 'USD 0.04 / 0.06 / 0.08 per second at 480 / 580 / 720p, 16 fps'
+function videoRate(silent:number,audio?:number,quality='720p'){
+return {ratio:true,videoRate:{silent,audio,quality},unit:quality+' · USD '+silent+'/s'+(audio===undefined?'':' · '+audio+'/s with sound')}
+}
+function runway(id:string,title:string,silent:number,audio?:number,quality='720p'):Model{
+ return {id,provider:'Runway',title,mode:'Text to video',refs:[],output:'video',async:true,cancel:true,docs:'https://docs.dev.runwayml.com/guides/pricing/',...videoRate(silent,audio,quality)}
+}
+function veo(path:string,title:string,silent:number,audio:number,image=false){
+ const rate=videoRate(silent,audio)
+ return fal(path,title,image?'Image to video':'Text to video',image?['image']:[],'video',rate.unit,rate)
+}
 export const models: Model[] = [
   {
     id: 'demo',
@@ -144,6 +155,22 @@ export const models: Model[] = [
   ),
   fal('wan/v2.7/edit-video', 'Wan 2.7', 'Video to video', ['video'], 'video', '2 s at 720p · USD 0.10/s'),
   {
+    id:'gemini-omni-1.2-flash',title:'Omni Flash 1.2',provider:'Gemini',mode:'Text to video',refs:[],output:'video',unit:'Automatic length with audio · variable cost',docs:'https://ai.google.dev/gemini-api/docs/omni'
+  },
+  {id:'gemini-nano-banana-3',title:'Nano Banana 3',provider:'Gemini',mode:'Text to image',refs:[],output:'image',unit:'Token-based · variable cost',docs:'https://ai.google.dev/gemini-api/docs/image-generation'},
+  ...['flare','sunburst'].map((name):Model=>({id:'gpt-image-2.6-'+name,provider:'OpenAI',title:'GPT Image 2.6 '+(name==='flare'?'Flare':'Sunburst'),mode:'Text to image',refs:[],output:'image',unit:'Token-based · variable cost',docs:'https://developers.openai.com/api/docs/guides/image-generation'})),
+  veo('veo3.1/fast','Veo 3.1 Fast',.10,.15),
+  veo('veo3.1','Veo 3.1',.20,.40),
+  veo('veo3.1/image-to-video','Veo 3.1',.20,.40,true),
+  runway('gen4.5','Gen-4.5',.12),
+  runway('veo3.1','Veo 3.1',.20,.40),
+  runway('veo3.1_fast','Veo 3.1 Fast',.10,.15),
+  runway('kling3.0_standard','Kling 3 Standard',.09,.13),
+  runway('kling3.0_pro','Kling 3 Pro',.12,.17,'1080p'),
+  runway('seedance2','Seedance 2',.30,.30),
+  runway('seedance2_fast','Seedance 2 Fast',.24,.24),
+  runway('wan3','Wan 3',.10,.10),
+  {
     id: 'comfy',
     provider: 'ComfyUI',
     title: 'Local graph',
@@ -203,6 +230,7 @@ export const money = (n: number | null) => (n === null ? 'Unknown' : '$' + Numbe
 export function estimate(r: Input): number | null {
   const m = model(r.model)
   if (m.provider === 'Demo' || m.provider === 'ComfyUI' || m.provider === 'OmniVoice') return 0
+  if(m.videoRate) return Math.round((r.seconds??6)*(r.soundtrack?m.videoRate.audio??m.videoRate.silent:m.videoRate.silent)*100)/100
   if (m.syncRange && r.sampleLength) return m.syncRange[1] * r.sampleLength
   if (m.mode === 'Reference to video') return 3.2
   if (m.mode === 'Video to video') return 0.2
@@ -218,8 +246,15 @@ export function estimate(r: Input): number | null {
     )[m.id] ?? null
   )
 }
+function compatible(m:Model,r:Input){
+ if(r.seconds!==undefined&&!m.videoRate)return false
+ if(r.soundtrack!==undefined&&m.videoRate?.audio===undefined)return false
+ return !(m.videoRate&&r.ratio==='1:1')
+}
 export function validate(r: Input, assets: Asset[]) {
   const m = model(r.model)
+  if(m.provider==='Runway'&&r.prompt.length>1000)throw Error('Shorten the description to 1,000 characters for Runway.')
+  if(!compatible(m,r))throw Error('Choose a supported duration, framing and audio option.')
   if (m.mode !== 'Lip sync' && !r.prompt.trim()) throw Error('Enter a prompt')
   if (
     m.refs.length !== r.refs.length ||
@@ -305,7 +340,7 @@ export function route(
           ? p.favorites.includes(m.id)
           : true,
     )
-    .filter((m) => (!r.ratio || m.ratio) && (!r.resolution || m.wan) && (r.seed == null || m.seed))
+    .filter((m)=>compatible(m,r)).filter((m) => (!r.ratio || m.ratio) && (!r.resolution || m.wan) && (r.seed == null || m.seed))
     .map((m) => ({ model: m, estimate: estimate({ ...r, model: m.id }) }))
     .filter((x) => {
       try {

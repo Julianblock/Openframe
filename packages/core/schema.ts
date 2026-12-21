@@ -46,6 +46,8 @@ export const scene = z.object({ id: uid, title: line, shots: z.array(shot) })
 export const jobInput = z.object({
   model: line,
   negative: line.optional(),
+  seconds:z.union([z.literal(4),z.literal(6),z.literal(8)]).optional(),
+  soundtrack:z.boolean().optional(),
   frames: z.int().min(17).max(161).optional(),
   resolution: z.enum(['480p', '580p', '720p']).optional(),
   prompt: z.string().max(8000),
