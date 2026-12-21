@@ -118,7 +118,7 @@ export class Queue {
     }
     try {
       const local = j.input.model === 'omnivoice'
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(local ? 900000 : 180000)])
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(local ? 900000 : model(j.input.model).provider==='Gemini'?600000:180000)])
       const client = this.client(j, signal)
       save(j.external || local ? 'Running' : 'Uploading')
       const result = local
@@ -139,7 +139,7 @@ export class Queue {
         save('Submitted')
       } else if ('pending' in result) {
         j.tries = 0
-        this.next.set(j.id, Date.now() + 3000)
+        this.next.set(j.id, Date.now() + (model(j.input.model).provider==='Runway'?5000:3000))
         save('Running')
       } else if ('failed' in result) {
         j.error = 'Provider rejected or failed the job'

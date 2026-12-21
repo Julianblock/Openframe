@@ -22,11 +22,12 @@ export function adapter(
     m = model(r.model),
     provider = m.provider
   const comfy = 'http://127.0.0.1:8188'
+  const runway='https://api.dev.runwayml.com/v1'
   const rep = 'https://api.replicate.com/v1',
     fal = 'https://queue.fal.run/',
     sync = 'https://api.sync.so/v2/generate'
   const headers: Record<string, string> =
-    provider === 'Sync Labs'
+    provider==='Runway'?{Authorization:'Bearer '+key,'X-Runway-Version':'2024-11-06'}:provider==='Gemini'?{'x-goog-api-key':key,'Api-Revision':'2026-05-20'}: provider === 'Sync Labs'
       ? { 'x-api-key': key }
       : provider === 'ElevenLabs'
         ? { 'xi-api-key': key }
@@ -56,7 +57,7 @@ export function adapter(
     return { external: x }
   }
   const ref = job.external,
-    base =
+    base =provider==='Runway'?runway+'/tasks/'+ref:
       provider === 'fal.ai'
         ? fal + m.id.split('/').slice(0, 2).join('/') + '/requests/' + ref
         : provider === 'Replicate'
@@ -65,6 +66,21 @@ export function adapter(
   return {
     async submit() {
       switch (provider) {
+        case 'OpenAI':{
+          const result=await json('https://api.openai.com/v1/images/generations',{model:m.id,prompt:r.prompt})
+          return decoded(result.data?.[0]?.b64_json)
+        }
+        case 'Gemini':{
+          const result=await json('https://generativelanguage.googleapis.com/v1beta/interactions',{model:m.id,input:r.prompt})
+          if(result.status!=='completed'||!Array.isArray(result.steps))throw Error('Invalid response')
+          const output=result.steps.filter((v:{type:string})=>v.type==='model_output').flatMap((v:{content:unknown[]})=>v.content)
+          return decoded(output.find((v:{type:string})=>v?.type===m.output)?.data)
+        }
+        case 'Runway':{
+          const landscape=r.ratio!=='9:16'
+          const ratio=m.videoRate?.quality==='1080p'?(landscape?'1920:1080':'1080:1920'):(landscape?'1280:720':'720:1280')
+          return accepted((await json(runway+'/text_to_video',{model:m.id,promptText:r.prompt,duration:r.seconds??6,ratio,audio:m.videoRate?.audio===undefined?undefined:!!r.soundtrack})).id)
+        }
         case 'OmniVoice':
           throw Error('Use the desktop voice worker')
         case 'Demo':
@@ -144,7 +160,7 @@ export function adapter(
         [
           'IN_QUEUE',
           'IN_PROGRESS',
-          'PENDING',
+          'PENDING','THROTTLED',
           'PROCESSING',
           'RUNNING',
           'starting',
@@ -154,7 +170,7 @@ export function adapter(
         ].includes(status.status)
       )
         return { pending: true }
-      if (!['COMPLETED', 'succeeded'].includes(status.status)) throw Error('Unknown response')
+      if (!['COMPLETED','SUCCEEDED', 'succeeded'].includes(status.status)) throw Error('Unknown response')
       const data = provider === 'fal.ai' ? await json(base) : status
       const url =
         data.images?.[0]?.url ??
@@ -167,9 +183,16 @@ export function adapter(
     },
     async cancel() {
       if (!m.cancel || !ref) throw Error('Cancellation unavailable')
+      if(provider==='Runway'){const res=await request(base,{method:'DELETE',headers,signal,redirect:'error'});if(!res.ok)throw Error('Cancel rejected');return}
       await send(base + '/cancel', undefined, provider === 'fal.ai' ? 'PUT' : 'POST')
     },
   }
+}
+function decoded(data:unknown):Result{
+ if(typeof data!=='string'||!data.length||data.length%4===1||/[^a-zA-Z0-9=+/]/.test(data))throw Error('Invalid response')
+ const buffer=Buffer.from(data,'base64')
+ if(!buffer.length)throw Error('Invalid response')
+ return {data:buffer}
 }
 async function falInput(m: Model, j: Job, paths: string[], signal: AbortSignal) {
   const { prompt, seed, ratio = '16:9', negative, frames, resolution } = j.input
@@ -197,6 +220,7 @@ async function falInput(m: Model, j: Job, paths: string[], signal: AbortSignal) 
       resolution: '720p',
     }
   const image_url = paths.length ? await png(paths[0]) : undefined
+  if(m.videoRate)return {prompt,image_url,aspect_ratio:ratio,duration:(j.input.seconds??6)+'s',generate_audio:!!j.input.soundtrack,resolution:'720p'}
   if (m.wan)
     return {
       prompt,
