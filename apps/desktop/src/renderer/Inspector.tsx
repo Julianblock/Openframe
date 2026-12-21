@@ -41,11 +41,13 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
   const update = (a: Partial<Input>) => set({ ...r, ...a })
   const latest = snap.jobs[0],
     result = snap.assets.find((a) => a.id === latest?.asset)
-  function chooseMode(mode:string){
-    const matches=models.filter(x=>x.mode===mode)
-    const preferred=matches.find(x=>s.init.configured.includes(x.provider)&&x.provider!=='Local HTTP')
-    const defaultKey=mode==='Text to video'?'fal-ai/veo3.1/fast':matches[0].id
-    s.load(preset(preferred?.id||defaultKey,r.prompt))
+  function chooseMode(mode: string) {
+    const matches = models.filter((x) => x.mode === mode)
+    const preferred = matches.find(
+      (x) => s.init.configured.includes(x.provider) && x.provider !== 'Local HTTP',
+    )
+    const defaultKey = mode === 'Text to video' ? 'fal-ai/veo3.1/fast' : matches[0].id
+    s.load(preset(preferred?.id || defaultKey, r.prompt))
   }
   async function submit() {
     if (!s.init.configured.includes(m.provider)) {
@@ -84,15 +86,26 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
           <div className="forms">
             <div>
               <b>Create</b>
-              <span className="formatTabs">{[['Video','Text to video'],['Image','Text to image'],['Audio','Text to speech']].map(([name,mode])=><button type="button" aria-pressed={m.mode===mode} key={name} onClick={()=>chooseMode(mode)}>{name}</button>)}</span>
+              <span className="formatTabs">
+                {[
+                  ['Video', 'Text to video'],
+                  ['Image', 'Text to image'],
+                  ['Audio', 'Text to speech'],
+                ].map(([name, mode]) => (
+                  <button
+                    type="button"
+                    aria-pressed={m.mode === mode}
+                    key={name}
+                    onClick={() => chooseMode(mode)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </span>
             </div>
             <label>
               Generation type
-              <select
-                {...field(m.mode, (mode) =>
-                  chooseMode(mode),
-                )}
-              >
+              <select {...field(m.mode, (mode) => chooseMode(mode))}>
                 {[...new Set(models.map((x) => x.mode))].map((t) => (
                   <option key={t}>{t}</option>
                 ))}
@@ -110,9 +123,49 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   ))}
               </select>
             </label>
-            {m.provider==='Demo'?<button type="button" className="outline" onClick={()=>s.openProviders()}>Connect an API key</button>:<button type="button" className="connectionShortcut" onClick={()=>s.openProviders(m.provider)}><Mark name={m.provider}/>{m.provider}<span>{s.init.configured.includes(m.provider)?'Manage →':'Add key →'}</span></button>}
-            {m.videoRate&&<div className="row"><label>Length<select aria-label="Video length" value={r.seconds??6} onChange={e=>update({seconds:Number(e.target.value) as 4|6|8})}>{[4,6,8].map(n=><option key={n} value={n}>{n} seconds</option>)}</select></label>
-            {m.videoRate.audio!==undefined&&<label className="row"><input type="checkbox" checked={!!r.soundtrack} onChange={e=>update({soundtrack:e.target.checked})}/>Sound</label>}</div>}
+            {m.provider === 'Demo' ? (
+              <button type="button" className="outline" onClick={() => s.openProviders()}>
+                Connect an API key
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="connectionShortcut"
+                onClick={() => s.openProviders(m.provider)}
+              >
+                <Mark name={m.provider} />
+                {m.provider}
+                <span>{s.init.configured.includes(m.provider) ? 'Manage →' : 'Add key →'}</span>
+              </button>
+            )}
+            {m.videoRate && (
+              <div className="row">
+                <label>
+                  Length
+                  <select
+                    aria-label="Video length"
+                    value={r.seconds ?? 6}
+                    onChange={(e) => update({ seconds: Number(e.target.value) as 4 | 6 | 8 })}
+                  >
+                    {[4, 6, 8].map((n) => (
+                      <option key={n} value={n}>
+                        {n} seconds
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {m.videoRate.audio !== undefined && (
+                  <label className="row">
+                    <input
+                      type="checkbox"
+                      checked={!!r.soundtrack}
+                      onChange={(e) => update({ soundtrack: e.target.checked })}
+                    />
+                    Sound
+                  </label>
+                )}
+              </div>
+            )}
             {m.provider === 'Demo' && (
               <small>Free practice image. Choose Video above to make a movie from your description.</small>
             )}
@@ -286,7 +339,7 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   Aspect
                   <select {...field(r.ratio || '', (ratio) => update({ ratio: ratio || undefined }))}>
                     <option value={''}>Default</option>
-                    {(m.videoRate?['16:9','9:16']:['16:9', '9:16', '1:1']).map((t) => (
+                    {(m.videoRate ? ['16:9', '9:16'] : ['16:9', '9:16', '1:1']).map((t) => (
                       <option key={t}>{t}</option>
                     ))}
                   </select>

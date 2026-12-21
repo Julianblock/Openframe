@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { ArrowUp, X, SlidersHorizontal } from 'lucide-react'
-import { type Provider,type Session, api, field, tc, duration, placement, id } from './shared.js'
+import { type Provider, type Session, api, field, tc, duration, placement, id } from './shared.js'
 import { modify } from './Timeline.js'
 import { Mark } from './Connections.js'
 type Message = { self?: boolean; text: string; action?: string; clip?: string; before?: string; at?: number }
@@ -104,18 +104,39 @@ export function Assistant({
       )
       return
     }
-    const providers:[RegExp,Provider,string][]=[
-      [/open\s?ai|chatgpt|sora/i,'OpenAI','Use a platform API key for still images. Sora was retired. Choose Veo or Omni Flash for video.'],
-      [/gemini|nano banana|google ai studio|omni flash/i,'Gemini','Use a Google AI Studio key for Omni Flash video or Nano Banana images.'],
-      [/runway|kling|seedance/i,'Runway','Use a Runway developer key for Gen-4.5, Kling, Seedance, Wan or Veo.'],
-      [/veo|fal\.ai|\bwan\b/i,'fal.ai','Veo and Wan are available through fal.ai or Runway. Choose Video in Generate to see both options.'],
-      [/elevenlabs/i,'ElevenLabs','Paste the ElevenLabs key here and use an authorized voice ID in Generate.'],
-      [/sync labs/i,'Sync Labs','Connect your Sync Labs account here for lip sync.']
+    const providers: [RegExp, Provider, string][] = [
+      [
+        /open\s?ai|chatgpt|sora/i,
+        'OpenAI',
+        'Use a platform API key for still images. Sora was retired. Choose Veo or Omni Flash for video.',
+      ],
+      [
+        /gemini|nano banana|google ai studio|omni flash/i,
+        'Gemini',
+        'Use a Google AI Studio key for Omni Flash video or Nano Banana images.',
+      ],
+      [
+        /runway|kling|seedance/i,
+        'Runway',
+        'Use a Runway developer key for Gen-4.5, Kling, Seedance, Wan or Veo.',
+      ],
+      [
+        /veo|fal\.ai|\bwan\b/i,
+        'fal.ai',
+        'Veo and Wan are available through fal.ai or Runway. Choose Video in Generate to see both options.',
+      ],
+      [
+        /elevenlabs/i,
+        'ElevenLabs',
+        'Paste the ElevenLabs key here and use an authorized voice ID in Generate.',
+      ],
+      [/sync labs/i, 'Sync Labs', 'Connect your Sync Labs account here for lip sync.'],
     ]
-    const found=providers.find(([pattern])=>pattern.test(q))
-    if(found&&!/^(write|draft|suggest|describe|generate)/i.test(q)){
-      reply(found[2]+' I opened the account settings. Click Paste, then Save key. Never put a key in chat.')
-      s.openProviders(found[1]);return
+    const found = providers.find(([pattern]) => pattern.test(q))
+    if (found && !/^(write|draft|suggest|describe|generate)/i.test(q)) {
+      reply(found[2] + ' I opened the account settings. Click Paste, then Save key. Never put a key in chat.')
+      s.openProviders(found[1])
+      return
     }
     const name =
       intents.find(([pattern]) => pattern.test(q))?.[1] ||
@@ -221,7 +242,8 @@ export function Assistant({
         <p>I can take you around the studio or help with the current cut.</p>
         {[
           'Summarize my project',
-          'Show my API keys','Where is Veo?',
+          'Show my API keys',
+          'Where is Veo?',
           'Go to 2 seconds',
           'Split selected clip',
           'Open lip sync',
