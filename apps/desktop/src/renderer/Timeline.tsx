@@ -42,7 +42,19 @@ export function modify(s: Session, op: string) {
       p.clips = p.clips.flatMap((c) =>
         items.includes(c) && time > c.start + 39 && time < end(c) - 39 ? split(c, time) : [c],
       )
-    else if (op === 'copy') p.clips.push(...items.map((c) => ({ ...c, id: id(), start: end(c) })))
+    else if(op==='copy'){
+ // Find the first space for the whole selection, keeping A/V offsets intact.
+ if(!items.length)return
+ let delta=Math.max(...items.map(end))-Math.min(...items.map(c=>c.start))
+ while(true){
+ let next=delta
+ for(const c of items)for(const other of p.clips)
+ if(c.track===other.track&&end(c)+delta>other.start&&c.start+delta<end(other))next=Math.max(next,end(other)-c.start)
+ if(next===delta)break
+ delta=next
+ }
+ p.clips.push(...items.map(c=>({...c,id:id(),start:c.start+delta})))
+ }
     else
       for (const item of items.sort((a, b) => b.start - a.start)) {
         p.clips = p.clips.filter((c) => c !== item)

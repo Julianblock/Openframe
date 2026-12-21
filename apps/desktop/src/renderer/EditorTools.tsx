@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type MouseEvent} from 'react'
-import {Plus,Search,Play,Film,Music,Image as Picture,ChevronRight,FolderInput,PanelLeftClose,PanelLeftOpen,ArrowRight,X} from 'lucide-react'
-import {api,Dialog,url,type Session,type Asset,field,end,trim,insert,frame,duration,placement,id,tc} from './shared.js'
+import {Plus,Search,Play,Film,Music,Image as Picture,ChevronRight,FolderInput,ArrowRight,X} from 'lucide-react'
+import {api,Dialog,url,type Session,type Asset,field,end,trim,insert,duration,tc} from './shared.js'
 import {Wave,modify} from './Timeline.js'
 import {tour} from './Connections.js'
 
@@ -31,8 +31,8 @@ export function editorMenu(e:MouseEvent,s:Session,open:(x:Context)=>void,importM
  const a=s.snap.assets.find(x=>x.id===(asset?.dataset.asset||c?.asset))
  const items:MenuEntry[]=[]
  const action=(title:string,run:()=>void,disabled=false,hint='')=>items.push({title,run,disabled,hint})
- if(c&&clip){
- const at=Math.round(c.start+c.length*(e.clientX-clip.getBoundingClientRect().left)/clip.getBoundingClientRect().width)
+ if(c&&clip&&!t?.lock){
+ const at=e.clientX===0?s.time:Math.round(c.start+c.length*(e.clientX-clip.getBoundingClientRect().left)/clip.getBoundingClientRect().width)
  const ids=s.selected.includes(c.id)?s.selected:[c.id]
  s.select(ids)
  const blocked=t?.lock||at<c.start+40||end(c)-at<40
@@ -51,7 +51,7 @@ export function editorMenu(e:MouseEvent,s:Session,open:(x:Context)=>void,importM
  action('Add beat marker',()=>s.edit(d=>{d.beats=[...new Set([...d.beats,s.time])].sort((a,b)=>a-b)}))
  action('Export timeline',s.openExport)
  }
- if(a){
+ if(a&&!t?.lock){
  action('Preview source',()=>s.preview(a),a.missing)
  if(!c){action('Insert at playhead',()=>s.add(a),a.missing);action('Append to end',()=>{s.edit(d=>insert(d,a,duration(d)));s.go('Studio')},a.missing)}
  if(a.kind==='audio')action('Use as voice reference',()=>s.load({model:'omnivoice',refs:[a.id],scene:'',consent:false,prompt:''}))
@@ -70,7 +70,7 @@ export function Menu({menu,close}:{menu:Context;close:()=>void}){
  window.addEventListener('pointerdown',away,true);window.addEventListener('blur',close)
  return ()=>{window.removeEventListener('pointerdown',away,true);window.removeEventListener('blur',close)}
  },[menu])
- return <div role="menu" ref={ref} className="context" style={{left:Math.min(menu.x,innerWidth-246),top:Math.min(menu.y,innerHeight-56-menu.items.length*33)}} onKeyDown={e=>{
+ return <div role="menu" ref={ref} className="context" style={{left:Math.min(menu.x,innerWidth-246),top:Math.max(6,Math.min(menu.y,innerHeight-56-menu.items.length*33))}} onKeyDown={e=>{
  if(e.key==='Escape')close()
  const choices=[...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();choices[(choices.indexOf(document.activeElement as HTMLButtonElement)+(e.key==='ArrowUp'?-1:1)+choices.length)%choices.length]?.focus()}
