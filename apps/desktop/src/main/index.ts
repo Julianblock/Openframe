@@ -292,7 +292,7 @@ async function start() {
         const r = jobInput.parse(a.input),
           m = model(r.model)
         if (
-          m.provider !== 'Demo' &&
+          m.provider !== 'Demo' && m.provider!=='OmniVoice' &&
           !(await confirm(
             `Submit ${a.count || 1} × ${m.title} to ${m.provider}?\nPrompt and ${r.refs.length} selected file(s) will be sent. ${m.unit}. Charges can differ from estimates.`,
           ))
