@@ -60,7 +60,7 @@ function Costs({s}:{s:Session}){
 }
 export function Export({s,close,flush}:{s:Session;close:()=>void;flush:()=>Promise<void>}){
  const [o,O]=useState<Options>({height:1080,fps:24,format:'mp4',codec:'libx264',crf:20,burn:true,from:0,to:0}),[progress,P]=useState(-1),[error,E]=useState('')
- useEffect(()=>{window.studio.onProgress(P)},[])
+ useEffect(()=>window.studio.onProgress(P),[])
  const update=(v:Partial<Options>)=>O({...o,...v})
  async function run(){P(0);E('');try{await flush();const x=await api('render',{key:s.p.id,options:o});if(x)close()}catch(e){E(String(e))}finally{P(-1)}}
  const total=(o.to||duration(s.p))-o.from
