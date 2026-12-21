@@ -80,3 +80,25 @@ test('advisory routing respects budget, configured providers and required contro
  expect(route('Text to image','cost',['Vertex AI'],p,[],input)).toBeUndefined()
  expect(route('Text to image','local',['ComfyUI'],p,[],{...input,ratio:'16:9'})).toBeUndefined()
 })
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {readFile} from 'node:fs/promises'
+test('mock HTTP server accepts fal submission, polls and returns original image bytes',async()=>{
+ const calls:string[]=[]
+ const server=createServer(async(req,res)=>{
+ calls.push(req.url!)
+ if(req.url==='/media'){expect(req.headers.authorization).toBeUndefined();res.end(await readFile('demo/0.png'));return}
+ expect(req.headers.authorization).toBe('Key fixture')
+ res.end(JSON.stringify(req.method==='POST'?{request_id:'remote'}:req.url?.endsWith('/status')?{status:'COMPLETED'}:{images:[{url:'https://example.invalid/media'}]}))
+ })
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const host='http://127.0.0.1:'+(server.address() as {port:number}).port
+ try{
+ const {db,p,q}=setup((j,k,paths,signal)=>adapter(j,k,paths,signal,(url,init)=>fetch(host+new URL(String(url)).pathname,init),async url=>Buffer.from(await (await fetch(host+new URL(url).pathname)).arrayBuffer())))
+ q.enqueue(p.id,input);await q.tick();q.recover();await q.tick()
+ expect(db.jobs()[0].state).toBe('Completed')
+ expect(db.assets(p.id)[0].kind).toBe('image')
+ expect(calls).toEqual(['/fal-ai/flux/schnell','/fal-ai/flux/requests/remote/status','/fal-ai/flux/requests/remote','/media'])
+ }finally{server.close()}
+})
