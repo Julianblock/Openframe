@@ -1,0 +1,11 @@
+import type { Adapter, Result } from '../packages/providers/adapter.js'
+
+// Inject a transport with a fixed origin and a credential from the main process.
+export function example(submitOnce: () => Promise<string>,
+                        pollById: () => Promise<Result>): Adapter {
+  return {
+    async submit() { return { external: await submitOnce() } },
+    poll: pollById,
+    async cancel() { throw new Error('Cancellation unavailable') }
+  }
+}
