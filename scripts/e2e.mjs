@@ -1,5 +1,5 @@
 import { _electron as electron } from 'playwright'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -12,7 +12,10 @@ let app, page
 async function launch() {
   app = await electron.launch({
     executablePath: process.env.OPENFRAME_BIN,
-    args: process.env.OPENFRAME_BIN ? [] : ['.'],
+    args: [
+      ...(process.platform === 'linux' ? ['--ozone-platform=x11', '--disable-gpu'] : []),
+      ...(process.env.OPENFRAME_BIN ? [] : ['.']),
+    ],
     env: { ...process.env, OPENFRAME_HOME: root },
   })
   page = await app.firstWindow()
@@ -30,12 +33,24 @@ async function launch() {
     [resolve('demo/0.png'), song, output],
   )
 }
+async function capture({ path }) {
+  try {
+    await page.screenshot({ path })
+  } catch (e) {
+    const data = await app.evaluate(async ({ BrowserWindow }) => {
+      const img = await BrowserWindow.getAllWindows()[0].webContents.capturePage()
+      return img.toPNG().toString('base64')
+    })
+    if (!data) throw e
+    writeFileSync(path, Buffer.from(data, 'base64'))
+  }
+}
 const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
 try {
   await launch()
   await page.getByText('Start a production').waitFor()
   await page.waitForTimeout(1200)
-  await page.screenshot({
+  await capture({
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/welcome.png' : join(root, 'welcome.png'),
   })
   await click('Open offline demo')
@@ -51,14 +66,14 @@ try {
         }),
     )
   await page.waitForTimeout(900)
-  await page.screenshot({
+  await capture({
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/studio.png' : join(root, 'studio.png'),
   })
   console.log('Demo ready')
   await click('Storyboard')
   await page.getByText('Compose shot').first().waitFor()
   await page.waitForTimeout(650)
-  await page.screenshot({
+  await capture({
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/storyboard.png' : join(root, 'board.png'),
   })
   await click('Studio')
@@ -73,7 +88,7 @@ try {
 
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1080, 730))
   await page.waitForTimeout(250)
-  await page.screenshot({ path: join(root, 'small.png') })
+  await capture({ path: join(root, 'small.png') })
   const bounds = await page.locator('.timeline').boundingBox()
   assert.ok(bounds.y + bounds.height <= 731)
   await page.getByTitle('Play or pause (Space)').click()
@@ -123,7 +138,7 @@ try {
   console.log({ info, root })
 } catch (e) {
   if (page) {
-    await page.screenshot({ path: '/tmp/of-fail.png' })
+    await capture({ path: join(root, 'failure.png') }).catch(() => {})
     console.error((await page.locator('body').innerText()).slice(-600))
   }
   throw e
