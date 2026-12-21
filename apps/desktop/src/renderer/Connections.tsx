@@ -41,15 +41,15 @@ const descriptions: Record<Provider | string, [string, string]> = {
   Replicate: ['FLUX image generation', 'Use your Replicate API token to generate stills with FLUX schnell.'],
   'Sync Labs': [
     'Lip sync & dubbing',
-    'Import a Sync API key to use Lipsync 2, Lipsync 2 Pro or Sync 3. Check alignment locally before uploading.',
+    'Paste a Sync API key to use Lipsync 2, Lipsync 2 Pro or Sync 3. Check alignment locally before uploading.',
   ],
   ElevenLabs: [
     'Voice synthesis',
-    'Import your API key and enter a voice ID you are authorized to use in Generate.',
+    'Paste your API key and enter a voice ID you are authorized to use in Generate.',
   ],
   'Vertex AI': [
     'Imagen 4 Fast',
-    'Use a short-lived Google Cloud OAuth token. Supply your project ID when generating. Reimport expired tokens.',
+    'This is the advanced Google Cloud connection. For a Google AI Studio key, select Gemini above. Use a short-lived Google Cloud OAuth token. Supply your project ID when generating. Reimport expired tokens.',
   ],
   ComfyUI: [
     'Custom image graphs',
@@ -109,7 +109,7 @@ function KeyEditor({provider,init,refresh}:{provider:Provider}&ConnectionsProps)
 }
 export function Credentials({init,refresh,focus,choose}:ConnectionsProps){
  const [q,F]=useState(''),[tab,T]=useState('All'),[open,O]=useState<string>(focus||'')
- const shown=(group:string[],category:string)=>group.filter(n=>(tab==='All'||tab===category)&&[n,...descriptions[n],...models.filter(m=>m.provider===n).map(m=>m.title+' '+m.mode)].join(' ').toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>Number(b===focus)-Number(a===focus))
+ const shown=(group:string[],category:string)=>group.filter(n=>(tab==='All'||tab===category)&&[n,descriptions[n][0],...models.filter(m=>m.provider===n).map(m=>m.title+' '+m.mode)].join(' ').toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>Number(b===focus)-Number(a===focus))
  const groups=[shown([...cloud],'Cloud'),shown(local,'Local')]
  return <section className="connections">
  <h3>What do you want to make?</h3>
@@ -122,11 +122,11 @@ export function Credentials({init,refresh,focus,choose}:ConnectionsProps){
  <div className="overline">{i?'On your computer':'Cloud accounts'} · {rows.length}</div>
  {rows.map(n=>{
  const set=init.configured.includes(n as Provider),expanded=open===n
- const options=models.filter(m=>m.provider===n)
+ const options=models.filter(m=>m.provider===n).sort((a,b)=>Number(b.title.toLowerCase().includes(q.trim().toLowerCase()))-Number(a.title.toLowerCase().includes(q.trim().toLowerCase())))
  return <div key={n} className={'connection '+(expanded?'expanded':'')}>
  <button type="button" aria-expanded={expanded} onClick={()=>O(expanded?'':n)}>
  <Mark name={n}/><b>{n}</b><span>{descriptions[n][0]}</span>
- <small className={set?'connected':''}>{n==='Demo'?'Demo mode':n==='Ollama'||n==='Local HTTP'?'On demand':n==='OmniVoice'?set?'Installed':'Not installed':set?'Key saved':n==='ComfyUI'?'Import graph':'+ Add key'}</small>
+ <small className={set?'connected':''}>{n==='Demo'?'Demo mode':n==='Ollama'||n==='Local HTTP'?'On demand':n==='OmniVoice'?set?'Installed':'Not installed':set?(n==='ComfyUI'?'Graph saved':'Key saved'):n==='ComfyUI'?'Import graph':'+ Add key'}</small>
  <ChevronDown/></button>
  {expanded&&<div className="connectionInfo">
  <p>{descriptions[n][1]}</p>
@@ -136,7 +136,7 @@ export function Credentials({init,refresh,focus,choose}:ConnectionsProps){
  {choose&&<button type="button" className="outline" onClick={()=>choose(m.id)}>Use model</button>}</div>)}
  </div>}</div>
  })}</section>)}
- {!groups.flat().length&&<p>No match. Clear the search or try a model name like Veo.</p>}
+ {!groups.flat().length&&(/sora/i.test(q)?<p>OpenAI discontinued the Sora API. Try Veo or Gemini Omni for video.</p>:<p>No match. Clear the search or try a model name like Veo.</p>)}
  </section>
 }
 export function Setup({init,refresh,focus,choose,practice,providersOnly=false}:ConnectionsProps&{providersOnly?:boolean;practice:()=>void}){

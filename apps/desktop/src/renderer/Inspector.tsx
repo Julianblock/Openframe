@@ -41,6 +41,12 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
   const update = (a: Partial<Input>) => set({ ...r, ...a })
   const latest = snap.jobs[0],
     result = snap.assets.find((a) => a.id === latest?.asset)
+  function chooseMode(mode:string){
+    const matches=models.filter(x=>x.mode===mode)
+    const preferred=matches.find(x=>s.init.configured.includes(x.provider)&&x.provider!=='Local HTTP')
+    const defaultKey=mode==='Text to video'?'fal-ai/veo3.1/fast':matches[0].id
+    s.load(preset(preferred?.id||defaultKey,r.prompt))
+  }
   async function submit() {
     if (!s.init.configured.includes(m.provider)) {
       s.openProviders(m.provider)
@@ -78,13 +84,13 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
           <div className="forms">
             <div>
               <b>Create</b>
-              <span className="formatTabs">{[['Video','Text to video'],['Image','Text to image'],['Audio','Text to speech']].map(([name,mode])=><button type="button" aria-pressed={m.mode===mode} key={name} onClick={()=>s.load(preset(mode==='Text to video'?'fal-ai/veo3.1/fast':models.find(x=>x.mode===mode)!.id,r.prompt))}>{name}</button>)}</span>
+              <span className="formatTabs">{[['Video','Text to video'],['Image','Text to image'],['Audio','Text to speech']].map(([name,mode])=><button type="button" aria-pressed={m.mode===mode} key={name} onClick={()=>chooseMode(mode)}>{name}</button>)}</span>
             </div>
             <label>
               Generation type
               <select
                 {...field(m.mode, (mode) =>
-                  s.load(preset(models.find((x) => x.mode === mode)!.id, r.prompt)),
+                  chooseMode(mode),
                 )}
               >
                 {[...new Set(models.map((x) => x.mode))].map((t) => (
@@ -107,41 +113,13 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
             {m.provider==='Demo'?<button type="button" className="outline" onClick={()=>s.openProviders()}>Connect an API key</button>:<button type="button" className="connectionShortcut" onClick={()=>s.openProviders(m.provider)}><Mark name={m.provider}/>{m.provider}<span>{s.init.configured.includes(m.provider)?'Manage →':'Add key →'}</span></button>}
             {m.videoRate&&<div className="row"><label>Length<select aria-label="Video length" value={r.seconds??6} onChange={e=>update({seconds:Number(e.target.value) as 4|6|8})}>{[4,6,8].map(n=><option key={n} value={n}>{n} seconds</option>)}</select></label>
             {m.videoRate.audio!==undefined&&<label className="row"><input type="checkbox" checked={!!r.soundtrack} onChange={e=>update({soundtrack:e.target.checked})}/>Sound</label>}</div>}
-            {models.filter((x) => x.mode === m.mode).length > 1 && (
-              <details>
-                <summary>Compare & route</summary>
-                {(['cost', 'favorite', 'local'] as const).map((policy, i) => {
-                  const best = route(m.mode, policy, s.init.configured, p, snap.jobs, r)
-                  return (
-                    <button
-                      key={policy}
-                      type="button"
-                      disabled={!best}
-                      onClick={() => best && set({ ...r, model: best.model.id })}
-                    >
-                      {['Lowest estimate', 'Favorite', 'Local only'][i]} ·{' '}
-                      {best ? best.model.provider + ' ' + money(best.estimate) : 'No match'}
-                    </button>
-                  )
-                })}
-                <small>
-                  Matches configured models, active controls and limits. Clear aspect constraints for local
-                  models.
-                </small>
-                {m.ratio && (
-                  <button type="button" onClick={() => update({ ratio: undefined })}>
-                    Clear ratio constraint
-                  </button>
-                )}
-              </details>
-            )}
             {m.provider === 'Demo' && (
               <small>Free practice image. Choose Video above to make a movie from your description.</small>
             )}
             {m.mode !== 'Lip sync' && (
               <>
                 <label>
-                  {m.voice ? 'Speech' : 'Prompt'}
+                  {m.voice ? 'Words to speak' : 'Describe your shot'}
                   <textarea
                     rows={4}
                     placeholder="Describe your shot…"
@@ -170,6 +148,34 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   </select>
                 </div>
               </>
+            )}
+            {models.filter((x) => x.mode === m.mode).length > 1 && (
+              <details>
+                <summary>Help me choose a model</summary>
+                {(['cost', 'favorite', 'local'] as const).map((policy, i) => {
+                  const best = route(m.mode, policy, s.init.configured, p, snap.jobs, r)
+                  return (
+                    <button
+                      key={policy}
+                      type="button"
+                      disabled={!best}
+                      onClick={() => best && set({ ...r, model: best.model.id })}
+                    >
+                      {['Lowest estimate', 'Favorite', 'Local only'][i]} ·{' '}
+                      {best ? best.model.provider + ' ' + money(best.estimate) : 'No match'}
+                    </button>
+                  )
+                })}
+                <small>
+                  Matches configured models, active controls and limits. Clear aspect constraints for local
+                  models.
+                </small>
+                {m.ratio && (
+                  <button type="button" onClick={() => update({ ratio: undefined })}>
+                    Clear ratio constraint
+                  </button>
+                )}
+              </details>
             )}
             {m.voice && (
               <label>
