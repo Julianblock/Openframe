@@ -291,7 +291,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
           </div>
         </>
       ) : name === 'Provider Integrations' ? (
-        <Credentials choose={key=>s.load(preset(key))} init={init} refresh={refresh} />
+        <Credentials choose={(key) => s.load(preset(key))} init={init} refresh={refresh} />
       ) : name === 'Cost Analytics' ? (
         <Costs s={s} />
       ) : name === 'Settings' ? (
@@ -440,7 +440,17 @@ function Costs({ s }: { s: Session }) {
     </>
   )
 }
-export function Export({ s, close, flush,onRendered }: {onRendered:()=>void; s: Session; close: () => void; flush: () => Promise<void> }) {
+export function Export({
+  s,
+  close,
+  flush,
+  onRendered,
+}: {
+  onRendered: () => void
+  s: Session
+  close: () => void
+  flush: () => Promise<void>
+}) {
   const [o, O] = useState<Options>({
       height: 1080,
       fps: 24,
@@ -461,7 +471,10 @@ export function Export({ s, close, flush,onRendered }: {onRendered:()=>void; s: 
     try {
       await flush()
       const x = await api('render', { key: s.p.id, options: o })
-      if (x) {onRendered();close()}
+      if (x) {
+        onRendered()
+        close()
+      }
     } catch (e) {
       E(String(e))
     } finally {

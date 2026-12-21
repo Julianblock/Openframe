@@ -1,4 +1,4 @@
-import {Lesson} from './Lesson.js'
+import { Lesson } from './Lesson.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -37,7 +37,8 @@ import {
   project,
   Dialog,
   type Asset,
-  type Init,type Provider,
+  type Init,
+  type Provider,
   model,
   type Session,
   type Snapshot,
@@ -106,7 +107,8 @@ function App() {
     [p, P] = useState<Project>(),
     [snap, S] = useState(empty),
     [page, G] = useState('Studio'),
-    [focusProvider,FocusProvider]=useState<Provider>(),[modal, D] = useState(''),
+    [focusProvider, FocusProvider] = useState<Provider>(),
+    [modal, D] = useState(''),
     [error, E] = useState(''),
     [busy, B] = useState(''),
     [saved, A] = useState('Saved'),
@@ -117,7 +119,8 @@ function App() {
     [r, R] = useState<Input>(preset()),
     [query, F] = useState(''),
     [chat, Chat] = useState(false),
-    [lesson,LessonStep]=useState(-1),[tour, TourOpen] = useState(false),
+    [lesson, LessonStep] = useState(-1),
+    [tour, TourOpen] = useState(false),
     [menu, MenuOpen] = useState<Context>(),
     [preview, Preview] = useState<Asset>(),
     [take, Take] = useState<Input>(preset()),
@@ -167,7 +170,8 @@ function App() {
     seek(0)
     S(empty)
     A('Saved')
-    LessonStep(-1);Take(preset())
+    LessonStep(-1)
+    Take(preset())
     Chat(false)
     P(data)
     R(preset('demo', data.scenes[0]?.shots[0]?.prompt))
@@ -293,7 +297,10 @@ function App() {
       H(false)
       Preview(asset)
     },
-    openProviders: provider=>{FocusProvider(provider);D('Providers')},
+    openProviders: (provider) => {
+      FocusProvider(provider)
+      D('Providers')
+    },
     openExport: () => {
       H(false)
       D('Export')
@@ -400,12 +407,13 @@ function App() {
       if (data) await open(data.id)
     })
   }
-  async function startLesson(){
-    D('');H(false)
-    await work('Preparing your own practice copy…',async()=>{
+  async function startLesson() {
+    D('')
+    H(false)
+    await work('Preparing your own practice copy…', async () => {
       await chain.current
-      if(failed.current)throw Error('Fix the save error before opening another project.')
-      const demo=await api('demo')
+      if (failed.current) throw Error('Fix the save error before opening another project.')
+      const demo = await api('demo')
       await open(demo.id)
       LessonStep(0)
     })
@@ -479,7 +487,13 @@ function App() {
                   <FolderOpen /> Open…
                 </button>
               </div>
-              <button className="practice" type="button" onClick={startLesson}><Clapperboard/><span>Make my first movie<small>Follow along with sample footage · No key needed</small></span><ArrowRight/></button>
+              <button className="practice" type="button" onClick={startLesson}>
+                <Clapperboard />
+                <span>
+                  Make my first movie<small>Follow along with sample footage · No key needed</small>
+                </span>
+                <ArrowRight />
+              </button>
               <div className="overline">WORKSPACE</div>
               <button type="button" className="guide" onClick={() => D('Setup')}>
                 <LifeBuoy />
@@ -493,7 +507,7 @@ function App() {
                 </span>
                 <ArrowRight />
               </button>
-              <button type="button" className="guide" onClick={()=>s.openProviders()}>
+              <button type="button" className="guide" onClick={() => s.openProviders()}>
                 <KeyRound />
                 <span>
                   API keys & models<small>Veo, Kling, Gemini, OpenAI, Runway and more</small>
@@ -631,7 +645,22 @@ function App() {
                 <div className="handle" onPointerDown={(e) => resize(2, e)} />
                 <Monitor s={s} playing={playing} toggle={toggle} />
                 <div className="handle" onPointerDown={(e) => resize(0, e)} />
-                {lesson>=0?<Lesson s={s} stage={lesson} next={LessonStep} exit={()=>{LessonStep(-1);Q([])}} playing={playing} play={toggle} stop={()=>H(false)}/>:<Inspector s={s} r={r} set={R} />}
+                {lesson >= 0 ? (
+                  <Lesson
+                    s={s}
+                    stage={lesson}
+                    next={LessonStep}
+                    exit={() => {
+                      LessonStep(-1)
+                      Q([])
+                    }}
+                    playing={playing}
+                    play={toggle}
+                    stop={() => H(false)}
+                  />
+                ) : (
+                  <Inspector s={s} r={r} set={R} />
+                )}
                 <div className="handle bottom" onPointerDown={(e) => resize(1, e)} />
                 <Timeline s={s} undo={() => travel()} redo={() => travel(false)} />
               </div>
@@ -665,8 +694,15 @@ function App() {
           )}
           {(modal === 'Setup' || modal === 'Providers') && init && (
             <>
-              <Setup practice={startLesson} focus={modal==='Providers'?focusProvider:undefined} choose={p?key=>s.load(preset(key,r.prompt)):undefined} providersOnly={modal === 'Providers'} init={init} refresh={configure} />
-              {p && modal==="Setup" && (
+              <Setup
+                practice={startLesson}
+                focus={modal === 'Providers' ? focusProvider : undefined}
+                choose={p ? (key) => s.load(preset(key, r.prompt)) : undefined}
+                providersOnly={modal === 'Providers'}
+                init={init}
+                refresh={configure}
+              />
+              {p && modal === 'Setup' && (
                 <button type="button" className="outline" onClick={() => navigate('Tour')}>
                   Start guided tour
                 </button>
@@ -704,7 +740,10 @@ function App() {
       {modal === 'Export' && (
         <Export
           s={s}
-          onRendered={()=>{if(lesson===4)LessonStep(5)}} close={() => D('')}
+          onRendered={() => {
+            if (lesson === 4) LessonStep(5)
+          }}
+          close={() => D('')}
           flush={async () => {
             await chain.current
             if (failed.current) throw Error('Resolve save conflict first')
