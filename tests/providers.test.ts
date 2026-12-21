@@ -42,7 +42,9 @@ test.each(models.filter((m) => m.provider !== 'Demo' && m.provider !== 'OmniVoic
     }
     const mock = vi.fn(async (_url: unknown, _init?: RequestInit) =>
       Response.json({
-        status:'completed',steps:[{type:'model_output',content:[{type:m.output,data:'YQ=='}]}],data:[{b64_json:'YQ=='}],
+        status: 'completed',
+        steps: [{ type: 'model_output', content: [{ type: m.output, data: 'YQ==' }] }],
+        data: [{ b64_json: 'YQ==' }],
         prompt_id: 'abc',
         id: 'abc',
         request_id: 'abc',
