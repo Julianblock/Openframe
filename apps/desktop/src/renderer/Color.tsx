@@ -19,7 +19,7 @@ function apply(name:string){
  const root=document.documentElement
  const [key,...c]=swatches.find(x=>x[0]===name)||swatches[0]
  root.dataset.scheme=key
- ;['blue','accent','wash','paper','track'].forEach((v,i)=>root.style.setProperty('--'+v,'#'+c[i]))
+ ;['blue','accent','wash','paper','track'].forEach((v,i)=>{root.style.setProperty('--'+v,'#'+c[i])})
 }
 apply(localStorage.openframePalette||swatches[0][0])
 document.documentElement.dataset.pause=localStorage.pause||'false'
