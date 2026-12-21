@@ -52,7 +52,7 @@ interface Actions {
   pack: void
   folder: void
   parallel: void
-  credential: void
+  credential: string
   import: string[]
   snapshot: Snapshot
   generate: Job[] | undefined
@@ -134,6 +134,6 @@ export type Session = {
   selected: string[]
   scene: number
   setScene: (n: number) => void
-  openProviders: () => void
+  openProviders: (provider?:Provider) => void
   openExport: () => void
 }

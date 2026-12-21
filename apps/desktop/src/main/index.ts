@@ -1,5 +1,6 @@
+import {checkConnection,portals} from '../../../../packages/providers/connections.js'
 import { suggest } from '../../../../packages/providers/local.js'
-import { app, BrowserWindow, dialog, ipcMain, protocol, session, shell } from 'electron'
+import { clipboard,app, BrowserWindow, dialog, ipcMain, protocol, session, shell } from 'electron'
 import { join, basename, extname } from 'node:path'
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
@@ -14,7 +15,7 @@ import { demo } from '../../../../packages/media/demo.js'
 import { ff, input, run, ingest, checksum } from '../../../../packages/media/files.js'
 import { render, settings } from '../../../../packages/media/render.js'
 import { Queue } from '../../../../packages/providers/queue.js'
-import { providers, model } from '../../../../packages/providers/catalog.js'
+import { providers, model, estimate, money } from '../../../../packages/providers/catalog.js'
 import { Vault } from './vault.js'
 if (process.platform === 'darwin') process.env.PATH += ':/opt/homebrew/bin:/usr/local/bin'
 const root = process.env.OPENFRAME_HOME || join(homedir(), '.openframe-studio')
@@ -154,8 +155,26 @@ async function start() {
       if (!r.canceled) db.set('library', r.filePaths[0])
       return
     }
-    if (action === 'credential')
-      return vault.configure(z.enum(providers).parse(a.provider), a.type === 'clear')
+    if(action==='credential'){
+      const provider=z.enum(providers).parse(a.provider)
+      const what=z.enum(['install','paste','save','clear','test','testDraft','portal','forget']).parse(a.type)
+      if(what==='forget'){vault.forget();return ''}
+      if(what==='install'||what==='clear'){
+        if(what==='clear'&&!await confirm('Remove your saved '+provider+' connection from this computer?'))return 'Cancelled'
+        await vault.configure(provider,what==='clear')
+        return ''
+      }
+      const site=portals[provider]
+      if(!site)throw Error('This service needs no API key.')
+      if(what==='portal'){await shell.openExternal(site);return ''}
+      if(what==='paste'){
+        if(!await confirm('Paste your clipboard as a '+provider+' key? It stays on this computer until you choose Test connection or approve a request.'))return 'Cancelled'
+        vault.stage(provider,await clipboard.readText())
+        return 'Pasted'
+      }
+      if(what==='save'){await vault.save(provider);return 'Saved on this computer'}
+      return checkConnection(provider,what==='testDraft'?vault.pending(provider):vault.read(provider))
+    }
     if (action === 'new') return db.save(blank(a.name || 'Untitled', a.type))
     if (action === 'demo') return demo(db, art)
     if (action === 'unpack') {
@@ -297,7 +316,7 @@ async function start() {
           m.provider !== 'Demo' &&
           m.provider !== 'OmniVoice' &&
           !(await confirm(
-            `Submit ${a.count || 1} × ${m.title} to ${m.provider}?\nPrompt and ${r.refs.length} selected file(s) will be sent. ${m.unit}. Charges can differ from estimates.`,
+            [ 'Submit '+(a.count||1)+' × '+m.title+' to '+m.provider+'?', 'Estimated total: '+(estimate(r)==null?'Unknown. Check your account pricing before you continue.':money(estimate(r)!*(a.count||1))+' USD'),m.videoRate?((r.seconds??6)+' seconds · '+(r.ratio||'16:9')+' · '+(r.soundtrack?'with sound':'silent')):'',m.unit,'Your description and '+r.refs.length+' selected file(s) will be sent. Charges can differ from estimates.' ].filter(Boolean).join('\n'),
           ))
         )
           return

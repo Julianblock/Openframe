@@ -28,8 +28,36 @@ export class Vault {
     this.guard()
     return safeStorage.decryptString(readFileSync(this.file(p)))
   }
+  private draft?:{provider:Provider;secret:string;expires:number}
+  private timer?:ReturnType<typeof setTimeout>
+  forget(){
+    clearTimeout(this.timer)
+    this.draft=undefined
+  }
+  stage(provider:Provider,value:string){
+    this.forget()
+    const secret=value.trim()
+    if(!/^[!-~]{6,8192}$/.test(secret))throw Error('Copy just the key, without a label, spaces or quotes.')
+    this.draft={provider,secret,expires:Date.now()+300000}
+    this.timer=setTimeout(()=>this.forget(),300000)
+  }
+  pending(p:Provider){
+    if(!this.draft||this.draft.provider!==p||Date.now()>=this.draft.expires)throw Error('Paste your key again. Unsaved keys expire after five minutes.')
+    return this.draft.secret
+  }
+  async save(p:Provider){
+    this.guard()
+    const value=this.pending(p)
+    await this.write(p,value)
+    this.forget()
+  }
+  private async write(p:Provider,secret:string){
+    await mkdir(join(this.root,'keys'),{recursive:true,mode:0o700})
+    await writeFile(this.file(p),safeStorage.encryptString(secret),{mode:0o600})
+  }
   async configure(p: Provider, clear: boolean) {
     if (p === 'Demo' || p === 'Local HTTP' || p === 'OmniVoice') throw Error('No key required')
+    this.forget()
     if (clear) {
       await rm(this.file(p), { force: true })
       return
@@ -45,7 +73,6 @@ export class Vault {
     const secret = (await readFile(src, 'utf8')).trim()
     if (p === 'ComfyUI') graph(secret, 'preview')
     else if (!/^[!-~]{6,8192}$/.test(secret)) throw Error('Expected one token without whitespace')
-    await mkdir(join(this.root, 'keys'), { recursive: true, mode: 0o700 })
-    await writeFile(this.file(p), safeStorage.encryptString(secret), { mode: 0o600 })
+    await this.write(p,secret)
   }
 }
