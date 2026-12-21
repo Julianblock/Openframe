@@ -8,7 +8,7 @@
   background: #f4f5f8;
   --border: #dfe2e9;
   --blue: #ba3b10;
-  --pale: color-mix(in srgb,var(--wash) 42%,white);
+  --pale: color-mix(in srgb, var(--wash) 42%, white);
   --dim: #606779;
   accent-color: var(--blue);
 }
@@ -67,7 +67,7 @@ svg {
 }
 .primary:hover,
 .play:hover {
-  background: color-mix(in srgb,var(--blue),black 18%);
+  background: color-mix(in srgb, var(--blue), black 18%);
 }
 .outline,
 input,
