@@ -65,8 +65,7 @@ export function editorMenu(e:MouseEvent,s:Session,open:(x:Context)=>void,importM
 export function Menu({menu,close}:{menu:Context;close:()=>void}){
  const ref=useRef<HTMLDivElement>(null)
  useEffect(()=>{
- ref.current?.querySelector('button:not(:disabled)')?.scrollIntoView({block:'nearest'})
- ref.current?.querySelector('button:not(:disabled)')?.dispatchEvent(new Event('mouseenter'))
+ ref.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})
  const away=(e:Event)=>{if(!ref.current?.contains(e.target as Node))close()}
  window.addEventListener('pointerdown',away,true);window.addEventListener('blur',close)
  return ()=>{window.removeEventListener('pointerdown',away,true);window.removeEventListener('blur',close)}

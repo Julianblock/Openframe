@@ -1,3 +1,4 @@
+import {Mark} from './Connections.js'
 import { useState } from 'react'
 import { Sparkles, Bookmark, Plus } from 'lucide-react'
 import {
@@ -32,7 +33,7 @@ export const camera = [
 export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input) => void }) {
   const { p, edit, snap, selected, select } = s
   const c = p.clips.find((c) => selected.includes(c.id))
-  const [bin, showBin] = useState(false)
+
   const [count, C] = useState(1),
     [busy, B] = useState(false)
   const m = model(r.model),
@@ -57,64 +58,16 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
   return (
     <aside className="inspect">
       <header>
-        <button
-          type="button"
-          className={!c && !bin ? 'active' : ''}
-          onClick={() => {
-            select([])
-            showBin(false)
-          }}
-        >
-          <Sparkles /> Generate
-        </button>
-        <button
-          type="button"
-          className={bin && !c ? 'active' : ''}
-          onClick={() => {
-            select([])
-            showBin(true)
-          }}
-        >
-          Media
-        </button>
-        {c && <b>Clip</b>}
+      <button type="button" className={!c?'active':''} onClick={()=>select([])}><Sparkles/>Generate</button>
+      {c?<b>Clip settings</b>:<><div className="grow"/><Mark name={m.provider}/></>}
       </header>
-      {c ? (
-        <Properties c={c} s={s} />
-      ) : bin ? (
-        <div className="forms">
-          <small>Drag to an unlocked track or click to insert at the playhead.</small>
-          {snap.assets.map((a) => (
-            <button
-              type="button"
-              className="bin"
-              draggable
-              key={a.id}
-              disabled={a.missing}
-              onDragStart={(e) => e.dataTransfer.setData('asset', a.id)}
-              onClick={() => s.add(a)}
-            >
-              {a.kind === 'audio' ? <span>♫</span> : <img src={url(p, a, 'thumb.jpg')} alt="" />}
-              <div>
-                {a.name}
-                <small>
-                  {a.kind} · {a.duration / 1000}s
-                </small>
-              </div>
-              <Plus />
-            </button>
-          ))}
-          <button className="outline" type="button" onClick={() => s.go('Asset Library')}>
-            Browse library
-          </button>
-        </div>
-      ) : (
+      {c?<Properties c={c} s={s}/>:(
         <>
           <div className="forms">
             <label>
               Generation type
               <select
-                {...field(m.mode, (mode) => set(preset(models.find((x) => x.mode === mode)!.id, r.prompt)))}
+                {...field(m.mode, (mode) => s.load(preset(models.find((x) => x.mode === mode)!.id, r.prompt)))}
               >
                 {[...new Set(models.map((x) => x.mode))].map((t) => (
                   <option key={t}>{t}</option>
@@ -181,7 +134,7 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   <select
                     aria-label="Load prompt"
                     value=""
-                    onChange={(e) => set([...p.prompts, ...snap.jobs.map((j) => j.input)][+e.target.value])}
+                    onChange={(e) => s.load([...p.prompts, ...snap.jobs.map((j) => j.input)][+e.target.value])}
                   >
                     <option disabled value="">
                       History

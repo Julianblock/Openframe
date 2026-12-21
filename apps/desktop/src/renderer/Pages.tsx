@@ -3,7 +3,7 @@ import { Plus, Star, FolderOpen, ArrowRight } from 'lucide-react'
 import {
   api,
   type Asset,
-  type Init,
+
   type Session,
   type Job,
   field,
@@ -12,7 +12,7 @@ import {
   model,
   money,
   sum,
-  providers,
+
   duration,
   Dialog,
   tc,
@@ -28,56 +28,7 @@ import type { Options } from '../../../../packages/media/render.js'
 import { preset } from './Inspector.js'
 import { Wave } from './Timeline.js'
 import { Creation } from './Creation.js'
-export function Credentials({ init, refresh }: { init: Init; refresh: () => Promise<void> }) {
-  return (
-    <>
-      <p>
-        Choose a temporary file containing one API key. OpenFrame encrypts the key using your OS keyring.
-        Remove the source file yourself. Vertex uses a short-lived OAuth token. For ComfyUI import a trusted
-        API graph with {'{{prompt}}'} as its positive text.
-      </p>
-      {providers.map((provider) => (
-        <div key={provider} className="card row spread">
-          <b>{provider}</b>
-          {provider === 'Demo' ? (
-            <small>Demo mode</small>
-          ) : provider === 'Local HTTP' ? (
-            <small>127.0.0.1:8189 · Untested</small>
-          ) : (
-            <>
-              <small>
-                {init.configured.includes(provider)
-                  ? 'Configured · Untested with live credentials'
-                  : 'Not configured'}
-              </small>
-              <button
-                type="button"
-                className="outline"
-                onClick={async () => {
-                  await api('credential', { provider })
-                  await refresh()
-                }}
-              >
-                {provider === 'ComfyUI' ? 'Import graph' : 'Import key'}
-              </button>
-              {init.configured.includes(provider) && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await api('credential', { provider, type: 'clear' })
-                    await refresh()
-                  }}
-                >
-                  Clear
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      ))}
-    </>
-  )
-}
+import {Credentials,Mark} from './Connections.js'
 function Preview({ a, s }: { a: Asset; s: Session }) {
   return a.kind === 'image' ? <img src={url(s.p, a)} alt={a.name} /> : <video src={url(s.p, a)} controls />
 }
@@ -238,7 +189,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
               <div key={j.id} className="card">
                 <div className="row spread">
                   <b>
-                    {m?.title || j.input.model} · {m?.provider === 'Demo' ? 'Simulated' : m?.provider}
+                    {m&&<Mark name={m.provider}/>} {m?.title || j.input.model} · {m?.provider === 'Demo' ? 'Simulated' : m?.provider}
                   </b>
                   <span>
                     {j.state} {j.review}
@@ -261,7 +212,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     </button>
                   )}
                   {(j.state === 'Queued' ||
-                    (m?.cancel && j.external && ['Submitted', 'Running', 'Retrying'].includes(j.state))) && (
+                    (m?.id==='omnivoice' && j.state==='Running') || (m?.cancel && j.external && ['Submitted', 'Running', 'Retrying'].includes(j.state))) && (
                     <button type="button" onClick={() => jobAction(j, 'cancel')}>
                       Cancel
                     </button>
@@ -306,7 +257,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     filter === m.output ||
                     (filter === 'Favorites' && p.favorites.includes(m.id)) ||
                     (filter === 'References' && m.refs.length) ||
-                    (filter === 'Local' && ['Local HTTP', 'Demo', 'ComfyUI'].includes(m.provider))),
+                    (filter === 'Local' && ['Local HTTP', 'Demo','OmniVoice', 'ComfyUI'].includes(m.provider))),
               )
               .map((m) => (
                 <div className="card" key={m.id}>
@@ -315,7 +266,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     {favorite(m.id)}
                   </div>
                   <p>
-                    {m.provider} · {m.mode}
+                    <Mark name={m.provider}/> {m.provider} · {m.mode}
                   </p>
                   <small>
                     {m.unit} {m.wan ? ' · 17–161 frames' : ''}

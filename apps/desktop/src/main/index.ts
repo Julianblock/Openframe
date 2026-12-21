@@ -174,7 +174,7 @@ async function start() {
         if (
           a.name &&
           a.text &&
-          (await confirm('Send this script to Ollama on localhost? Use a local-only model.'))
+          (await confirm('Send this text (including recent chat for assistant requests) to Ollama on localhost? Use a local-only model.'))
         )
           return suggest(a.name, a.text)
         return
