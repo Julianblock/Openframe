@@ -17,8 +17,8 @@ export async function demo(db: Store, art: string) {
       const file = join(dir, i + '.mp4'),
         name = ['Last light', 'Into the mist', 'Afterglow'][i]
       await ff([
-        ...(i < 2 ? ['-f', 'jpeg_pipe'] : []),
-        ...input(join(art, ['sunset.jpg', 'fog.jpg', '0.png'][i])),
+        ...(i ? ['-f', 'jpeg_pipe'] : []),
+        ...input(join(art, ['ridge.png', 'fog.jpg', 'sunset.jpg'][i])),
         '-vf',
         "scale=2560:-1,zoompan=z='1+on/900':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1280x720:fps=24,format=yuv420p",
         '-c:v',
@@ -31,9 +31,9 @@ export async function demo(db: Store, art: string) {
       const shot = {
         ...newShot(
           [
-            'The last sun slips below a mountain ridge. Amber twilight, wide shot on 35mm.',
+            'A lone traveler in a red jacket above a sea of clouds. Prismatic twilight, wide shot on 35mm.',
             'Blue mist beneath the ridge, slow push-in',
-            'A lone traveler in a red jacket on the ridge at dusk',
+            'Last crimson rays across the mountain pass',
           ][i],
         ),
         title: name,
