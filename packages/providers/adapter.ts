@@ -1,82 +1,214 @@
-import {graph} from './local.js'
-import {readFile,stat} from 'node:fs/promises'
-import {model,type Model} from './catalog.js'
-import type {Job} from '../core/schema.js'
-import {bounded,download} from './http.js'
-import {ff,input} from '../media/files.js'
-export type Result={external:string}|{data:Buffer}|{pending:true}|{failed:true}
-export interface Adapter{submit():Promise<Result>;poll():Promise<Result>;cancel():Promise<void>}
-export function adapter(job:Job,key:string,paths:string[],signal:AbortSignal,request=fetch,receive=download):Adapter{
- const r=job.input,m=model(r.model),provider=m.provider
- const comfy='http://127.0.0.1:8188'
- const rep='https://api.replicate.com/v1',fal='https://queue.fal.run/',sync='https://api.sync.so/v2/generate'
- const headers:Record<string,string>=provider==='Sync Labs'?{'x-api-key':key}:provider==='ElevenLabs'?{'xi-api-key':key}:(provider==='Local HTTP'||provider==='ComfyUI')?{}:{Authorization:(provider==='fal.ai'?'Key ':'Bearer ')+key}
- async function send(url:string,payload?:unknown,method=payload?'POST':'GET'){
- const form=payload instanceof FormData
- return bounded(await request(url,{method,redirect:'error',signal,headers:{...headers,...(form?{'Idempotency-Key':job.id}:{'Content-Type':'application/json'})},body:form?payload:JSON.stringify(payload)}))
- }
- async function json(...args:Parameters<typeof send>){return JSON.parse(String(await send(...args)))}
- function accepted(x:unknown):Result{if(typeof x!=='string'||!/^[-a-zA-Z0-9_]{1,180}$/.test(x))throw Error('Invalid response');return {external:x}}
- const ref=job.external,base=provider==='fal.ai'?fal+m.id.split('/').slice(0,2).join('/')+'/requests/'+ref:provider==='Replicate'?rep+'/predictions/'+ref:sync+'/'+ref
- return {
- async submit(){
- switch(provider){
- case 'Demo':return {data:await readFile(paths[0])}
- case 'fal.ai':return accepted((await json(fal+m.id,await falInput(m,job,paths,signal))).request_id)
- case 'Replicate':return accepted((await json(rep+'/models/'+m.id+'/predictions',{input:{prompt:r.prompt,aspect_ratio:r.ratio,seed:r.seed,output_format:'png'}})).id)
- case 'Sync Labs':{
- const form=new FormData();form.set('model',m.id)
- for(const [i,path] of paths.entries()){
- if((await stat(path)).size>100*1024**2)throw Error('Clip exceeds upload limit')
- const content=await readFile(path)
- if(i?content.toString('ascii',8,12)!=='WAVE':content.toString('ascii',4,8)!=='ftyp')throw Error('Prepare WAV and MP4 segments before uploading')
- form.set(m.refs[i],new Blob([new Uint8Array(content)],{type:i?'audio/wav':'video/mp4'}),i?'voice.wav':'picture.mp4')
- }
- return accepted((await json(sync,form)).id)
- }
- case 'Vertex AI':{
- const result=await json('https://us-central1-aiplatform.googleapis.com/v1/projects/'+r.projectCode+'/locations/us-central1/publishers/google/models/'+m.id+':predict',{instances:[{prompt:r.prompt}],parameters:{sampleCount:1,aspectRatio:r.ratio}})
- return {data:Buffer.from(result.predictions[0].bytesBase64Encoded,'base64')}
- }
- case 'ElevenLabs':return {data:await send('https://api.elevenlabs.io/v1/text-to-speech/'+r.voice,{text:r.prompt,model_id:m.id})}
- case 'ComfyUI':return accepted((await json(comfy+'/prompt',{prompt:graph(key,r.prompt)})).prompt_id)
- case 'Local HTTP':return {data:await send('http://127.0.0.1:8189/generate',{prompt:r.prompt})}
- }
- },
- async poll(){
- if(!ref||!m.async)throw Error('No remote job')
- if(provider==='ComfyUI'){
- const row=(await json(comfy+'/history/'+ref))[ref]
- if(!row)return {pending:true}
- if(row.status?.status_str==='error')return {failed:true}
- const first=Object.values(row.outputs as Record<string,{images?:{filename:string}[]}>).flatMap(v=>v.images||[])[0]
- if(!first||!/^[a-z0-9_.-]+$/i.test(first.filename))throw Error('Unexpected Comfy output')
- return {data:await send(comfy+'/view?type=output&filename='+encodeURIComponent(first.filename))}
- }
- const status=await json(base+(provider==='fal.ai'?'/status':''))
- if(['NO_OP','FAILED','REJECTED','CANCELED','CANCELLED','failed','canceled'].includes(status.status))return {failed:true}
- if(['IN_QUEUE','IN_PROGRESS','PENDING','PROCESSING','RUNNING','starting','processing','QUEUED','POST_PROCESSING'].includes(status.status))return {pending:true}
- if(!['COMPLETED','succeeded'].includes(status.status))throw Error('Unknown response')
- const data=provider==='fal.ai'?await json(base):status
- const url=data.images?.[0]?.url??data.video?.url??data.audio_file?.url??data.outputUrl??(Array.isArray(data.output)?data.output[0]:data.output)
- if(typeof url!=='string')throw Error('No result')
- return {data:await receive(url,signal)}
- },
- async cancel(){if(!m.cancel||!ref)throw Error('Cancellation unavailable');await send(base+'/cancel',undefined,provider==='fal.ai'?'PUT':'POST')}
- }
+import { graph } from './local.js'
+import { readFile, stat } from 'node:fs/promises'
+import { model, type Model } from './catalog.js'
+import type { Job } from '../core/schema.js'
+import { bounded, download } from './http.js'
+import { ff, input } from '../media/files.js'
+export type Result = { external: string } | { data: Buffer } | { pending: true } | { failed: true }
+export interface Adapter {
+  submit(): Promise<Result>
+  poll(): Promise<Result>
+  cancel(): Promise<void>
 }
-async function falInput(m:Model,j:Job,paths:string[],signal:AbortSignal){
- const {prompt,seed,ratio='16:9',negative,frames,resolution}=j.input
- if(m.mode==='Video to video'){
- const bytes=await readFile(paths[0])
- if(bytes.toString('ascii',4,8)!=='ftyp')throw Error('MP4 required')
- return {prompt,video_url:'data:video/mp4;base64,'+bytes.toString('base64'),duration:2,resolution:'720p'}
- }
- const png=async(path:string)=>'data:image/png;base64,'+(await ff([...input(path),'-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],signal)).toString('base64')
- if(m.mode==='Reference to video')return {prompt,image_urls:await Promise.all(paths.map(png)),generate_audio:true,duration:'8s',resolution:'720p'}
- const image_url=paths.length?await png(paths[0]):undefined
- if(m.wan)return {prompt,image_url,seed,aspect_ratio:ratio,negative_prompt:negative,num_frames:frames??81,resolution:resolution??'720p'}
- if(m.output==='audio')return {prompt,seconds_total:30}
- if(image_url)return {prompt,image_url}
- return {prompt,seed,image_size:ratio==='1:1'?'square_hd':ratio==='16:9'?'landscape_16_9':'portrait_16_9',num_images:1}
+export function adapter(
+  job: Job,
+  key: string,
+  paths: string[],
+  signal: AbortSignal,
+  request = fetch,
+  receive = download,
+): Adapter {
+  const r = job.input,
+    m = model(r.model),
+    provider = m.provider
+  const comfy = 'http://127.0.0.1:8188'
+  const rep = 'https://api.replicate.com/v1',
+    fal = 'https://queue.fal.run/',
+    sync = 'https://api.sync.so/v2/generate'
+  const headers: Record<string, string> =
+    provider === 'Sync Labs'
+      ? { 'x-api-key': key }
+      : provider === 'ElevenLabs'
+        ? { 'xi-api-key': key }
+        : provider === 'Local HTTP' || provider === 'ComfyUI'
+          ? {}
+          : { Authorization: (provider === 'fal.ai' ? 'Key ' : 'Bearer ') + key }
+  async function send(url: string, payload?: unknown, method = payload ? 'POST' : 'GET') {
+    const form = payload instanceof FormData
+    return bounded(
+      await request(url, {
+        method,
+        redirect: 'error',
+        signal,
+        headers: {
+          ...headers,
+          ...(form ? { 'Idempotency-Key': job.id } : { 'Content-Type': 'application/json' }),
+        },
+        body: form ? payload : JSON.stringify(payload),
+      }),
+    )
+  }
+  async function json(...args: Parameters<typeof send>) {
+    return JSON.parse(String(await send(...args)))
+  }
+  function accepted(x: unknown): Result {
+    if (typeof x !== 'string' || !/^[-a-zA-Z0-9_]{1,180}$/.test(x)) throw Error('Invalid response')
+    return { external: x }
+  }
+  const ref = job.external,
+    base =
+      provider === 'fal.ai'
+        ? fal + m.id.split('/').slice(0, 2).join('/') + '/requests/' + ref
+        : provider === 'Replicate'
+          ? rep + '/predictions/' + ref
+          : sync + '/' + ref
+  return {
+    async submit() {
+      switch (provider) {
+        case 'Demo':
+          return { data: await readFile(paths[0]) }
+        case 'fal.ai':
+          return accepted((await json(fal + m.id, await falInput(m, job, paths, signal))).request_id)
+        case 'Replicate':
+          return accepted(
+            (
+              await json(rep + '/models/' + m.id + '/predictions', {
+                input: { prompt: r.prompt, aspect_ratio: r.ratio, seed: r.seed, output_format: 'png' },
+              })
+            ).id,
+          )
+        case 'Sync Labs': {
+          const form = new FormData()
+          form.set('model', m.id)
+          for (const [i, path] of paths.entries()) {
+            if ((await stat(path)).size > 100 * 1024 ** 2) throw Error('Clip exceeds upload limit')
+            const content = await readFile(path)
+            if (i ? content.toString('ascii', 8, 12) !== 'WAVE' : content.toString('ascii', 4, 8) !== 'ftyp')
+              throw Error('Prepare WAV and MP4 segments before uploading')
+            form.set(
+              m.refs[i],
+              new Blob([new Uint8Array(content)], { type: i ? 'audio/wav' : 'video/mp4' }),
+              i ? 'voice.wav' : 'picture.mp4',
+            )
+          }
+          return accepted((await json(sync, form)).id)
+        }
+        case 'Vertex AI': {
+          const result = await json(
+            'https://us-central1-aiplatform.googleapis.com/v1/projects/' +
+              r.projectCode +
+              '/locations/us-central1/publishers/google/models/' +
+              m.id +
+              ':predict',
+            { instances: [{ prompt: r.prompt }], parameters: { sampleCount: 1, aspectRatio: r.ratio } },
+          )
+          return { data: Buffer.from(result.predictions[0].bytesBase64Encoded, 'base64') }
+        }
+        case 'ElevenLabs':
+          return {
+            data: await send('https://api.elevenlabs.io/v1/text-to-speech/' + r.voice, {
+              text: r.prompt,
+              model_id: m.id,
+            }),
+          }
+        case 'ComfyUI':
+          return accepted((await json(comfy + '/prompt', { prompt: graph(key, r.prompt) })).prompt_id)
+        case 'Local HTTP':
+          return { data: await send('http://127.0.0.1:8189/generate', { prompt: r.prompt }) }
+      }
+    },
+    async poll() {
+      if (!ref || !m.async) throw Error('No remote job')
+      if (provider === 'ComfyUI') {
+        const row = (await json(comfy + '/history/' + ref))[ref]
+        if (!row) return { pending: true }
+        if (row.status?.status_str === 'error') return { failed: true }
+        const first = Object.values(
+          row.outputs as Record<string, { images?: { filename: string }[] }>,
+        ).flatMap((v) => v.images || [])[0]
+        if (!first || !/^[a-z0-9_.-]+$/i.test(first.filename)) throw Error('Unexpected Comfy output')
+        return {
+          data: await send(comfy + '/view?type=output&filename=' + encodeURIComponent(first.filename)),
+        }
+      }
+      const status = await json(base + (provider === 'fal.ai' ? '/status' : ''))
+      if (
+        ['NO_OP', 'FAILED', 'REJECTED', 'CANCELED', 'CANCELLED', 'failed', 'canceled'].includes(status.status)
+      )
+        return { failed: true }
+      if (
+        [
+          'IN_QUEUE',
+          'IN_PROGRESS',
+          'PENDING',
+          'PROCESSING',
+          'RUNNING',
+          'starting',
+          'processing',
+          'QUEUED',
+          'POST_PROCESSING',
+        ].includes(status.status)
+      )
+        return { pending: true }
+      if (!['COMPLETED', 'succeeded'].includes(status.status)) throw Error('Unknown response')
+      const data = provider === 'fal.ai' ? await json(base) : status
+      const url =
+        data.images?.[0]?.url ??
+        data.video?.url ??
+        data.audio_file?.url ??
+        data.outputUrl ??
+        (Array.isArray(data.output) ? data.output[0] : data.output)
+      if (typeof url !== 'string') throw Error('No result')
+      return { data: await receive(url, signal) }
+    },
+    async cancel() {
+      if (!m.cancel || !ref) throw Error('Cancellation unavailable')
+      await send(base + '/cancel', undefined, provider === 'fal.ai' ? 'PUT' : 'POST')
+    },
+  }
+}
+async function falInput(m: Model, j: Job, paths: string[], signal: AbortSignal) {
+  const { prompt, seed, ratio = '16:9', negative, frames, resolution } = j.input
+  if (m.mode === 'Video to video') {
+    const bytes = await readFile(paths[0])
+    if (bytes.toString('ascii', 4, 8) !== 'ftyp') throw Error('MP4 required')
+    return {
+      prompt,
+      video_url: 'data:video/mp4;base64,' + bytes.toString('base64'),
+      duration: 2,
+      resolution: '720p',
+    }
+  }
+  const png = async (path: string) =>
+    'data:image/png;base64,' +
+    (
+      await ff([...input(path), '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', 'pipe:1'], signal)
+    ).toString('base64')
+  if (m.mode === 'Reference to video')
+    return {
+      prompt,
+      image_urls: await Promise.all(paths.map(png)),
+      generate_audio: true,
+      duration: '8s',
+      resolution: '720p',
+    }
+  const image_url = paths.length ? await png(paths[0]) : undefined
+  if (m.wan)
+    return {
+      prompt,
+      image_url,
+      seed,
+      aspect_ratio: ratio,
+      negative_prompt: negative,
+      num_frames: frames ?? 81,
+      resolution: resolution ?? '720p',
+    }
+  if (m.output === 'audio') return { prompt, seconds_total: 30 }
+  if (image_url) return { prompt, image_url }
+  return {
+    prompt,
+    seed,
+    image_size: ratio === '1:1' ? 'square_hd' : ratio === '16:9' ? 'landscape_16_9' : 'portrait_16_9',
+    num_images: 1,
+  }
 }
