@@ -30,6 +30,7 @@ def synthesize():
         audio = model.generate(
             text=request["text"], ref_audio=reference, ref_text=request["transcript"],
             duration=request.get("duration"), num_step=request["steps"],
+            postprocess_output=not request.get("duration"), pad_duration=0 if request.get("duration") else 0.1,
         )[0]
     sf.write(destination, audio, model.sampling_rate, subtype="PCM_16")
 

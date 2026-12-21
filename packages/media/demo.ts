@@ -17,7 +17,7 @@ export async function demo(db: Store, art: string) {
       const file = join(dir, i + '.mp4'),
         name = ['Last light', 'Into the mist', 'Afterglow'][i]
       await ff([
-        ...(i ? ['-f', 'jpeg_pipe'] : []),
+        ...(i < 2 ? ['-f', 'jpeg_pipe'] : []),
         ...input(join(art, ['sunset.jpg', 'fog.jpg', '0.png'][i])),
         '-vf',
         "scale=2560:-1,zoompan=z='1+on/900':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1280x720:fps=24,format=yuv420p",
