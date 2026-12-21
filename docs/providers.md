@@ -9,6 +9,8 @@ Catalog review date is December 21, 2026. All remote adapters have fixture cover
 3. In **Studio → Generate**, choose the task, model and sources. Review the actual prompt, selected files and estimate. A second native confirmation gates external submissions. Use only rights-cleared material. Obtain permission for every likeness and voice. Disclose synthetic performances appropriately.
 4. Review **Generation Queue**. The job ID is available once accepted. Reuse settings creates another request when explicitly submitted. Interrupted can resume an existing remote job. Verify Unknown submissions in the provider console before retrying. Rejected results remain on disk and their estimates stay reserved.
 
+![Cloud and local providers with the Sync Labs key import controls expanded](connections.png)
+
 ## Adapters
 
 | Service | Contract and restrictions |

@@ -1,5 +1,7 @@
 # From a shot to a cut
 
+[See all eleven screenshots](README.md) · [Recording and sync](performance.md)
+
 ## Offline rehearsal
 
 1. Select **Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
@@ -7,11 +9,15 @@
 3. Use **Studio → Generate → Simulated image**. Enter a description and generate a fixture. The illustration is predetermined. Compare two results using Preview in the queue or library. Choose Add to timeline at the current playhead.
 4. Choose **Export**, select 360 for a quick MP4, and pick a fresh filename. A successful render opens its containing folder. See Settings for history. Use **Projects → Export portable project** for a file containing editable data and originals.
 
+![Clip actions and numeric settings for a selected shot](clip-menu.png)
+
 ## Find your way
 
 Open **Setup** from the navigation rail at any time. Essentials reports FFmpeg support and lets you choose a storage folder. First edit explains six steps. Start the guided tour inside a project to see the controls in place. The launch screen always offers setup and an optional offline demo. The Color button selects an interface palette. Daylight is the default. Iris is an opt-in purple palette. Your choice persists without changing project media.
 
 Open **Assistant** and try “Open storyboard”, “Go to 2 seconds”, “Summarize my project” or “Split selected clip”. Review and apply edits explicitly. These are local commands. For open-ended conversation, choose Chat model and enter a locally installed Ollama tag. Each model request requires confirmation and includes recent chat. Closing the dock clears the conversation. The model tag persists. Model responses cannot execute actions.
+
+![Assistant dock beside the editing workspace](assistant.png)
 
 ## Controls
 
