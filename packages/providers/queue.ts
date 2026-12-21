@@ -40,8 +40,8 @@ export class Queue{
  this.running.get(j.id)?.abort();this.db.put({...j,state:'Cancelled'})
  }else throw Error('Cannot cancel at this stage')
  }
- async tick(limit=1){
- const jobs=this.db.jobs().reverse().filter(active).sort((a,b)=>b.priority-a.priority)
+ async tick(limit=1,only?:string){
+ const jobs=this.db.jobs().reverse().filter(j=>active(j)&&(!only||only===j.id)).sort((a,b)=>b.priority-a.priority)
  const busy=new Map<Provider,number>(),started=[]
  for(const j of jobs){
  const provider=model(j.input.model).provider
