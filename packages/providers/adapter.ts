@@ -28,7 +28,9 @@ export function adapter(job:Job,key:string,paths:string[],signal:AbortSignal,req
  const form=new FormData();form.set('model',m.id)
  for(const [i,path] of paths.entries()){
  if((await stat(path)).size>100*1024**2)throw Error('Clip exceeds upload limit')
- form.set(m.refs[i],new Blob([new Uint8Array(await readFile(path))],{type:i?'audio/wav':'video/mp4'}),i?'voice.wav':'picture.mp4')
+ const content=await readFile(path)
+ if(i?content.toString('ascii',8,12)!=='WAVE':content.toString('ascii',4,8)!=='ftyp')throw Error('Prepare WAV and MP4 segments before uploading')
+ form.set(m.refs[i],new Blob([new Uint8Array(content)],{type:i?'audio/wav':'video/mp4'}),i?'voice.wav':'picture.mp4')
  }
  return accepted((await json(sync,form)).id)
  }

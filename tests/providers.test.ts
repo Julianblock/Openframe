@@ -8,7 +8,7 @@ import {Queue} from '../packages/providers/queue.js'
 import {adapter} from '../packages/providers/adapter.js'
 import {models,estimate,validate} from '../packages/providers/catalog.js'
 import {ApiError,publicIPv4} from '../packages/providers/http.js'
-import {writeFileSync} from "node:fs"; const video=join(mkdtempSync(join(tmpdir(),"ftyp-")),"test.mp4");writeFileSync(video,"0000ftyp");const input={model:models[1].id,prompt:'sunset',refs:[],scene:'one',consent:false}
+import {writeFileSync} from "node:fs"; const video=join(mkdtempSync(join(tmpdir(),"ftyp-")),"test.mp4");writeFileSync(video,"0000ftyp");const sound=video+".wav";writeFileSync(sound,"RIFF0000WAVE");const input={model:models[1].id,prompt:'sunset',refs:[],scene:'one',consent:false}
 function setup(make?:typeof adapter){
  const db=new Store(mkdtempSync(join(tmpdir(),'of-')))
  const p=db.save(blank('Example'))
@@ -24,7 +24,7 @@ test('bound spending including batches and unknown prices',()=>{
 test.each(models.filter(m=>m.provider!=='Demo'))('serialize $id with mock fetch',async m=>{
  const j:Job={id:id(),input:{...input,model:m.id,voice:'speaker',projectCode:'studio6'},state:'Queued',project:id(),tries:0,priority:0,created:0,estimate:0}
  const mock=vi.fn(async (_url:unknown,_init?:RequestInit)=>Response.json({prompt_id:'abc',id:'abc',request_id:'abc',predictions:[{bytesBase64Encoded:'YQ=='}]}))
- const a=adapter(j,m.provider==='ComfyUI'?JSON.stringify({'1':{class_type:'CLIPTextEncode',inputs:{text:'{{prompt}}'}}}):'fixture',m.refs.map(()=>m.mode==='Video to video'?video:'demo/0.png'),new AbortController().signal,mock)
+ const a=adapter(j,m.provider==='ComfyUI'?JSON.stringify({'1':{class_type:'CLIPTextEncode',inputs:{text:'{{prompt}}'}}}):'fixture',m.refs.map(kind=>kind==='video'?video:kind==='audio'?sound:'demo/0.png'),new AbortController().signal,mock)
  const res=await a.submit()
  expect(mock.mock.calls[0][1]?.method).toBe('POST')
  expect(String(mock.mock.calls[0][0])).not.toContain('fixture')

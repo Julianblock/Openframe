@@ -36,7 +36,7 @@ export async function peaks(path:string){
  return wave
 }
 export async function checksum(path:string){const h=createHash('sha256');for await(const b of createReadStream(path))h.update(b);return h.digest('hex')}
-export async function ingest(db:Store,key:string,source:string|Buffer,name=typeof source==='string'?basename(source):'Result',origin='Imported',aid:string=id(),dir=db.library){
+export async function ingest(db:Store,key:string,source:string|Buffer,name=typeof source==='string'?basename(source):'Result',origin='Imported',aid:string=id(),dir=db.library,expected?:Asset['kind']){
  const folder=join(dir,aid),path=join(folder,'original')
  await mkdir(dir,{recursive:true});await mkdir(folder)
  try{
@@ -44,6 +44,7 @@ export async function ingest(db:Store,key:string,source:string|Buffer,name=typeo
  const hash=await checksum(path)
  if(origin==='Imported'){const found=db.assets(key).find(a=>a.hash===hash&&!a.missing);if(found){await rm(folder,{recursive:true});return found}}
  const {fps,...info}=await probe(path)
+ if(expected&&info.kind!==expected)throw Error('Unexpected result type')
  const a:Asset={...info,hash,name,id:aid,bytes:(await stat(path)).size,wave:[],origin,proxy:false}
  if(a.audio)a.wave=await peaks(path)
  if(a.kind!=='audio')await ff([...input(path),'-vf','scale=480:-2','-frames:v','1',join(folder,'thumb.jpg')])

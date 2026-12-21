@@ -34,6 +34,10 @@ export function validate(r:Input,assets:Asset[]){
  const m=model(r.model)
  if(m.mode!=='Lip sync'&&!r.prompt.trim())throw Error('Enter a prompt')
  if(m.refs.length!==r.refs.length||m.refs.some((k,i)=>!assets.some(a=>a.id===r.refs[i]&&!a.missing&&a.kind===k)))throw Error('Choose matching source media')
+ if(m.mode==='Lip sync'&&r.refs.some(k=>{
+ const a=assets.find(x=>x.id===k)!
+ return a.bytes>100*1024**2||(!a.name.toLowerCase().endsWith(a.kind==='audio'?'.wav':'.mp4')&&!a.origin.startsWith('Segment of '))
+ }))throw Error('Use the trimmed MP4 and WAV controls to prepare both sources under 100 MB')
  if(m.mode==='Video to video'){
  const src=assets.find(a=>a.id===r.refs[0])!
  if(src.duration<2000||src.duration>10000||src.bytes>18000000)throw Error('Choose a 2–10 second MP4 under 18 MB')

@@ -77,7 +77,7 @@ export class Queue{
  else{
  save('Processing')
  const m=model(j.input.model)
- const a=await ingest(this.db,j.project,result.data,m.title+(m.provider==='Demo'?' • simulated':''),j.id)
+ const a=await ingest(this.db,j.project,result.data,m.title+(m.provider==='Demo'?' • simulated':''),j.id,undefined,undefined,m.output)
  j.asset=a.id;save('Completed')
  }
  }catch(e){
