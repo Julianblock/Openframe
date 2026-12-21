@@ -6,12 +6,14 @@ import {Inspector,preset} from './Inspector.js'
 import {Monitor} from './Monitor.js'
 import {Timeline,modify} from './Timeline.js'
 import {Page,Credentials,Export} from './Pages.js'
+import {Color} from './Color.js'
 import './style.css'
+import './motion.css'
 const pages=['Projects','Studio','Script','Storyboard','Characters','Locations','Asset Library','Audio','Workflows','Generation Queue','Model Catalog','Provider Integrations','Cost Analytics','Settings']
 const icons=[FolderOpen,Clapperboard,BookOpen,PanelsTopLeft,Users,MapPin,Images,AudioLines,Workflow,ListChecks,Boxes,Plug,ChartNoAxesColumn,Settings]
 const empty:Snapshot={assets:[],jobs:[],history:[]}
 function App(){
- const [init,I]=useState<Init>(),[p,P]=useState<Project>(),[snap,S]=useState(empty),[page,G]=useState('Studio'),[modal,D]=useState(''),[error,E]=useState(''),[busy,B]=useState(''),[saved,A]=useState('Saved'),[time,T]=useState(0),[playing,H]=useState(false),[selected,Q]=useState<string[]>([]),[scene,N]=useState(0),[r,R]=useState<Input>(preset()),[query,F]=useState(''),[layout,L]=useState<number[]>(JSON.parse(localStorage.layout||'[312,300,179]'))
+ const [init,I]=useState<Init>(),[p,P]=useState<Project>(),[snap,S]=useState(empty),[page,G]=useState('Studio'),[modal,D]=useState(''),[error,E]=useState(''),[busy,B]=useState(''),[saved,A]=useState('Saved'),[time,T]=useState(0),[playing,H]=useState(false),[selected,Q]=useState<string[]>([]),[scene,N]=useState(0),[r,R]=useState<Input>(preset()),[query,F]=useState(''),[layout,L]=useState<number[]>(JSON.parse(localStorage.layout||'[314,304,196]'))
  const history=useRef<Project[]>([]),redo=useRef<Project[]>([]),revision=useRef(0),chain=useRef(Promise.resolve()),current=useRef(''),failed=useRef(false),position=useRef(0)
  const seek=(n:number)=>{position.current=n;T(n)}
  const go=(name:string)=>{H(false);G(name);D('');F('')}
@@ -89,14 +91,14 @@ function App(){
  const configure=async()=>{await refresh()}
  const logo=<div className="logo"><i><Film/></i>OpenFrame</div>
  const active=snap.jobs.filter(j=>['Queued','Running','Submitted','Uploading','Processing','Retrying'].includes(j.state)).length
- return <>{init&&!p&&<div className="welcome"><div><div className="intro">{logo}<h1>Start a production</h1><p>Your projects and footage stay on this computer. Connect your own provider keys when you’re ready to generate.</p></div>
- <section><strong>Media directory</strong><div className="row spread"><small>{init.library}</small><button type="button" className="outline" onClick={async()=>{await api('folder');await refresh()}}>Choose…</button></div>
+ return <>{init&&!p&&<div className="welcome"><div><div className="intro"><div className="poster"/><div className="credit"><small>01 / 03　·　DEMO FILM</small><h1>Beyond the Ridge</h1><p>AI concept art　/　CC0 landscapes　/　Original score</p></div></div>
+ <section>{logo}<h2>Start a production</h2><p>Edit locally. Bring your own keys when you want to generate. No account needed.</p><strong>Media directory</strong><div className="row spread"><small>{init.library}</small><button type="button" className="outline" onClick={async()=>{await api('folder');await refresh()}}>Choose…</button></div>
  <p>{init.binaries.every(Boolean)?'✓ FFmpeg '+init.binaries[0]+'  ·  FFprobe '+init.binaries[1]:'Install FFmpeg with FFprobe on PATH, then restart. See README for setup.'}</p>
  <button type="button" onClick={()=>D('Providers')}><Plug/> Configure providers (optional)</button>
- <div className="row"><button type="button" className="primary" onClick={()=>create('demo')}>Open offline demo</button><button type="button" className="outline" onClick={()=>D('New project')}>New project</button><button type="button" onClick={()=>D('Projects')}>Open…</button></div></section></div></div>}
+ <div className="choices"><button type="button" className="primary" onClick={()=>create('demo')}><Clapperboard/> Open offline demo</button><button type="button" className="outline" onClick={()=>D('New project')}><Plus/> New project</button><button type="button" onClick={()=>D('Projects')}><FolderOpen/> Open…</button></div></section></div></div>}
  {p&&init&&<div className="app" style={{gridTemplateColumns:layout[2]+'px 1fr'}}>
- <nav>{logo}<div className="navlist">{pages.map((name,i)=>{const Icon=icons[i];return <div key={name}>{[0,6,9].includes(i)&&<small>{i===0?'PRODUCTION':i===6?'MEDIA & TOOLS':'GENERATION'}</small>}<button type="button" className={page===name?'active':''} onClick={()=>go(name)}><Icon/>{name}</button></div>})}</div>
- <button type="button" className="shortcut" onClick={()=>D('Commands')}><Command/> Commands <kbd>⌘ K</kbd></button><div className="handle side" onPointerDown={e=>resize(2,e)}/></nav>
+ <nav>{logo}<div className="navlist">{pages.map((name,i)=>{const Icon=icons[i];return <div key={name} style={{animationDelay:(i*28)+"ms"}}>{[0,6,9].includes(i)&&<small>{i===0?'PRODUCTION':i===6?'MEDIA & TOOLS':'GENERATION'}</small>}<button type="button" className={page===name?'active':''} onClick={()=>go(name)}><Icon/>{name}</button></div>})}</div>
+ <Color/><button type="button" className="shortcut" onClick={()=>D('Commands')}><Command/> Commands <kbd>⌘ K</kbd></button><div className="handle side" onPointerDown={e=>resize(2,e)}/></nav>
  <main><header className="top"><button type="button" onClick={()=>D('Projects')}><strong>{p.name}</strong><ChevronDown/></button><span className="dim">/</span><select aria-label="Current scene" value={scene} onChange={e=>N(+e.target.value)}>{p.scenes.map((a,i)=><option key={a.id} value={i}>{a.title}</option>)}</select><span className="line"/>
  <button type="button" title="Undo" disabled={!history.current.length} onClick={()=>travel()}><Undo2/></button><button type="button" title="Redo" disabled={!redo.current.length} onClick={()=>travel(false)}><Redo2/></button><small role="status">{saved==='Saved'?'✓ ':''}{saved}</small><div className="grow"/>
  <button type="button" onClick={()=>go('Generation Queue')}><ListChecks/>{active} active</button><button type="button" title="Estimated generation cost" onClick={()=>go('Cost Analytics')}>Est. {money(sum(snap.jobs))}{snap.jobs.some(j=>j.estimate===null)?' + ?':''}</button>
