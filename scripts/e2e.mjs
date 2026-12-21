@@ -141,6 +141,23 @@ try {
   await page.locator('.recording').evaluate((el) => (el.scrollTop = 0))
   await page.waitForTimeout(600)
   await capture({ path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/timing.png' : join(root, 'timing.png') })
+  await click('Save matched files locally')
+  await page.getByText('Saved MP4 and WAV to library').waitFor()
+  const pair = await page.evaluate(async () => {
+    const { current } = await window.studio.invoke('init', {})
+    const { assets } = await window.studio.invoke('snapshot', { key: current })
+    return assets
+      .filter((a) => a.origin.startsWith('Segment of '))
+      .map((a) => [a.kind, a.duration])
+      .sort()
+  })
+  assert.deepEqual(pair, [
+    ['audio', 3000],
+    ['video', 3000],
+  ])
+  await click('Open provider setup')
+  await click('Close dialog')
+  assert.equal(await page.getByLabel('Performance model').inputValue(), 'lipsync-2-pro')
   await click('Studio')
 
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1080, 730))
