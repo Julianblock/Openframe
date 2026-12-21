@@ -136,4 +136,3 @@ export type Session = {
   setScene: (n: number) => void
   openExport: () => void
 }
-export const colors = ['#5a63d8', '#1a9877', '#aa70d8']

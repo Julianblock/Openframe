@@ -4,6 +4,9 @@ Generated from package-lock.json including optional platform builds. Run npm run
 
 |Module|Version|Declared license|
 |---|---|---|
+|@fontsource-variable/inter|5.3.2|OFL-1.1|
+|@fontsource-variable/space-grotesk|5.3.1|OFL-1.1|
+|@fontsource/ibm-plex-mono|5.3.2|OFL-1.1|
 |@hono/node-server|2.1.13|MIT|
 |@modelcontextprotocol/sdk|1.32.3|MIT|
 |@resvg/resvg-js|2.6.2|MPL-2.0|

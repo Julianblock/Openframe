@@ -1,5 +1,5 @@
-@import "@fontsource-variable/inter/latin.css";
-@import "@fontsource-variable/space-grotesk/latin.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 @import "./tools.css";
 :root{font:13px "Inter Variable",sans-serif;background:var(--paper);color:#222520;--dim:#61655f;--border:#dcded8;--display:"Space Grotesk Variable",sans-serif;--mono:"IBM Plex Mono",monospace;--ink:#202422;--ease:cubic-bezier(.18,.77,.22,1);scrollbar-width:thin}
