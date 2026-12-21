@@ -80,6 +80,7 @@ try {
     () => Number(document.querySelector('[aria-label="Audition position"]').value) > 0.15,
   )
   await page.getByTitle('Play selected range').click()
+  await page.locator('#timingPreview video').waitFor()
   await shot('sync-editor', true)
   await page.getByText('Test a short section').click()
   await click('Save matched files locally')

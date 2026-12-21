@@ -383,3 +383,31 @@ fieldset.toolTabs {
 .inlineSync .performance .estimate {
   background: var(--pale);
 }
+
+.timingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #171e1a;
+}
+.timingOverlay span {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  background: #101512cc;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+}
+.inlineSync .performance section + section > .row:first-child small {
+  display: none;
+}
+.inlineSync .performance .estimate {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.inlineSync .estimate b {
+  white-space: nowrap;
+}

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useState, useRef, useEffect } from 'react'
 import { Plus, Play, Pause, RotateCcw, ArrowRight } from 'lucide-react'
 import {
@@ -31,6 +32,11 @@ export function Performance({
   importMedia: () => void
 }) {
   const { assets, jobs } = s.snap
+  const [monitor, setMonitor] = useState<HTMLElement | null>(null)
+  const [audition, showAudition] = useState(false)
+  useEffect(() => {
+    if (inline) setMonitor(document.getElementById('timingPreview'))
+  }, [inline?.id])
   const sounds = assets.filter((a) => a.kind === 'audio' && !a.missing),
     videos = assets.filter((a) => a.kind === 'video' && !a.missing)
   const returning = model(r.model).mode === (voice ? 'Voice cloning' : 'Lip sync')
@@ -122,6 +128,7 @@ export function Performance({
   async function play() {
     if (playing) return stop()
     s.stop()
+    showAudition(true)
     seek(at >= len - 0.02 ? 0 : at)
     try {
       await Promise.all([soundRef.current?.play(), videoRef.current?.play()])
@@ -132,7 +139,10 @@ export function Performance({
     }
   }
   useEffect(() => {
-    if (inline && s.time !== inline.start && playing) stop()
+    if (inline) {
+      showAudition(false)
+      if (playing) stop()
+    }
   }, [s.time])
   const ready = s.init.configured.includes(m.provider)
   const [pair, Pair] = useState<{ key: string; refs: string[] }>()
@@ -256,7 +266,15 @@ export function Performance({
                   </select>
                 </label>
               )}
-              {v ? (
+              {v && monitor ? (
+                createPortal(
+                  <div className="timingOverlay" hidden={!audition}>
+                    <video muted playsInline ref={videoRef} src={url(s.p, v)} aria-label="Timing preview" />
+                    <span>Voice preview · Original face</span>
+                  </div>,
+                  monitor,
+                )
+              ) : v ? (
                 <video muted playsInline ref={videoRef} src={url(s.p, v)} aria-label="Timing preview" />
               ) : (
                 <div className="noSource">Import a performance with a clearly visible face.</div>
@@ -308,7 +326,11 @@ export function Performance({
                   max={len}
                   step={0.01}
                   value={Math.min(len, at)}
-                  onChange={(e) => seek(+e.target.value)}
+                  onChange={(e) => {
+                    s.stop()
+                    showAudition(true)
+                    seek(+e.target.value)
+                  }}
                 />
                 <code>
                   {at.toFixed(2)} / {len.toFixed(2)}s
@@ -321,6 +343,17 @@ export function Performance({
                 ? 'Drop an audio file here or click Add voice. Use a video with one clear face.'
                 : 'Import a clean recording to get started.'}
             </p>
+          )}
+          {inline && audition && (
+            <button
+              type="button"
+              onClick={() => {
+                stop()
+                showAudition(false)
+              }}
+            >
+              Back to timeline preview
+            </button>
           )}
           {inline && a && (
             <>

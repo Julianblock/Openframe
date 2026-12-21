@@ -152,6 +152,7 @@ export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; 
                 volume={1}
               />
             ))}
+          <div id="timingPreview" />
         </div>
       </fieldset>
       <footer className="transport">
