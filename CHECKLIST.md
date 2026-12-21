@@ -17,3 +17,10 @@
 - [ ] Evaluate singing and speech quality on controlled reference material
 
 Checkmarks track working slices. See ROADMAP.md for detailed gaps and verification.
+
+## Getting started
+
+- [x] Model-to-account lookup, masked paste and connection checks with mock contracts
+- [x] Direct Gemini, OpenAI image and Runway adapters, plus fal.ai Veo variants
+- [x] First movie lesson from sample footage through playable export
+- [ ] Confirm real account entitlements, results and billed prices with explicit approval

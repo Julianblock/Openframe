@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — local preview
+
+- Added account search by model, main-process key paste, read-only checks and key links.
+- Added Gemini Omni Flash, Nano Banana, GPT Image, Runway and additional fal.ai Veo requests. Cloud coverage uses fixtures.
+- Added a guided practice project that exports a 12-second movie, plus direct links from chat and Generate to the right account.
+
 ## 0.2.0 — local preview
 
 - Added the launch desk, setup guide, key import directory, new shutter mark and twelve palettes. Daylight is the new default. Select Iris manually for a purple interface.
