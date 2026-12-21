@@ -1,6 +1,6 @@
 import {join} from 'node:path'
 import {id,jobInput,type Input,type Job} from '../core/schema.js'
-import {Store,active} from '../core/store.js'
+import {type Store,active} from '../core/store.js'
 import {ingest} from '../media/files.js'
 import {adapter} from './adapter.js'
 import {checkBudget,estimate,model,validate,type Provider} from './catalog.js'

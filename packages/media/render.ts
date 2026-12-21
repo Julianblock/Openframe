@@ -28,7 +28,7 @@ export async function render(db:Store,p:Project,path:string,opts:Options,signal?
  const a=assets.find(x=>x.id===c.asset)
  if(c.text&&!o.burn||audioOnly&&!a?.audio)continue
  const still=!a||a.kind==='image',s=c.start/1000,l=c.length/1000
- let src=a?db.path(p.id,a.id):join(dir,i+'.png')
+ const src=a?db.path(p.id,a.id):join(dir,i+'.png')
  if(!a){
  const words=(c.text||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="50%" y="88%" font-family="Arial" font-size="${c.size*h/1080}" fill="white" stroke="black" stroke-width="1" text-anchor="middle">${words}</text></svg>`

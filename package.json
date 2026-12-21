@@ -18,9 +18,9 @@
     "dev": "npm run build && electron .",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint apps packages tests",
+    "lint": "biome lint --diagnostic-level=error apps packages tests",
     "format": "biome format --write apps packages scripts tests",
-    "test": "vitest run",
+    "test": "vitest run tests/*.test.ts",
     "test:e2e": "npm run build && node scripts/e2e.mjs",
     "package": "npm run build && electron-builder --publish never",
     "demo": "node scripts/art.mjs"

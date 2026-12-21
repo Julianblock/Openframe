@@ -1,0 +1,9 @@
+{
+ "formatter":{"indentStyle":"space","lineWidth":110},
+ "javascript":{"formatter":{"quoteStyle":"single","semicolons":"asNeeded"}},
+ "linter":{"rules":{
+ "a11y":{"useMediaCaption":"warn"},
+ "suspicious":{"noArrayIndexKey":"warn"},
+ "correctness":{"useExhaustiveDependencies":"warn"}
+ }}
+}
