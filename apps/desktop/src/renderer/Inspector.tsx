@@ -11,6 +11,7 @@ export const camera=[
 export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  const {p,edit,snap,selected,select}=s
  const c=p.clips.find(c=>selected.includes(c.id))
+ const [bin,showBin]=useState(false)
  const [count,C]=useState(1),[busy,B]=useState(false)
  const m=model(r.model),cost=estimate(r)
  const update=(a:Partial<Input>)=>set({...r,...a})
@@ -21,8 +22,11 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  B(true)
  try{await api('generate',{key:p.id,input:{...r,scene:p.scenes[s.scene]?.title||''},count});await s.refresh()}finally{B(false)}
  }
- return <aside className="inspect"><header><button type="button" className={!c?'active':''} onClick={()=>select([])}><Sparkles/> Generate</button>{c&&<b>Clip properties</b>}</header>
- {c?<Properties c={c} s={s}/>:<>
+ return <aside className="inspect"><header><button type="button" className={!c&&!bin?'active':''} onClick={()=>{select([]);showBin(false)}}><Sparkles/> Generate</button><button type="button" className={bin&&!c?'active':''} onClick={()=>{select([]);showBin(true)}}>Media</button>{c&&<b>Clip</b>}</header>
+ {c?<Properties c={c} s={s}/>:bin?<div className="forms"><small>Drag to an unlocked track or click to insert at the playhead.</small>
+ {snap.assets.map(a=><button type="button" className="bin" draggable key={a.id} disabled={a.missing} onDragStart={e=>e.dataTransfer.setData('asset',a.id)} onClick={()=>s.add(a)}>
+ {a.kind==='audio'?<span>♫</span>:<img src={url(p,a,'thumb.jpg')} alt=""/>}<div>{a.name}<small>{a.kind} · {a.duration/1000}s</small></div><Plus/></button>)}
+ <button className="outline" type="button" onClick={()=>s.go('Asset Library')}>Browse library</button></div>:<>
  <div className="forms">
  <label>Generation type<select {...field(m.mode,mode=>set(preset(models.find(x=>x.mode===mode)!.id,r.prompt)))}>{[...new Set(models.map(x=>x.mode))].map(t=><option key={t}>{t}</option>)}</select></label>
  <label>Model<select {...field(r.model,key=>set(preset(key,r.prompt)))}>{models.filter(x=>x.mode===m.mode).map(x=><option key={x.id} value={x.id}>{x.title} · {x.provider}</option>)}</select></label>
@@ -34,9 +38,10 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  {m.cloudProject&&<label>Google project ID<input {...field(r.projectCode||'',projectCode=>update({projectCode}))}/></label>}
  {m.refs.map((kind,i)=>{
  const a=snap.assets.find(a=>a.id===r.refs[i])
- return <div key={i}><label>Source {kind}<select {...field(r.refs[i]||'',id=>{const refs=[...r.refs];refs[i]=id;update({refs,consent:false})})}><option value="">Select media</option>{snap.assets.filter(a=>a.kind===kind).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+ return <div key={i}><label>Source {kind} {i+1}<select {...field(r.refs[i]||'',id=>{const refs=[...r.refs];refs[i]=id;update({refs,consent:false})})}><option value="">Select media</option>{snap.assets.filter(a=>a.kind===kind).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
  {a&&(kind==='image'?<img width="100" src={url(p,a)} alt={a.name}/>:<Segment key={a.id} s={s} aid={a.id} onDone={id=>{const refs=[...r.refs];refs[i]=id;update({refs,consent:false})}}/>)}</div>})}
  {!!m.refs.length&&<label className="row"><input type="checkbox" checked={r.consent} onChange={e=>update({consent:e.target.checked})}/>I have consent to send these files and use the likeness and voice.</label>}
+ {m.mode==='Video to video'&&<small>Use a 2–10 s MP4 under 18 MB. Output uses the first two seconds.</small>}
  {m.mode==='Lip sync'&&<small>Prepare matching MP4 and WAV segments below 100 MB. Use one clearly visible face. Singing and duration mismatches can affect quality. Sync stores uploaded assets.</small>}
  {m.wan&&<><label>Negative prompt<input {...field(r.negative||'',negative=>update({negative}))}/></label><div className="row"><label>Frames at 16 fps<input type="number" min={17} max={161} value={r.frames??81} onChange={e=>update({frames:+e.target.value})}/></label><label>Resolution<select value={r.resolution??'720p'} onChange={e=>update({resolution:e.target.value as Input['resolution']})}>{['480p','580p','720p'].map(t=><option key={t}>{t}</option>)}</select></label></div></>}
  <div className="row">{m.ratio&&<label>Aspect<select {...field(r.ratio||'16:9',ratio=>update({ratio}))}>{['16:9','9:16','1:1'].map(t=><option key={t}>{t}</option>)}</select></label>}

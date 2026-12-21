@@ -16,7 +16,7 @@ function App(){
  const [init,I]=useState<Init>(),[p,P]=useState<Project>(),[snap,S]=useState(empty),[page,G]=useState('Studio'),[modal,D]=useState(''),[error,E]=useState(''),[busy,B]=useState(''),[saved,A]=useState('Saved'),[time,T]=useState(0),[playing,H]=useState(false),[selected,Q]=useState<string[]>([]),[scene,N]=useState(0),[r,R]=useState<Input>(preset()),[query,F]=useState(''),[layout,L]=useState<number[]>(JSON.parse(localStorage.layout||'[314,304,196]'))
  const history=useRef<Project[]>([]),redo=useRef<Project[]>([]),revision=useRef(0),chain=useRef(Promise.resolve()),current=useRef(''),failed=useRef(false),position=useRef(0)
  const seek=(n:number)=>{position.current=n;T(n)}
- const go=(name:string)=>{H(false);G(name);D('');F('')}
+ const go=(name:string)=>{H(false);G(name);D('');F('');E('')}
  function show(e:unknown){E(String(e).replace(/^Error: Error invoking remote method .*?Error: /,''))}
  async function refresh(key=current.current){
  const a=await api('init');I(a)
@@ -44,6 +44,7 @@ function App(){
  }
  const edit:Edit=fn=>{
  if(!p)return
+ if(failed.current){show("Reopen this project before editing");return}
  try{const next=structuredClone(p);fn(next);project.parse(next)
  if(JSON.stringify(p.clips)!==JSON.stringify(next.clips))checkClips(next,snap.assets)
  history.current=[...history.current.slice(-59),p];redo.current=[];persist(next)
@@ -66,7 +67,7 @@ function App(){
  if(!p||modal)return
  const cmd=e.metaKey||e.ctrlKey,k=e.key.toLowerCase()
  if(cmd&&k==='k'){e.preventDefault();D('Commands');return}
- if((e.target as HTMLElement).closest('input,textarea,select,button')&&!(cmd&&k==='z'&&(e.target as HTMLElement).closest('button')))return
+ if((e.target as HTMLElement).closest('input,textarea,select')||k===' '&&(e.target as HTMLElement).closest('button'))return
  if(cmd&&k==='z'){e.preventDefault();travel(!e.shiftKey)}
  else if(page==='Studio'){
  if(k===' '){e.preventDefault();toggle()}
@@ -112,12 +113,12 @@ function App(){
  {modal==='Projects'&&projects()}
  {modal==='New project'&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void create(String(f.get('type')),String(f.get('name')))}}><label>Project name<input autoFocus name="name" required maxLength={120}/></label><label>Template<select name="type">{templates.map(x=><option key={x}>{x}</option>)}</select></label><button type="submit" className="primary">Create project</button></form>}
  </Dialog>}
- {modal==='Export'&&<Export s={s} close={()=>D('')} flush={()=>chain.current}/>}
+ {modal==='Export'&&<Export s={s} close={()=>D('')} flush={async()=>{await chain.current;if(failed.current)throw Error('Resolve save conflict first')}}/>}
  {busy&&<div className="busy"><LoaderCircle/>{busy}</div>}
  {error&&<div role="alert" className="toast">{error}<button type="button" onClick={()=>E('')}>Dismiss</button></div>}</>
  function projects(){return <div className="page"><h2>Projects</h2><div className="row"><button type="button" className="primary" onClick={()=>D('New project')}>New project</button><button type="button" onClick={()=>create('file')}>Import archive</button><button type="button" onClick={()=>create('demo')}>Open demo</button></div>
  {init?.list.map(x=><div key={x.id} className="card row spread"><button type="button" onClick={()=>open(x.id)}>{x.name} {x.archived?'(archived)':''}</button><small>{x.type}</small><button type="button" onClick={async()=>open((await api('duplicate',{key:x.id})).id)}>Duplicate</button>
  <button type="button" onClick={async()=>{if(await api('remove',{key:x.id})){if(p?.id===x.id){current.current='';P(undefined);D('')}await refresh()}}}>Delete</button></div>)}
- {p&&<><label>Rename current project<input defaultValue={p.name} onBlur={e=>edit(d=>{d.name=e.target.value})}/></label><div className="row"><button type="button" onClick={()=>edit(d=>{d.archived=!d.archived})}>{p.archived?'Restore':'Archive'}</button><button type="button" onClick={()=>api('pack',{key:p.id})}>Export portable project</button></div></>}</div>}
+ {p&&<><label>Rename current project<input defaultValue={p.name} onBlur={e=>edit(d=>{d.name=e.target.value})}/></label><div className="row"><button type="button" onClick={()=>edit(d=>{d.archived=!d.archived})}>{p.archived?'Restore':'Archive'}</button><button type="button" onClick={async()=>{await chain.current;if(failed.current)throw Error('Resolve save conflict first');await api('pack',{key:p.id})}}>Export portable project</button></div></>}</div>}
 }
 createRoot(document.getElementById('root')!).render(<App/>)

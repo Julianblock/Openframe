@@ -54,3 +54,6 @@ dialog[open]{animation:openDialog .24s ease-out}dialog::backdrop{animation:appea
 @media(max-height:800px){.palette{padding:4px 15px}.shortcut{padding:9px 16px}.welcome section{padding:30px}.navlist button{padding:7px 9px}}
 [data-pause=true] *,[data-pause=true] *::before,[data-pause=true] *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bin{white-space:normal;justify-content:flex-start;text-align:left;padding:5px;border:1px solid var(--border)}
+.bin img,.bin>span{width:84px;height:50px;object-fit:cover;border-radius:4px;display:grid;place-items:center;background:var(--pale);font-size:24px}
+.bin div{flex:1;overflow-wrap:anywhere;min-width:0}.bin small{display:block}
