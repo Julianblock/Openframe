@@ -55,6 +55,11 @@ try {
     .first()
     .waitFor({ timeout: 900000 })
   assert.equal(await page.locator('.take audio').count(), 1, await page.locator('.take').innerText())
+  if (process.env.OPENFRAME_SCREENSHOTS) {
+    await page.locator('.recording').evaluate((el) => (el.scrollTop = 0))
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: 'docs/voice.png' })
+  }
   await page.getByText('Use for lip sync').click()
   assert.match(
     await page.getByLabel('Replacement audio').locator('option:checked').innerText(),

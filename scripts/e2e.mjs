@@ -45,6 +45,11 @@ async function capture({ path }) {
     writeFileSync(path, Buffer.from(data, 'base64'))
   }
 }
+async function guide(name) {
+  if (!process.env.OPENFRAME_SCREENSHOTS && !process.env.OPENFRAME_GUIDE) return
+  await page.waitForTimeout(600)
+  await capture({ path: 'docs/' + name + '.png' })
+}
 const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
 try {
   await launch()
@@ -88,21 +93,30 @@ try {
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/storyboard.png' : join(root, 'board.png'),
   })
   await click('Studio')
+  if (process.env.OPENFRAME_SCREENSHOTS || process.env.OPENFRAME_GUIDE) {
+    await click('Export')
+    await guide('export')
+    await click('Close dialog')
+  }
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k')
   await page.getByPlaceholder('Find a workspace…').fill('Model')
   await page.keyboard.press('Escape')
   await click('Appearance')
   await page.getByTitle('Glacier').click()
   await page.getByTitle('Daylight').click()
+  await guide('palettes')
   await click('Done')
   await page.locator('.mediaBin .bin').first().waitFor()
   await click('Setup')
   await click('Start guided tour')
   await click('Next')
+  await click('Next')
+  await guide('tour')
   await click('Finish tour')
   const clips = page.locator('.clip')
   const original = await clips.count()
   await clips.first().click({ button: 'right' })
+  await guide('clip-menu')
   await page.getByRole('menuitem', { name: /Split here/ }).click()
   assert.equal(await clips.count(), original + 1)
   await page.getByTitle('Undo', { exact: true }).click()
