@@ -60,6 +60,7 @@ interface Actions {
   readText: string | undefined
   writeText: void
   reveal: void
+  motion: Asset
   segment: Asset
   render: string | undefined
   cancelRender: void
@@ -67,6 +68,7 @@ interface Actions {
 declare global {
   interface Window {
     studio: {
+      drop: (key: string, files: File[]) => Promise<string[]>
       invoke: <K extends keyof Actions>(action: K, data?: Data) => Promise<Actions[K]>
       onProgress: (fn: (n: number) => void) => () => void
     }

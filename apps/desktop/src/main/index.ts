@@ -1,3 +1,4 @@
+import { cameraMove } from '../../../../packages/media/motion.js'
 import { checkConnection, portals } from '../../../../packages/providers/connections.js'
 import { suggest } from '../../../../packages/providers/local.js'
 import { clipboard, app, BrowserWindow, dialog, ipcMain, protocol, session, shell } from 'electron'
@@ -134,7 +135,7 @@ async function start() {
     from: z.number().nonnegative().optional(),
     length: z.number().positive().optional(),
   })
-  async function handle(action: string, data: unknown) {
+  async function handle(action: string, data: unknown, drop?: string[]) {
     const a = schema.parse(data || {})
     if (action === 'init')
       return {
@@ -241,28 +242,41 @@ async function start() {
         return { jobs: db.jobs(k), assets: db.assets(k), history: db.history(k) }
       case 'import': {
         const ids = []
-        for (const path of await pick(
-          [
-            'mp4',
-            'mov',
-            'webm',
-            'mkv',
-            'avi',
-            'png',
-            'jpg',
-            'jpeg',
-            'webp',
-            'wav',
-            'mp3',
-            'flac',
-            'ogg',
-            'aac',
-            'm4a',
-            'aiff',
-          ],
-          true,
-        ))
+        const extensions = [
+          'mp4',
+          'mov',
+          'webm',
+          'mkv',
+          'avi',
+          'png',
+          'jpg',
+          'jpeg',
+          'webp',
+          'wav',
+          'mp3',
+          'flac',
+          'ogg',
+          'aac',
+          'm4a',
+          'aiff',
+        ]
+        const sources =
+          drop ??
+          (a.type === 'sample'
+            ? [join(art, 'ridge.png')]
+            : await pick(
+                a.type === 'photo'
+                  ? ['jpg', 'jpeg', 'png', 'webp']
+                  : a.type === 'voice'
+                    ? ['wav', 'mp3', 'flac', 'ogg', 'aac', 'm4a', 'aiff']
+                    : extensions,
+                !a.type,
+              ))
+        for (const path of sources) {
+          if (!extensions.includes(extname(path).slice(1).toLowerCase()))
+            throw Error('Choose JPG, PNG, WebP, a video or an audio file.')
           ids.push((await ingest(db, k, path)).id)
+        }
         return ids
       }
       case 'relink': {
@@ -293,6 +307,8 @@ async function start() {
       case 'reveal':
         shell.showItemInFolder(db.path(k, uid.parse(a.asset)))
         return
+      case 'motion':
+        return cameraMove(db, k, uid.parse(a.asset), { move: a.name, seconds: a.length, ratio: a.type })
       case 'segment': {
         const asset = db.assets(k).find((x) => x.id === a.asset),
           start = a.from || 0,
@@ -406,6 +422,12 @@ async function start() {
     )
       throw Error('Invalid sender')
     try {
+      if (action === 'native-media') {
+        const request = z
+          .object({ key: uid, paths: z.array(z.string().min(1).max(4096)).min(1).max(32) })
+          .parse(data)
+        return await handle('import', { key: request.key }, request.paths)
+      }
       return await handle(action, data)
     } catch (err) {
       throw Error(
