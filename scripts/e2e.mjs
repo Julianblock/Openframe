@@ -23,9 +23,9 @@ async function launch(){
 const click=async name=>page.getByRole('button',{name,exact:true}).first().click()
 try{
  await launch()
- await click('Open offline demo')
+ await page.getByText("Start a production").waitFor();await page.waitForTimeout(1200);await page.screenshot({path:"docs/welcome.png"}); await click('Open offline demo')
  await page.locator('.screen video').first().evaluate(v=>new Promise((resolve,reject)=>{if(v.readyState>=2)return resolve();v.onloadeddata=resolve;v.onerror=()=>reject(Error('media load'))}))
- await page.waitForTimeout(500)
+ await page.waitForTimeout(900)
  await page.screenshot({path:'docs/studio.png'})
  console.log('Demo ready')
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1080,730))
