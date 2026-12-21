@@ -12,7 +12,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb libnss3 libgtk-3-0 libasound2t64
+      - name: Install video and desktop dependencies
+        timeout-minutes: 5
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends ffmpeg xvfb xauth libnss3 libgtk-3-0 libasound2t64
       - run: node scripts/check-docs.mjs
       - run: npm ci
       - run: npm run typecheck && npm run lint
