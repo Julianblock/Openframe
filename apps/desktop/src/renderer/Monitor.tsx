@@ -1,3 +1,4 @@
+import { Lesson } from './Lesson.js'
 import { useEffect, useRef } from 'react'
 import {
   ImagePlus,
@@ -106,6 +107,7 @@ export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; 
           <Maximize />
         </button>
       </header>
+      {s.lesson >= 0 && <Lesson s={s} />}
       <fieldset
         aria-label="Drop a shot on the preview"
         className="stage"

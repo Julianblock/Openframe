@@ -46,6 +46,7 @@ interface Actions {
   save: number
   new: Project
   duplicate: Project
+  practice: Project
   demo: Project
   remove: boolean
   unpack: Project | undefined
@@ -122,6 +123,8 @@ export function Dialog({
 export type Edit = (fn: (p: Project) => void, extra?: Asset[]) => boolean
 export type Tool = 'Shot' | 'Lip sync' | 'Transition' | 'Edit' | 'Generate'
 export type Session = {
+  lesson: number
+  step: (n: number) => void
   tool: Tool
   tools: (name: Tool, clip?: Clip) => void
   append: (assets: Asset[], replace?: string) => void

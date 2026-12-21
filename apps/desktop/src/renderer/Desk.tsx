@@ -36,7 +36,6 @@ import { Inspector, Properties, preset } from './Inspector.js'
 import { Performance } from './Performance.js'
 import { Mark } from './Connections.js'
 
-
 const options = models.filter((m) => m.mode === 'Image to video' && m.videoRate)
 const hints = [
   [
@@ -88,7 +87,7 @@ export function Desk({ s, r, set }: { s: Session; r: Input; set: (r: Input) => v
     seconds: 4,
     audio: false,
     move: 'Zoom in',
-    local: false,
+    local: s.lesson >= 0,
     consent: false,
   }
   const patch = (v: Partial<Draft>) =>
@@ -257,6 +256,7 @@ function Animate({
           type: s.p.ratio,
         })
         patch({ result: item.id, job: undefined })
+        if (s.lesson === 0) s.step(1)
       } else {
         validate(request, s.snap.assets)
         const rows = await api('generate', { key: s.p.id, input: request })
@@ -282,7 +282,14 @@ function Animate({
           </div>
         </div>
         <div className="switches">
-          <button type="button" aria-pressed={!d.local} onClick={() => patch({ local: false })}>
+          <button
+            type="button"
+            aria-pressed={!d.local}
+            onClick={() => {
+              patch({ local: false })
+              if (s.lesson >= 0) s.step(-1)
+            }}
+          >
             <WandSparkles />
             AI motion
           </button>
@@ -393,7 +400,13 @@ function Animate({
                 type="button"
                 className="primary"
                 disabled={locked}
-                onClick={() => s.append([result], c.id)}
+                onClick={() => {
+                  s.append([result], c.id)
+                  if (s.lesson === 1) {
+                    s.step(2)
+                    s.tools('Transition')
+                  }
+                }}
               >
                 <Check />
                 Replace shot
@@ -404,7 +417,10 @@ function Animate({
               <button
                 type="button"
                 title="Keep in media and try again"
-                onClick={() => patch({ result: undefined, job: undefined })}
+                onClick={() => {
+                  patch({ result: undefined, job: undefined })
+                  if (s.lesson === 1) s.step(0)
+                }}
               >
                 ×
               </button>
@@ -502,10 +518,13 @@ function Transitions({ s, c }: { s: Session; c?: Clip }) {
               key={style}
               type="button"
               className="outline"
+              data-coach={s.lesson === 2 && style === 'Dissolve'}
               aria-pressed={style === joinStyle(pair.a, pair.b)}
               onClick={() => {
-                if (s.edit((p) => transition(p, pair.a.id, style, ms)))
+                if (s.edit((p) => transition(p, pair.a.id, style, ms))) {
                   s.playFrom(Math.max(0, end(pair.a) - ms - 800))
+                  if (s.lesson === 2) s.step(3)
+                }
               }}
             >
               {style}

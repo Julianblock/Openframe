@@ -310,7 +310,52 @@
     padding-inline: 5px;
   }
 }
-fieldset.workspace,fieldset.toolTabs,fieldset.stage{margin:0;min-width:0}
-fieldset.workspace,fieldset.stage{padding:0}
-fieldset.workspace,fieldset.toolTabs{border:none}
-fieldset.toolTabs{border-bottom:1px solid var(--border)}
+fieldset.workspace,
+fieldset.toolTabs,
+fieldset.stage {
+  margin: 0;
+  min-width: 0;
+}
+fieldset.workspace,
+fieldset.stage {
+  padding: 0;
+}
+fieldset.workspace,
+fieldset.toolTabs {
+  border: none;
+}
+fieldset.toolTabs {
+  border-bottom: 1px solid var(--border);
+}
+.coach {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--pale);
+  border-block: 1px solid var(--wash);
+  animation: arrive 0.35s var(--ease);
+}
+.coach b {
+  color: var(--blue);
+}
+.coach p {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.coach div {
+  flex: 1;
+}
+.guidance [data-coach="true"] {
+  outline: 2px solid var(--blue);
+}
+.advancedExport[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.desk .guidance .sample {
+  min-height: 96px;
+}

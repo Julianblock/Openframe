@@ -380,7 +380,7 @@ export function Setup({
         <>
           <h3>Start here</h3>
           <p>
-            You can edit your own videos for free. Try cutting a sample movie first. To create new footage
+            You can edit your own videos for free. Try animating a sample photo first. To create new footage
             with AI, connect one account under API keys & models.
           </p>
           <button type="button" className="primary" onClick={practice}>
@@ -427,10 +427,10 @@ export function Setup({
         <Credentials focus={focus} choose={choose} init={init} refresh={refresh} />
       ) : (
         <>
-          <h3>Make a 12-second movie</h3>
+          <h3>Make a movie from two photos</h3>
           <p>
-            We’ll open a fresh practice project, cut a shot, put your title on screen and adjust the music.
-            Your existing footage stays untouched.
+            Start with two pictures and music. Make the camera move, blend the pictures together and save your
+            video. Everything in the lesson runs on this computer.
           </p>
           <button type="button" className="primary" onClick={practice}>
             Make my first movie
@@ -449,7 +449,7 @@ export function Setup({
 export const tour = [
   [
     'Bring in footage',
-    'Import files or try the demo. Drag a thumbnail from the media bin to a matching timeline track.',
+    'Drop a picture onto the preview. Under Shot, describe what should move or choose Pan & zoom for a free video.',
   ],
   ['Find your cut', 'Click the ruler to seek. Space plays or pauses. Step one frame with the arrow keys.'],
   [
@@ -458,7 +458,7 @@ export const tour = [
   ],
   [
     'Add a voice',
-    'Use Voice to create a permitted local take. In Lip sync, align it to a performance and preview timing before sending.',
+    'Select a video below. Click Lip sync above the shot settings, then drop a recording to hear it with the video.',
   ],
   [
     'Ask the assistant',

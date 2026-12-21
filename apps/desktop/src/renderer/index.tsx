@@ -1,5 +1,5 @@
 import { Desk } from './Desk.js'
-import { Lesson } from './Lesson.js'
+
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -178,7 +178,9 @@ function App() {
     S(empty)
     A('Saved')
     LessonStep(-1)
-    ToolPanel(data.clips.length ? 'Generate' : 'Shot')
+    const first = data.clips.find((c) => data.tracks.some((t) => t.id === c.track && t.kind === 'video'))
+    if (first && data.type === 'Blank') Q([first.id])
+    ToolPanel(data.type === 'Blank' || !data.clips.length ? 'Shot' : 'Generate')
     Dub(undefined)
     Take(preset())
     Chat(false)
@@ -324,7 +326,6 @@ function App() {
     if (ok) {
       H(false)
       go('Studio')
-      LessonStep(-1)
       Q([selectedId])
       seek(at)
       ToolPanel(assets.every((a) => a.kind === 'audio') ? 'Edit' : 'Shot')
@@ -341,15 +342,18 @@ function App() {
       if (p.id !== current.current) return
       S(data)
       const assets = ids.map((id) => data.assets.find((a) => a.id === id)!)
-      if ((kind === 'voice' || tool === 'Lip sync') && assets[0].kind === 'audio') {
-        Dub(ids[0])
-        return
-      }
-      append(assets)
-      if (tool === 'Lip sync' && assets[0].kind === 'video') ToolPanel('Lip sync')
+      if (kind === 'voice' || tool === 'Lip sync') {
+        const audio = assets.find((a) => a.kind === 'audio')
+        if (audio) Dub(audio.id)
+        const pictures = assets.filter((a) => a.kind !== 'audio')
+        if (pictures.length) append(pictures)
+        if (pictures.at(-1)?.kind === 'video') ToolPanel('Lip sync')
+      } else append(assets)
     })
   }
   const s: Session = {
+    lesson,
+    step: LessonStep,
     tool,
     dub,
     bring,
@@ -357,7 +361,6 @@ function App() {
     tools: (name, c) => {
       H(false)
       go('Studio')
-      LessonStep(-1)
       if (c) {
         Q([c.id])
         seek(c.start)
@@ -383,7 +386,9 @@ function App() {
       const c = p?.clips.find((x) => x.id === ids[0])
       if (c) {
         const a = snap.assets.find((a) => a.id === c.asset)
-        ToolPanel(a?.kind === 'image' ? 'Shot' : 'Edit')
+        ToolPanel(
+          a?.kind === 'video' && tool === 'Lip sync' ? 'Lip sync' : a?.kind === 'image' ? 'Shot' : 'Edit',
+        )
       }
     },
     scene,
@@ -405,7 +410,6 @@ function App() {
       go('Studio')
     },
     load: (r) => {
-      LessonStep(-1)
       Q([])
       const mode = model(r.model).mode
       const request = { ...r, consent: false, nonCommercial: false }
@@ -509,8 +513,10 @@ function App() {
     await work('Preparing your own practice copy…', async () => {
       await chain.current
       if (failed.current) throw Error('Fix the save error before opening another project.')
-      const demo = await api('demo')
+      const demo = await api('practice')
       await open(demo.id)
+      Q([demo.clips[0].id])
+      ToolPanel('Shot')
       LessonStep(0)
     })
   }
@@ -610,7 +616,7 @@ function App() {
               <button className="practice" type="button" onClick={startLesson}>
                 <Clapperboard />
                 <span>
-                  Make my first movie<small>Follow along with sample footage · No key needed</small>
+                  Make my first movie<small>Animate a photo, blend two shots and save · Free</small>
                 </span>
                 <ArrowRight />
               </button>
@@ -774,22 +780,7 @@ function App() {
                 <div className="handle" onPointerDown={(e) => resize(2, e)} />
                 <Monitor s={s} playing={playing} toggle={toggle} />
                 <div className="handle" onPointerDown={(e) => resize(0, e)} />
-                {lesson >= 0 ? (
-                  <Lesson
-                    s={s}
-                    stage={lesson}
-                    next={LessonStep}
-                    exit={() => {
-                      LessonStep(-1)
-                      Q([])
-                    }}
-                    playing={playing}
-                    play={toggle}
-                    stop={() => H(false)}
-                  />
-                ) : (
-                  <Desk key={p.id} s={s} r={r} set={R} />
-                )}
+                <Desk key={p.id} s={s} r={r} set={R} />
                 <div className="handle bottom" onPointerDown={(e) => resize(1, e)} />
                 <Timeline s={s} undo={() => travel()} redo={() => travel(false)} />
               </fieldset>
@@ -870,7 +861,7 @@ function App() {
         <Export
           s={s}
           onRendered={() => {
-            if (lesson === 4) LessonStep(5)
+            if (lesson >= 0) LessonStep(4)
           }}
           close={() => D('')}
           flush={async () => {

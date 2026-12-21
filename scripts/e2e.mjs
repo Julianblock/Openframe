@@ -53,7 +53,7 @@ async function guide(name) {
 const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
 try {
   await launch()
-  await page.getByText('Start a production').waitFor()
+  await page.locator('.startPhoto').waitFor()
   await page.waitForTimeout(1200)
   await capture({
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/welcome.png' : join(root, 'welcome.png'),
@@ -191,6 +191,7 @@ try {
   await click('Import')
   await page.getByText('music.wav', { exact: true }).first().waitFor()
   await click('Studio')
+  await click('More')
   await page.getByPlaceholder('Describe your shot…').fill('Simulated sunset')
   await click('Generate demo')
   await click('Add result')
@@ -203,6 +204,7 @@ try {
   await page.getByTitle('Redo', { exact: true }).click()
   assert.equal(await page.locator('.clip').count(), 2)
   await page.locator('.clip').first().click()
+  await click('Edit')
   await page.getByLabel('Duration (ms)').fill('1800')
   await page.keyboard.press('Tab')
   await page.getByTitle('Start', { exact: true }).click()
@@ -220,10 +222,12 @@ try {
   await page.locator('.audio .clip').waitFor()
   assert.equal(await page.locator('.clip').count(), 3)
   await page.locator('.clip').first().click()
+  await click('Edit')
   assert.equal(await page.getByLabel('Duration (ms)').inputValue(), '1800')
   await click('Export')
+  await page.getByText('Advanced settings').click()
   await page.getByLabel('Short edge').selectOption('360')
-  await click('Choose file and render')
+  await click('Save MP4')
   await page.locator('dialog').waitFor({ state: 'hidden' })
   const info = await probe(output)
   assert.equal(info.audio, true)
