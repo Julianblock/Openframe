@@ -1,6 +1,6 @@
 // Deterministic vector scenery, with a different palette and terrain per shot.
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 let seed = 1729
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 const palettes = [
@@ -42,11 +42,5 @@ for (let k = 0; k < 3; k++) {
  <g transform="translate(437 405)"><path fill="#121e2d" d="M-14 50L10 47L19 93H10L0 65L-9 94H-19Z"/><circle cx="0" cy="9" r="11" fill="#172030"/><path fill="#ff5925" d="M-10 17Q1 12 9 19L17 53L-22 56Z"/><path fill="#ac381d" d="M0 27L-6 55L-22 56L-12 21Z"/><rect x="-19" y="23" width="18" height="26" rx="5" fill="#282838"/><path d="M12 29L26 51L17 54Z" fill="#ff991d"/></g></svg>`
   writeFileSync('demo/' + k + '.png', new Resvg(svg).render().asPng())
 }
-writeFileSync(
-  'demo/icon.png',
-  new Resvg(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512"><rect x="28" y="28" width="456" height="456" rx="109" fill="#474ed8"/><g fill="none" stroke="white" stroke-width="23"><rect x="126" y="126" width="260" height="260" rx="37"/><path d="M184 126V386M328 126V386M126 213H184M126 299H184M328 213H386M328 299H386M184 256H328"/></g></svg>`,
-  )
-    .render()
-    .asPng(),
-)
+const mark=readFileSync('demo/mark.svg','utf8').replace('<svg ', '<svg x="100" y="100" width="312" height="312" ')
+writeFileSync('demo/icon.png',new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512"><rect x="25" y="25" width="462" height="462" rx="112" fill="#fffaf0"/>${mark}</svg>`).render().asPng())
