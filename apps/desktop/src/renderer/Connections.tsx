@@ -91,6 +91,33 @@ type ConnectionsProps = {
 }
 const cloud = providers.filter((x) => !['Demo', 'ComfyUI', 'OmniVoice', 'Local HTTP'].includes(x))
 const local = [...providers.filter((x) => !cloud.includes(x)), 'Ollama']
+export function Account({
+  provider,
+  init,
+  refresh,
+  close,
+}: { provider: Provider; close: () => void } & ConnectionsProps) {
+  return (
+    <div className="setup">
+      <div className="row">
+        <Mark name={provider} />
+        <h3>{provider}</h3>
+      </div>
+      <p>{descriptions[provider][1]}</p>
+      <p>
+        The key connects your account. Saving it costs nothing. You will review any paid request separately.
+      </p>
+      <KeyEditor provider={provider} init={init} refresh={refresh} />
+      <button
+        type="button"
+        className={init.configured.includes(provider) ? 'primary' : 'outline'}
+        onClick={close}
+      >
+        Back to my shot
+      </button>
+    </div>
+  )
+}
 function KeyEditor({ provider, init, refresh }: { provider: Provider } & ConnectionsProps) {
   const [pending, P] = useState(false),
     [busy, B] = useState(''),

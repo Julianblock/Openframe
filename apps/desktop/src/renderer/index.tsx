@@ -63,7 +63,7 @@ import { Timeline, modify } from './Timeline.js'
 import { Page, Export } from './Pages.js'
 import { Color } from './Color.js'
 import logoMark from '../../../../demo/mark.svg'
-import { Setup } from './Connections.js'
+import { Setup, Account } from './Connections.js'
 import { Assistant } from './Assistant.js'
 import { Performance } from './Performance.js'
 import { Bin, Viewer, Menu, editorMenu, Tour, type Context } from './EditorTools.js'
@@ -399,7 +399,15 @@ function App() {
     },
     openProviders: (provider) => {
       FocusProvider(provider)
-      D('Providers')
+      D(
+        provider &&
+          ['fal.ai', 'Runway', 'Sync Labs'].includes(provider) &&
+          ['Shot', 'Lip sync'].includes(tool) &&
+          p &&
+          page === 'Studio'
+          ? 'Connect account'
+          : 'Providers',
+      )
     },
     openExport: () => {
       H(false)
@@ -811,6 +819,9 @@ function App() {
                   </button>
                 ))}
             </>
+          )}
+          {modal === 'Connect account' && init && focusProvider && (
+            <Account provider={focusProvider} init={init} refresh={configure} close={() => D('')} />
           )}
           {(modal === 'Setup' || modal === 'Providers') && init && (
             <>
