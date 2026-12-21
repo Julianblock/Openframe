@@ -33,3 +33,9 @@ Times are integer milliseconds. The program monitor uses 24 fps stepping and syn
 A transaction reserves estimated cost per variation. The worker claims queued requests before sending, stores returned external IDs and retries safe polls with backoff. Interrupted submissions without IDs are marked Unknown. Once a job is accepted, the app can continue polling after restart. Sync receives an idempotency key. No automatic paid resubmission or failover. Downloads are bounded in memory. Filesystem and subprocess work is asynchronous, but SQLite calls, waveform scans, caption rasterization and JSON processing still use the main thread.
 
 See [Electron isolation guidance](https://www.electronjs.org/docs/latest/tutorial/security), [credential storage](https://www.electronjs.org/docs/latest/api/safe-storage), [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html) and the [agent guide](docs/agents.md).
+
+## Shot editing
+
+The isolated preload resolves paths only for native File objects via Electron webUtils. The renderer receives project asset IDs. Main validates the drop, limits it to 32 media files and reuses ingestion and proxy creation. Camera moves use a validated FFmpeg zoompan filter and produce a new asset. Cloud requests retain a timeline clip identifier to recover the latest take. An explicit edit swaps a take into the shot.
+
+A dissolve shifts the incoming clip and following clips on its track earlier. Its fade-in equals the overlap. The outgoing picture stays opaque under it and its sound fades out over that overlap. Preview and export share track ordering and the audio envelope. Fade out and in uses adjacent clip fades without changing timing. The document format stays at version 1.

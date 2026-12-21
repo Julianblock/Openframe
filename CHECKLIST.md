@@ -27,8 +27,8 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 
 ## Self-service creation
 
-- [ ] Offer task shortcuts at launch and in projects
-- [ ] Guide photo selection, motion, optional account setup and approval in one place
-- [ ] Save a real offline photo movie without navigating the timeline
-- [ ] Simplify first edit around visible changes and a single save step
-- [ ] Verify packaged workflows and refresh the illustrated guides
+- [x] Offer task shortcuts at launch and in projects
+- [x] Guide photo selection, motion, optional account setup and approval in one place
+- [x] Save a real offline photo movie without navigating the timeline
+- [x] Simplify first edit around visible changes and a single save step
+- [x] Verify packaged workflows and refresh the illustrated guides

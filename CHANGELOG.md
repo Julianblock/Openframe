@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — local preview
+
+- Drop pictures into the timeline, type directions, review a price and place a returned video from the same editor. Added Veo Fast image requests on fal.ai and six Runway image models with offline contract tests.
+- Render pans and zooms locally. Apply cuts, fades and dissolves between neighboring shots.
+- Preview a recording on the main monitor. Add a voiceover locally or prepare matched files for consent-gated Sync Labs processing.
+- Replaced the old lesson with four steps in the actual editor. Save MP4 uses defaults with optional advanced settings.
+
 ## 0.3.0 — local preview
 
 - Added account search by model, main-process key paste, read-only checks and key links.
