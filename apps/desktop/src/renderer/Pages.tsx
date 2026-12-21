@@ -29,7 +29,8 @@ export function Page({s,name,importMedia}:{s:Session;name:string;importMedia:()=
  <div className="row spread"><b>{a.name}</b>{favorite(a.id)}</div><small>{a.missing?'Missing':a.kind+' · '+(a.duration/1000).toFixed(2)+' s'} {a.width?a.width+' × '+a.height:''}</small>
  <input placeholder="Tags" {...field(p.tags[a.id]||'',v=>edit(d=>{d.tags[a.id]=v}))}/>
  <div className="row"><button type="button" className="outline" disabled={a.missing} onClick={()=>s.add(a)}><Plus/> Add to timeline</button>{view(a)}<button type="button" title="Reveal" onClick={()=>api('reveal',{key,asset:a.id})}><FolderOpen/></button></div>
- <details><summary>Provenance</summary><small>{a.hash}</small><pre>{JSON.stringify(snap.jobs.find(j=>j.asset===a.id)||a.origin,null,2)}</pre></details></div>)}</div></>
+ {a.missing?<button type="button" onClick={async()=>{await api('relink',{key,asset:a.id});await refresh()}}>Relink original</button>:null}
+ <details><summary>Provenance</summary><button type="button" onClick={async()=>{await api('detach',{key,asset:a.id});await refresh()}}>Remove unused asset</button><small>{a.hash}</small><pre>{JSON.stringify(snap.jobs.find(j=>j.asset===a.id)||a.origin,null,2)}</pre></details></div>)}</div></>
  :name==='Generation Queue'?<><p>New jobs require a fresh submission. Check unknown jobs with the provider before retrying.</p>
  {!snap.jobs.length&&<button type="button" className="primary" onClick={()=>s.go('Studio')}>Compose a shot</button>}
  {snap.jobs.map(j=>{

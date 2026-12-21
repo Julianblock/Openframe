@@ -3,7 +3,7 @@ import {app,BrowserWindow,dialog,ipcMain,protocol,session,shell} from 'electron'
 import {join,basename,extname} from 'node:path'
 import {createReadStream} from 'node:fs'
 import {Readable} from 'node:stream'
-import {stat,readFile,writeFile,mkdtemp,rm} from 'node:fs/promises'
+import {mkdir,copyFile,stat,readFile,writeFile,mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir,homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {z} from 'zod'
@@ -11,7 +11,7 @@ import {Store} from '../../../../packages/core/store.js'
 import {blank,project,uid,jobInput} from '../../../../packages/core/schema.js'
 import {pack,unpack} from '../../../../packages/core/portable.js'
 import {demo} from '../../../../packages/media/demo.js'
-import {ff,input,run,ingest} from '../../../../packages/media/files.js'
+import {ff,input,run,ingest,checksum} from '../../../../packages/media/files.js'
 import {render,settings} from '../../../../packages/media/render.js'
 import {Queue} from '../../../../packages/providers/queue.js'
 import {providers,model} from '../../../../packages/providers/catalog.js'
@@ -84,6 +84,26 @@ async function start(){
  const ids=[]
  for(const path of await pick(['mp4','mov','webm','mkv','avi','png','jpg','jpeg','webp','wav','mp3','flac','ogg','aac','m4a','aiff'],true))ids.push((await ingest(db,k,path)).id)
  return ids}
+ case 'relink':{
+ const target=db.assets(k).find(x=>x.id===a.asset)
+ if(!target?.missing)throw Error('Select a missing asset')
+ const [src]=await pick(['*']);if(!src)return
+ if(await checksum(src)!==target.hash)throw Error('Original checksum differs')
+ const dest=db.path(k,target.id)
+ await mkdir(join(dest,'..'),{recursive:true})
+ await copyFile(src,dest,1);return
+ }
+ case 'detach':{
+ const aid=uid.parse(a.asset)
+ if(!await confirm('Remove this asset from the project? Media on disk is retained.'))return
+ db.atomic(()=>{
+ const current=db.read(k)
+ if(current.tags[aid]||current.favorites.includes(aid))throw Error('Remove tags and favorite first');delete current.tags[aid]
+ if(JSON.stringify([current,db.jobs(k)]).includes(aid))throw Error('Asset still used in project or generation history')
+ db.db.prepare('DELETE FROM assets WHERE project=? AND id=?').run(k,aid)
+ })
+ return
+ }
  case 'reveal':shell.showItemInFolder(db.path(k,uid.parse(a.asset)));return
  case 'segment':{
  const asset=db.assets(k).find(x=>x.id===a.asset),start=a.from||0,len=a.length||0
