@@ -31,7 +31,7 @@ try{
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1080,730))
  await page.waitForTimeout(250)
  await page.screenshot({path:join(root,'small.png')})
- await click('Projects')
+ const bounds=await page.locator(".timeline").boundingBox();assert.ok(bounds.y+bounds.height<=731);await page.getByTitle("Play or pause (Space)").click();await page.waitForTimeout(400);await page.getByTitle("Play or pause (Space)").click();assert.notEqual(await page.locator(".transport code").first().innerText(),"00:00:00:00") await click('Projects')
  await click('New project')
  await page.getByLabel('Project name').fill('First cut')
  await click('Create project')
