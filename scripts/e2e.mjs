@@ -1,88 +1,132 @@
-import {_electron as electron} from 'playwright'
-import {mkdtempSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join,resolve} from 'node:path'
+import { _electron as electron } from 'playwright'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
-import {ff,probe} from '../dist/packages/media/files.js'
-const root=mkdtempSync(join(tmpdir(),'openframe-e2e-'))
-const output=join(root,'movie.mp4'),song=join(root,'music.wav')
-await ff(['-f','lavfi','-i','sine=frequency=440:duration=4',song])
-let app,page
-async function launch(){
- app=await electron.launch({executablePath:process.env.OPENFRAME_BIN,args:process.env.OPENFRAME_BIN?[]:['.'],env:{...process.env,OPENFRAME_HOME:root}})
- page=await app.firstWindow()
- page.setDefaultTimeout(45000)
- page.on('pageerror',e=>console.error(e))
- page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
- await app.evaluate(({dialog,shell},[file,audio,output])=>{
- dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file,audio]})
- dialog.showSaveDialog=async()=>({canceled:false,filePath:output})
- shell.showItemInFolder=()=>{}
- },[resolve('demo/0.png'),song,output])
+import { ff, probe } from '../dist/packages/media/files.js'
+const root = mkdtempSync(join(tmpdir(), 'openframe-e2e-'))
+const output = join(root, 'movie.mp4'),
+  song = join(root, 'music.wav')
+await ff(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', song])
+let app, page
+async function launch() {
+  app = await electron.launch({
+    executablePath: process.env.OPENFRAME_BIN,
+    args: process.env.OPENFRAME_BIN ? [] : ['.'],
+    env: { ...process.env, OPENFRAME_HOME: root },
+  })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(45000)
+  page.on('pageerror', (e) => console.error(e))
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.error(m.text())
+  })
+  await app.evaluate(
+    ({ dialog, shell }, [file, audio, output]) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file, audio] })
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath: output })
+      shell.showItemInFolder = () => {}
+    },
+    [resolve('demo/0.png'), song, output],
+  )
 }
-const click=async name=>page.getByRole('button',{name,exact:true}).first().click()
-try{
- await launch()
- await page.getByText("Start a production").waitFor();await page.waitForTimeout(1200);await page.screenshot({path:process.env.OPENFRAME_SCREENSHOTS?'docs/welcome.png':join(root,'welcome.png')}); await click('Open offline demo')
- await page.locator('.screen video').first().evaluate(v=>new Promise((resolve,reject)=>{if(v.readyState>=2)return resolve();v.onloadeddata=resolve;v.onerror=()=>reject(Error('media load'))}))
- await page.waitForTimeout(900)
- await page.screenshot({path:process.env.OPENFRAME_SCREENSHOTS?'docs/studio.png':join(root,'studio.png')})
- console.log('Demo ready')
- await click('Storyboard')
- await page.getByText('Compose shot').first().waitFor()
- await page.waitForTimeout(650)
- await page.screenshot({path:process.env.OPENFRAME_SCREENSHOTS?'docs/storyboard.png':join(root,'board.png')})
- await click('Studio')
- await page.keyboard.press(process.platform==='darwin'?'Meta+k':'Control+k')
- await page.getByPlaceholder('Find a workspace…').fill('Model')
- await page.keyboard.press('Escape')
- await page.getByTitle('Glacier').click()
- await page.getByTitle('Iris').click()
- await click('Media')
- await page.locator('.bin').first().waitFor()
- await click('Generate')
- 
- await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1080,730))
- await page.waitForTimeout(250)
- await page.screenshot({path:join(root,'small.png')})
- const bounds=await page.locator(".timeline").boundingBox();assert.ok(bounds.y+bounds.height<=731);await page.getByTitle("Play or pause (Space)").click();await page.waitForTimeout(400);await page.getByTitle("Play or pause (Space)").click();assert.notEqual(await page.locator(".transport code").first().innerText(),"00:00:00:00"); await click('Projects')
- await click('New project')
- await page.getByLabel('Project name').fill('First cut')
- await click('Create project')
- await page.getByText('First cut',{exact:true}).waitFor()
- await click('Import')
- await page.getByText('music.wav',{exact:true}).first().waitFor()
- await click('Studio')
- await page.getByPlaceholder('Describe your shot…').fill('Simulated sunset')
- await click('Generate demo')
- await click('Add result')
- await page.locator('.clip').first().click()
- await page.locator('.ruler .rail').click({position:{x:140,y:8}})
- await page.getByTitle('Split (S)').click()
- assert.equal(await page.locator('.clip').count(),2)
- await page.getByTitle('Undo',{exact:true}).click()
- assert.equal(await page.locator('.clip').count(),1)
- await page.getByTitle('Redo',{exact:true}).click()
- assert.equal(await page.locator('.clip').count(),2)
- await page.locator('.clip').first().click()
- await page.getByLabel('Duration (ms)').fill('1800')
- await page.keyboard.press('Tab')
- await page.getByTitle('Start',{exact:true}).click()
- await click('Asset Library')
- await page.locator('.card').filter({hasText:'music.wav'}).getByText('Add to timeline').click()
- await page.locator('.audio .clip').waitFor()
- await page.getByText('Saved',{exact:false}).first().waitFor()
- await app.close()
- await launch()
- await page.locator('.audio .clip').waitFor()
- assert.equal(await page.locator('.clip').count(),3)
- await page.locator('.clip').first().click()
- assert.equal(await page.getByLabel('Duration (ms)').inputValue(),'1800')
- await click('Export')
- await page.getByLabel('Short edge').selectOption('360')
- await click('Choose file and render')
- await page.locator('dialog').waitFor({state:'hidden'})
- const info=await probe(output)
- assert.equal(info.audio,true);assert.equal(info.duration,4000)
- console.log({info,root})
-} catch(e){if(page){await page.screenshot({path:'/tmp/of-fail.png'});console.error((await page.locator('body').innerText()).slice(-600))}throw e}finally{await app?.close()}
+const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
+try {
+  await launch()
+  await page.getByText('Start a production').waitFor()
+  await page.waitForTimeout(1200)
+  await page.screenshot({
+    path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/welcome.png' : join(root, 'welcome.png'),
+  })
+  await click('Open offline demo')
+  await page
+    .locator('.screen video')
+    .first()
+    .evaluate(
+      (v) =>
+        new Promise((resolve, reject) => {
+          if (v.readyState >= 2) return resolve()
+          v.onloadeddata = resolve
+          v.onerror = () => reject(Error('media load'))
+        }),
+    )
+  await page.waitForTimeout(900)
+  await page.screenshot({
+    path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/studio.png' : join(root, 'studio.png'),
+  })
+  console.log('Demo ready')
+  await click('Storyboard')
+  await page.getByText('Compose shot').first().waitFor()
+  await page.waitForTimeout(650)
+  await page.screenshot({
+    path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/storyboard.png' : join(root, 'board.png'),
+  })
+  await click('Studio')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k')
+  await page.getByPlaceholder('Find a workspace…').fill('Model')
+  await page.keyboard.press('Escape')
+  await page.getByTitle('Glacier').click()
+  await page.getByTitle('Iris').click()
+  await click('Media')
+  await page.locator('.bin').first().waitFor()
+  await click('Generate')
+
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1080, 730))
+  await page.waitForTimeout(250)
+  await page.screenshot({ path: join(root, 'small.png') })
+  const bounds = await page.locator('.timeline').boundingBox()
+  assert.ok(bounds.y + bounds.height <= 731)
+  await page.getByTitle('Play or pause (Space)').click()
+  await page.waitForTimeout(400)
+  await page.getByTitle('Play or pause (Space)').click()
+  assert.notEqual(await page.locator('.transport code').first().innerText(), '00:00:00:00')
+  await click('Projects')
+  await click('New project')
+  await page.getByLabel('Project name').fill('First cut')
+  await click('Create project')
+  await page.getByText('First cut', { exact: true }).waitFor()
+  await click('Import')
+  await page.getByText('music.wav', { exact: true }).first().waitFor()
+  await click('Studio')
+  await page.getByPlaceholder('Describe your shot…').fill('Simulated sunset')
+  await click('Generate demo')
+  await click('Add result')
+  await page.locator('.clip').first().click()
+  await page.locator('.ruler .rail').click({ position: { x: 140, y: 8 } })
+  await page.getByTitle('Split (S)').click()
+  assert.equal(await page.locator('.clip').count(), 2)
+  await page.getByTitle('Undo', { exact: true }).click()
+  assert.equal(await page.locator('.clip').count(), 1)
+  await page.getByTitle('Redo', { exact: true }).click()
+  assert.equal(await page.locator('.clip').count(), 2)
+  await page.locator('.clip').first().click()
+  await page.getByLabel('Duration (ms)').fill('1800')
+  await page.keyboard.press('Tab')
+  await page.getByTitle('Start', { exact: true }).click()
+  await click('Asset Library')
+  await page.locator('.card').filter({ hasText: 'music.wav' }).getByText('Add to timeline').click()
+  await page.locator('.audio .clip').waitFor()
+  await page.getByText('Saved', { exact: false }).first().waitFor()
+  await app.close()
+  await launch()
+  await page.locator('.audio .clip').waitFor()
+  assert.equal(await page.locator('.clip').count(), 3)
+  await page.locator('.clip').first().click()
+  assert.equal(await page.getByLabel('Duration (ms)').inputValue(), '1800')
+  await click('Export')
+  await page.getByLabel('Short edge').selectOption('360')
+  await click('Choose file and render')
+  await page.locator('dialog').waitFor({ state: 'hidden' })
+  const info = await probe(output)
+  assert.equal(info.audio, true)
+  assert.equal(info.duration, 4000)
+  console.log({ info, root })
+} catch (e) {
+  if (page) {
+    await page.screenshot({ path: '/tmp/of-fail.png' })
+    console.error((await page.locator('body').innerText()).slice(-600))
+  }
+  throw e
+} finally {
+  await app?.close()
+}
