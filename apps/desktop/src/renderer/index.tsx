@@ -90,32 +90,32 @@ function App(){
  const logo=<div className="logo"><i><Film/></i>OpenFrame</div>
  const active=snap.jobs.filter(j=>['Queued','Running','Submitted','Uploading','Processing','Retrying'].includes(j.state)).length
  return <>{init&&!p&&<div className="welcome"><div><div className="intro">{logo}<h1>Start a production</h1><p>Your projects and footage stay on this computer. Connect your own provider keys when you’re ready to generate.</p></div>
- <section><strong>Media directory</strong><div className="row spread"><small>{init.library}</small><button className="outline" onClick={async()=>{await api('folder');await refresh()}}>Choose…</button></div>
+ <section><strong>Media directory</strong><div className="row spread"><small>{init.library}</small><button type="button" className="outline" onClick={async()=>{await api('folder');await refresh()}}>Choose…</button></div>
  <p>{init.binaries.every(Boolean)?'✓ FFmpeg '+init.binaries[0]+'  ·  FFprobe '+init.binaries[1]:'Install FFmpeg with FFprobe on PATH, then restart. See README for setup.'}</p>
- <button onClick={()=>D('Providers')}><Plug/> Configure providers (optional)</button>
- <div className="row"><button className="primary" onClick={()=>create('demo')}>Open offline demo</button><button className="outline" onClick={()=>D('New project')}>New project</button><button onClick={()=>D('Projects')}>Open…</button></div></section></div></div>}
+ <button type="button" onClick={()=>D('Providers')}><Plug/> Configure providers (optional)</button>
+ <div className="row"><button type="button" className="primary" onClick={()=>create('demo')}>Open offline demo</button><button type="button" className="outline" onClick={()=>D('New project')}>New project</button><button type="button" onClick={()=>D('Projects')}>Open…</button></div></section></div></div>}
  {p&&init&&<div className="app" style={{gridTemplateColumns:layout[2]+'px 1fr'}}>
- <nav>{logo}<div className="navlist">{pages.map((name,i)=>{const Icon=icons[i];return <div key={name}>{[0,6,9].includes(i)&&<small>{i===0?'PRODUCTION':i===6?'MEDIA & TOOLS':'GENERATION'}</small>}<button className={page===name?'active':''} onClick={()=>go(name)}><Icon/>{name}</button></div>})}</div>
- <button className="shortcut" onClick={()=>D('Commands')}><Command/> Commands <kbd>⌘ K</kbd></button><div className="handle side" onPointerDown={e=>resize(2,e)}/></nav>
- <main><header className="top"><button onClick={()=>D('Projects')}><strong>{p.name}</strong><ChevronDown/></button><span className="dim">/</span><select aria-label="Current scene" value={scene} onChange={e=>N(+e.target.value)}>{p.scenes.map((a,i)=><option key={a.id} value={i}>{a.title}</option>)}</select><span className="line"/>
- <button title="Undo" disabled={!history.current.length} onClick={()=>travel()}><Undo2/></button><button title="Redo" disabled={!redo.current.length} onClick={()=>travel(false)}><Redo2/></button><small role="status">{saved==='Saved'?'✓ ':''}{saved}</small><div className="grow"/>
- <button onClick={()=>go('Generation Queue')}><ListChecks/>{active} active</button><button title="Estimated generation cost" onClick={()=>go('Cost Analytics')}>Est. {money(sum(snap.jobs))}{snap.jobs.some(j=>j.estimate===null)?' + ?':''}</button>
- <button className="outline" onClick={importMedia}><Plus/> Import</button><button className="primary" onClick={s.openExport}><Upload/> Export</button></header>
+ <nav>{logo}<div className="navlist">{pages.map((name,i)=>{const Icon=icons[i];return <div key={name}>{[0,6,9].includes(i)&&<small>{i===0?'PRODUCTION':i===6?'MEDIA & TOOLS':'GENERATION'}</small>}<button type="button" className={page===name?'active':''} onClick={()=>go(name)}><Icon/>{name}</button></div>})}</div>
+ <button type="button" className="shortcut" onClick={()=>D('Commands')}><Command/> Commands <kbd>⌘ K</kbd></button><div className="handle side" onPointerDown={e=>resize(2,e)}/></nav>
+ <main><header className="top"><button type="button" onClick={()=>D('Projects')}><strong>{p.name}</strong><ChevronDown/></button><span className="dim">/</span><select aria-label="Current scene" value={scene} onChange={e=>N(+e.target.value)}>{p.scenes.map((a,i)=><option key={a.id} value={i}>{a.title}</option>)}</select><span className="line"/>
+ <button type="button" title="Undo" disabled={!history.current.length} onClick={()=>travel()}><Undo2/></button><button type="button" title="Redo" disabled={!redo.current.length} onClick={()=>travel(false)}><Redo2/></button><small role="status">{saved==='Saved'?'✓ ':''}{saved}</small><div className="grow"/>
+ <button type="button" onClick={()=>go('Generation Queue')}><ListChecks/>{active} active</button><button type="button" title="Estimated generation cost" onClick={()=>go('Cost Analytics')}>Est. {money(sum(snap.jobs))}{snap.jobs.some(j=>j.estimate===null)?' + ?':''}</button>
+ <button type="button" className="outline" onClick={importMedia}><Plus/> Import</button><button type="button" className="primary" onClick={s.openExport}><Upload/> Export</button></header>
  {page==='Studio'?<div className="workspace" style={{gridTemplateColumns:'minmax(0,1fr) 5px '+layout[0]+'px',gridTemplateRows:'minmax(0,1fr) 5px min('+layout[1]+'px,45vh)'}}>
  <Monitor s={s} playing={playing} toggle={toggle}/><div className="handle" onPointerDown={e=>resize(0,e)}/><Inspector s={s} r={r} set={R}/>
  <div className="handle bottom" onPointerDown={e=>resize(1,e)}/><Timeline s={s} undo={()=>travel()} redo={()=>travel(false)}/></div>:page==='Projects'?projects():<Page key={page} s={s} name={page} importMedia={importMedia}/>}</main></div>}
  {modal&&modal!=='Export'&&<Dialog title={modal} close={()=>D('')}>
- {modal==='Commands'&&<><input autoFocus placeholder="Find a workspace…" {...field(query,F)}/>{pages.filter(n=>n.toLowerCase().includes(query.toLowerCase())).map(n=><button key={n} onClick={()=>go(n)}>{n}</button>)}</>}
+ {modal==='Commands'&&<><input autoFocus placeholder="Find a workspace…" {...field(query,F)}/>{pages.filter(n=>n.toLowerCase().includes(query.toLowerCase())).map(n=><button type="button" key={n} onClick={()=>go(n)}>{n}</button>)}</>}
  {modal==='Providers'&&init&&<Credentials init={init} refresh={configure}/>}
  {modal==='Projects'&&projects()}
- {modal==='New project'&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void create(String(f.get('type')),String(f.get('name')))}}><label>Project name<input autoFocus name="name" required maxLength={120}/></label><label>Template<select name="type">{templates.map(x=><option key={x}>{x}</option>)}</select></label><button className="primary">Create project</button></form>}
+ {modal==='New project'&&<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void create(String(f.get('type')),String(f.get('name')))}}><label>Project name<input autoFocus name="name" required maxLength={120}/></label><label>Template<select name="type">{templates.map(x=><option key={x}>{x}</option>)}</select></label><button type="submit" className="primary">Create project</button></form>}
  </Dialog>}
  {modal==='Export'&&<Export s={s} close={()=>D('')} flush={()=>chain.current}/>}
  {busy&&<div className="busy"><LoaderCircle/>{busy}</div>}
- {error&&<div role="alert" className="toast">{error}<button onClick={()=>E('')}>Dismiss</button></div>}</>
- function projects(){return <div className="page"><h2>Projects</h2><div className="row"><button className="primary" onClick={()=>D('New project')}>New project</button><button onClick={()=>create('file')}>Import archive</button><button onClick={()=>create('demo')}>Open demo</button></div>
- {init?.list.map(x=><div key={x.id} className="card row spread"><button onClick={()=>open(x.id)}>{x.name} {x.archived?'(archived)':''}</button><small>{x.type}</small><button onClick={async()=>open((await api('duplicate',{key:x.id})).id)}>Duplicate</button>
- <button onClick={async()=>{if(await api('remove',{key:x.id})){if(p?.id===x.id){current.current='';P(undefined);D('')}await refresh()}}}>Delete</button></div>)}
- {p&&<><label>Rename current project<input defaultValue={p.name} onBlur={e=>edit(d=>{d.name=e.target.value})}/></label><div className="row"><button onClick={()=>edit(d=>{d.archived=!d.archived})}>{p.archived?'Restore':'Archive'}</button><button onClick={()=>api('pack',{key:p.id})}>Export portable project</button></div></>}</div>}
+ {error&&<div role="alert" className="toast">{error}<button type="button" onClick={()=>E('')}>Dismiss</button></div>}</>
+ function projects(){return <div className="page"><h2>Projects</h2><div className="row"><button type="button" className="primary" onClick={()=>D('New project')}>New project</button><button type="button" onClick={()=>create('file')}>Import archive</button><button type="button" onClick={()=>create('demo')}>Open demo</button></div>
+ {init?.list.map(x=><div key={x.id} className="card row spread"><button type="button" onClick={()=>open(x.id)}>{x.name} {x.archived?'(archived)':''}</button><small>{x.type}</small><button type="button" onClick={async()=>open((await api('duplicate',{key:x.id})).id)}>Duplicate</button>
+ <button type="button" onClick={async()=>{if(await api('remove',{key:x.id})){if(p?.id===x.id){current.current='';P(undefined);D('')}await refresh()}}}>Delete</button></div>)}
+ {p&&<><label>Rename current project<input defaultValue={p.name} onBlur={e=>edit(d=>{d.name=e.target.value})}/></label><div className="row"><button type="button" onClick={()=>edit(d=>{d.archived=!d.archived})}>{p.archived?'Restore':'Archive'}</button><button type="button" onClick={()=>api('pack',{key:p.id})}>Export portable project</button></div></>}</div>}
 }
 createRoot(document.getElementById('root')!).render(<App/>)

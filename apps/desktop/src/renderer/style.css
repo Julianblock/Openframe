@@ -53,3 +53,4 @@ dialog::backdrop{background:#191e3444}dialog header{padding:0;border:none}dialog
 @media(max-width:1200px){.top{padding:0 8px;gap:2px}.top strong{max-width:120px}.top select{max-width:108px}.top small{font-size:11px}}
 .app{grid-template-rows:100%}main{min-height:0}.forms .row>button,.row>.outline{flex-shrink:0}.forms .row>select{flex:1}.scroll{min-height:0}.forms .box{display:flex;flex-wrap:wrap}
 @media(max-height:800px){.navlist small{margin:12px 9px 5px}nav button{padding:8px 9px}.transport{height:44px}.stage{border-width:10px}.track{height:46px}.ruler{height:27px}}
+fieldset.rail{border:0;padding:0;margin:0;min-width:0}

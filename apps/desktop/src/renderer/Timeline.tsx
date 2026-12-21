@@ -19,7 +19,7 @@ export function Wave({a,c}:{a:Asset;c?:Clip}){
  const step=Math.max(1,Math.ceil(src.length/700))
  let path=''
  for(let i=0;i<src.length;i+=step){const v=Math.max(...src.slice(i,i+step),2)/2;path+='M'+i/step+' '+(50-v)+'v'+2*v}
- return <svg className="wave" preserveAspectRatio="none" viewBox={'0 0 '+(src.length/step||1)+' 100'}><path stroke="currentColor" strokeWidth=".68" d={path}/></svg>
+ return <svg aria-hidden="true" className="wave" preserveAspectRatio="none" viewBox={'0 0 '+(src.length/step||1)+' 100'}><path stroke="currentColor" strokeWidth=".68" d={path}/></svg>
 }
 export function Timeline({s,undo,redo}:{s:Session;undo:()=>void;redo:()=>void}){
  const {p,edit,time,seek,snap,selected,select}=s
@@ -53,33 +53,33 @@ export function Timeline({s,undo,redo}:{s:Session;undo:()=>void;redo:()=>void}){
  if(next!==c)edit(d=>{d.clips=d.clips.map(a=>a.id===c.id?next:a)})}
  window.addEventListener('pointermove',drag);window.addEventListener('pointerup',up,{once:true})
  }
- function scrub(e:PointerEvent<HTMLDivElement>){
+ function scrub(e:PointerEvent<HTMLElement>){
  if(e.type==='pointermove'&&!e.currentTarget.hasPointerCapture(e.pointerId))return
  e.currentTarget.setPointerCapture(e.pointerId);seek(Math.max(0,frame((e.clientX-e.currentTarget.getBoundingClientRect().left)/px)))
  }
  function change(t:Track,key:'mute'|'lock'|'solo'){edit(d=>{d.tracks.find(x=>x.id===t.id)![key]=!t[key]})}
  return <section className="timeline">
  <header><b>Timeline</b><span className="line"/>
- <button disabled={!selected.length} title="Split (S)" onClick={()=>modify(s,'split')}><Scissors/></button>
- <button disabled={!selected.length} title="Duplicate" onClick={()=>modify(s,'copy')}><Copy/></button>
- <button disabled={!selected.length} title="Delete" onClick={()=>modify(s,'delete')}><Trash2/></button>
- <button disabled={!selected.length} title="Ripple delete" onClick={()=>modify(s,'ripple')}>Ripple</button>
- <button title="Add title" onClick={()=>{const c=placement(p.tracks.find(t=>t.kind==='text'&&!t.lock)?.id||'',time,2000,undefined,'New title');if(!c.track)throw Error('Unlock titles');edit(d=>d.clips.push(c));select([c.id])}}><Type/></button>
- <button title="Snapping" className={magnet?'active':''} onClick={()=>M(!magnet)}><Magnet/></button>
+ <button type="button" disabled={!selected.length} title="Split (S)" onClick={()=>modify(s,'split')}><Scissors/></button>
+ <button type="button" disabled={!selected.length} title="Duplicate" onClick={()=>modify(s,'copy')}><Copy/></button>
+ <button type="button" disabled={!selected.length} title="Delete" onClick={()=>modify(s,'delete')}><Trash2/></button>
+ <button type="button" disabled={!selected.length} title="Ripple delete" onClick={()=>modify(s,'ripple')}>Ripple</button>
+ <button type="button" title="Add title" onClick={()=>{const c=placement(p.tracks.find(t=>t.kind==='text'&&!t.lock)?.id||'',time,2000,undefined,'New title');if(!c.track)throw Error('Unlock titles');edit(d=>d.clips.push(c));select([c.id])}}><Type/></button>
+ <button type="button" title="Snapping" className={magnet?'active':''} onClick={()=>M(!magnet)}><Magnet/></button>
  <select aria-label="Add a track" value="" onChange={e=>{const kind=e.target.value as Track['kind'];edit(d=>{d.tracks.push(lane(kind,kind+' '+(p.tracks.length+1)))})}}><option disabled value="">+ Track</option><option value="video">Video</option><option value="audio">Audio</option><option value="text">Text</option></select>
  <div className="grow"/><ZoomOut/><input aria-label="Timeline zoom" type="range" min="8" max="240" value={zoom} onChange={e=>Z(+e.target.value)}/><ZoomIn/></header>
  <div className="scroll"><div className="sheet" style={{width:seconds*zoom+170}}>
  <div className="track ruler"><div className="trackname"><code>{tc(time)}</code></div><div className="rail" onPointerDown={scrub} onPointerMove={scrub}>
  {Array.from({length:Math.ceil(seconds/Math.ceil(60/zoom))},(_,i)=>i*Math.ceil(60/zoom)).map(i=><small style={{left:i*zoom}} key={i}>{Math.floor(i/60)}:{String(i%60).padStart(2,'0')}</small>)}</div></div>
- {p.tracks.map(t=><div key={t.id} data-lane={t.id} className={'track '+t.kind}><div className="trackname"><b>{t.name}</b><button title="Solo" className={t.solo?'active':''} onClick={()=>change(t,'solo')}>S</button><button title="Mute or hide" onClick={()=>change(t,'mute')}>{t.kind==='audio'?t.mute?<VolumeX/>:<Volume2/>:t.mute?<EyeOff/>:<Eye/>}</button><button title="Lock" onClick={()=>change(t,'lock')}>{t.lock?<Lock/>:<Unlock/>}</button></div>
- <div className="rail" onDragOver={e=>e.preventDefault()} onDrop={e=>{const a=snap.assets.find(a=>a.id===e.dataTransfer.getData('asset'));if(a){const time=snapTo((e.clientX-e.currentTarget.getBoundingClientRect().left)/px);edit(d=>insert(d,a,time,t.id))}}} onPointerDown={scrub} onPointerMove={scrub}>
+ {p.tracks.map(t=><div key={t.id} data-lane={t.id} className={'track '+t.kind}><div className="trackname"><b>{t.name}</b><button type="button" title="Solo" className={t.solo?'active':''} onClick={()=>change(t,'solo')}>S</button><button type="button" title="Mute or hide" onClick={()=>change(t,'mute')}>{t.kind==='audio'?t.mute?<VolumeX/>:<Volume2/>:t.mute?<EyeOff/>:<Eye/>}</button><button type="button" title="Lock" onClick={()=>change(t,'lock')}>{t.lock?<Lock/>:<Unlock/>}</button></div>
+ <fieldset aria-label="Drop media" className="rail" onDragOver={e=>e.preventDefault()} onDrop={e=>{const a=snap.assets.find(a=>a.id===e.dataTransfer.getData('asset'));if(a){const time=snapTo((e.clientX-e.currentTarget.getBoundingClientRect().left)/px);edit(d=>insert(d,a,time,t.id))}}} onPointerDown={scrub} onPointerMove={scrub}>
  {p.clips.map(c=>ghost?.id===c.id?ghost:c).filter(c=>c.track===t.id).map(c=>{
  const a=snap.assets.find(a=>a.id===c.asset)
- return <button key={c.id} disabled={t.lock} onClick={e=>{if(!e.detail)select([c.id])}} onPointerDown={e=>move(e,c,'')} className={'clip '+(selected.includes(c.id)?'chosen':'')} style={{left:c.start*px,width:c.length*px,opacity:t.mute?.45:1}}>
+ return <button type="button" key={c.id} disabled={t.lock} onClick={e=>{if(!e.detail)select([c.id])}} onPointerDown={e=>move(e,c,'')} className={'clip '+(selected.includes(c.id)?'chosen':'')} style={{left:c.start*px,width:c.length*px,opacity:t.mute?.45:1}}>
  {a&&a.kind!=='audio'&&<div className="film" style={{backgroundImage:'url('+url(p,a,a.kind==='image'?'thumb.jpg':'strip.jpg')+')',backgroundSize:a.kind==='image'?'auto 100%':a.duration/c.rate*px+'px 100%',backgroundPositionX:-c.offset/c.rate*px}}/>}
  {a?.kind==='audio'&&<Wave a={a} c={c}/>}<span>{a?.name||c.text}</span><i onPointerDown={e=>move(e,c,'in')}/><i onPointerDown={e=>move(e,c,'out')}/></button>
  })}
- </div></div>)}
+ </fieldset></div>)}
  {p.beats.map((b,i)=><i className="beat" key={i} style={{left:170+b*px}}/>)}
  <div className="head" style={{left:170+time*px}}/></div></div></section>
 }

@@ -17,7 +17,7 @@ export const field=(value:string,on:(s:string)=>void)=>({value,onChange:(e:Chang
 export function Dialog({title,close,children}:{title:string;close:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal()},[])
- return <dialog ref={ref} onCancel={close} aria-label={title}><header><h2>{title}</h2><button aria-label="Close dialog" onClick={close}>×</button></header>{children}</dialog>
+ return <dialog ref={ref} onCancel={close} aria-label={title}><header><h2>{title}</h2><button type="button" aria-label="Close dialog" onClick={close}>×</button></header>{children}</dialog>
 }
 export type Edit=(fn:(p:Project)=>void)=>void
 export type Session={p:Project;edit:Edit;snap:Snapshot;init:Init;refresh:()=>Promise<void>;go:(page:string)=>void;seek:(n:number)=>void;time:number;add:(a:Asset)=>void;load:(r:Input)=>void;select:(ids:string[])=>void;selected:string[];scene:number;setScene:(n:number)=>void;openExport:()=>void}

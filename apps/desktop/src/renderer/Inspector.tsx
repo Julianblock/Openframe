@@ -21,14 +21,14 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  B(true)
  try{await api('generate',{key:p.id,input:{...r,scene:p.scenes[s.scene]?.title||''},count});await s.refresh()}finally{B(false)}
  }
- return <aside className="inspect"><header><button className={!c?'active':''} onClick={()=>select([])}><Sparkles/> Generate</button>{c&&<b>Clip properties</b>}</header>
+ return <aside className="inspect"><header><button type="button" className={!c?'active':''} onClick={()=>select([])}><Sparkles/> Generate</button>{c&&<b>Clip properties</b>}</header>
  {c?<Properties c={c} s={s}/>:<>
  <div className="forms">
  <label>Generation type<select {...field(m.mode,mode=>set(preset(models.find(x=>x.mode===mode)!.id,r.prompt)))}>{[...new Set(models.map(x=>x.mode))].map(t=><option key={t}>{t}</option>)}</select></label>
  <label>Model<select {...field(r.model,key=>set(preset(key,r.prompt)))}>{models.filter(x=>x.mode===m.mode).map(x=><option key={x.id} value={x.id}>{x.title} · {x.provider}</option>)}</select></label>
  {m.provider==='Demo'&&<small>Offline demo · Returns an illustrated fixture. No inference.</small>}
  {m.mode!=='Lip sync'&&<><label>{m.voice?'Speech':'Prompt'}<textarea rows={4} placeholder="Describe your shot…" {...field(r.prompt,prompt=>update({prompt}))}/></label>
- <div className="row"><button className="outline" onClick={()=>edit(d=>d.prompts.push(r))}><Bookmark/> Save preset</button>
+ <div className="row"><button type="button" className="outline" onClick={()=>edit(d=>d.prompts.push(r))}><Bookmark/> Save preset</button>
  <select aria-label="Load prompt" value="" onChange={e=>set([...p.prompts,...snap.jobs.map(j=>j.input)][+e.target.value])}><option disabled value="">History</option>{[...p.prompts,...snap.jobs.map(j=>j.input)].map((a,i)=><option key={i} value={i}>{a.prompt.slice(0,36)||a.model}</option>)}</select></div></>}
  {m.voice&&<label>Authorized voice ID<input {...field(r.voice||'',voice=>update({voice}))}/></label>}
  {m.cloudProject&&<label>Google project ID<input {...field(r.projectCode||'',projectCode=>update({projectCode}))}/></label>}
@@ -43,15 +43,15 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  {m.seed&&<label>Seed<input type="number" placeholder="Random" value={r.seed??''} onChange={e=>update({seed:e.target.value?+e.target.value:undefined})}/></label>}
  <label>Variations<input type="number" min={1} max={8} value={count} onChange={e=>C(+e.target.value)}/></label></div>
  {!m.voice&&m.mode!=='Lip sync'&&<details><summary>Cinematography · prompt hints</summary>{camera.map((line,i)=><select key={line} aria-label="Add prompt hint" value="" onChange={e=>update({prompt:[r.prompt,e.target.value].filter(Boolean).join(', ')})}><option value="" disabled>{['Size','Angle','Movement','Lens & look','Lighting'][i]}</option>{line.split('|').map(x=><option key={x}>{x}</option>)}</select>)}</details>}
- {latest&&<div className="box"><button onClick={()=>s.go('Generation Queue')}>Latest · {latest.state} →</button>{result&&<button onClick={()=>s.add(result)}><Plus/> Add result</button>}{latest.error&&<p>{latest.error}</p>}</div>}
+ {latest&&<div className="box"><button type="button" onClick={()=>s.go('Generation Queue')}>Latest · {latest.state} →</button>{result&&<button type="button" onClick={()=>s.add(result)}><Plus/> Add result</button>}{latest.error&&<p>{latest.error}</p>}</div>}
  </div>
- <footer><small>{m.unit} · Dec 21, 2026</small><div className="row spread"><b>Estimate · {count}×</b><b>{money(cost===null?null:cost*count)}</b></div><button className="primary" disabled={busy} onClick={submit}><Sparkles/>{s.init.configured.includes(m.provider)?m.provider==='Demo'?'Generate demo':'Generate':'Configure '+m.provider}</button></footer></>}
+ <footer><small>{m.unit} · Dec 21, 2026</small><div className="row spread"><b>Estimate · {count}×</b><b>{money(cost===null?null:cost*count)}</b></div><button type="button" className="primary" disabled={busy} onClick={submit}><Sparkles/>{s.init.configured.includes(m.provider)?m.provider==='Demo'?'Generate demo':'Generate':'Configure '+m.provider}</button></footer></>}
  </aside>
 }
 function Segment({s,aid,onDone}:{s:Session;aid:string;onDone:(id:string)=>void}){
  const a=s.snap.assets.find(a=>a.id===aid)!
  const [from,F]=useState(0),[length,L]=useState(Math.min(5,a.duration/1000))
- return <><video style={{maxHeight:130,width:'100%'}} src={url(s.p,a)} controls/><div className="row"><label>Start (s)<input type="number" value={from} onChange={e=>F(+e.target.value)}/></label><label>Length (s)<input type="number" value={length} onChange={e=>L(+e.target.value)}/></label></div><button className="outline" onClick={async()=>{const x=await api('segment',{key:s.p.id,asset:aid,from,length});await s.refresh();onDone(x.id)}}>Use trimmed {a.kind==='audio'?'WAV':'25 fps MP4'}</button></>
+ return <><video style={{maxHeight:130,width:'100%'}} src={url(s.p,a)} controls/><div className="row"><label>Start (s)<input type="number" value={from} onChange={e=>F(+e.target.value)}/></label><label>Length (s)<input type="number" value={length} onChange={e=>L(+e.target.value)}/></label></div><button type="button" className="outline" onClick={async()=>{const x=await api('segment',{key:s.p.id,asset:aid,from,length});await s.refresh();onDone(x.id)}}>Use trimmed {a.kind==='audio'?'WAV':'25 fps MP4'}</button></>
 }
 function Properties({c,s}:{c:Clip;s:Session}){
  const a=s.snap.assets.find(x=>x.id===c.asset)
@@ -60,5 +60,5 @@ function Properties({c,s}:{c:Clip;s:Session}){
  {c.text!==undefined&&<label>Caption<textarea {...field(c.text,text=>update({text}))}/></label>}
  <label>Track<select {...field(c.track,track=>update({track}))}>{s.p.tracks.filter(t=>!t.lock&&t.kind===s.p.tracks.find(x=>x.id===c.track)?.kind).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
  {(['start','length','offset','rate','volume','fadeIn','fadeOut','size'] as const).map((key,i)=>((i===7&&!c.asset)||(i!==7&&(i!==4||a?.audio)&&(![2,3].includes(i)||a&&a.kind!=='image')))&&<label key={key}>{['Position (ms)','Duration (ms)','Source in (ms)','Playback speed','Volume','Fade in (ms)','Fade out (ms)','Font size'][i]}<input type="number" step={i===3||i===4?.1:1} defaultValue={c[key]} key={c.id+c[key]} onBlur={e=>{const n=+e.target.value;if(n!==c[key])update(key==='rate'?{rate:n,length:Math.round(c.length*c.rate/n)}:{[key]:n})}}/></label>)}
- <button className="outline" onClick={()=>s.select([])}>Done</button></fieldset>
+ <button type="button" className="outline" onClick={()=>s.select([])}>Done</button></fieldset>
 }
