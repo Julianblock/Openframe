@@ -1,0 +1,7 @@
+# Contributing
+
+Use Node 24.12 or newer on the 24 line, npm, Git, FFmpeg and FFprobe. Follow the README quick start, then read [architecture](ARCHITECTURE.md). Keep provider serialization out of React. Add a contract fixture and capability validation when extending the catalog. See [provider development](docs/providers.md).
+
+Before opening a pull request run `npm run format`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:mcp` and `npm run test:e2e`. Use OPENFRAME_SCREENSHOTS=1 when intentionally refreshing documentation screenshots. Use a clean test home and synthetic footage. Avoid secrets, user projects, local paths, provider outputs and binaries in commits. Report any checks that could not run.
+
+Prefer one focused behavior per change. Include migration and restore tests for storage changes. Explain user-visible workflow changes and new external data flows. Code contributions are accepted under Apache-2.0. Supply provenance and suitable redistribution rights for assets.
