@@ -1,3 +1,4 @@
+import {graph} from '../../../../packages/providers/local.js'
 import {safeStorage,dialog} from 'electron'
 import {readFile,writeFile,rm,stat,mkdir} from 'node:fs/promises'
 import {readFileSync,existsSync} from 'node:fs'
@@ -23,9 +24,10 @@ export class Vault{
  const pick=await dialog.showOpenDialog({title:'Select a file containing only the '+p+' key',properties:['openFile']})
  if(pick.canceled)return
  const src=pick.filePaths[0]
- if((await stat(src)).size>8192)throw Error('Key file too large')
+ if((await stat(src)).size>64000)throw Error('Key file too large')
  const secret=(await readFile(src,'utf8')).trim()
- if(!/^[!-~]{6,8192}$/.test(secret))throw Error('Expected one token without whitespace')
+ if(p==='ComfyUI')graph(secret,'preview')
+ else if(!/^[!-~]{6,8192}$/.test(secret))throw Error('Expected one token without whitespace')
  await mkdir(join(this.root,'keys'),{recursive:true,mode:0o700})
  await writeFile(this.file(p),safeStorage.encryptString(secret),{mode:0o600})
  }}

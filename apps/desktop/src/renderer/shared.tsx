@@ -8,7 +8,7 @@ export * from '../../../../packages/providers/catalog.js'
 export interface Init {list:{name:string;id:string;updated:number;archived:number;type:string}[];current?:string;library:string;binaries:(string|null)[];encoders:string[];parallel:number;configured:Provider[];version:string;platform:string;health:string}
 export interface Snapshot {jobs:Job[];assets:Asset[];history:{time:number;event:string}[]}
 export type Data={key?:string;asset?:string;job?:string;name?:string;type?:string;project?:Project;provider?:Provider;input?:Input;count?:number;options?:Options;text?:string;from?:number;length?:number}
-interface Actions {init:Init;open:Project;save:number;new:Project;duplicate:Project;demo:Project;remove:boolean;unpack:Project|undefined;pack:void;folder:void;parallel:void;credential:void;import:string[];snapshot:Snapshot;generate:Job[]|undefined;job:void;readText:string|undefined;writeText:void;reveal:void;segment:Asset;render:string|undefined;cancelRender:void}
+interface Actions {suggest:string|undefined;init:Init;open:Project;save:number;new:Project;duplicate:Project;demo:Project;remove:boolean;unpack:Project|undefined;pack:void;folder:void;parallel:void;credential:void;import:string[];snapshot:Snapshot;generate:Job[]|undefined;job:void;readText:string|undefined;writeText:void;reveal:void;segment:Asset;render:string|undefined;cancelRender:void}
 declare global{interface Window{studio:{invoke:<K extends keyof Actions>(action:K,data?:Data)=>Promise<Actions[K]>;onProgress:(fn:(n:number)=>void)=>void}}}
 export const api=window.studio.invoke
 export const tc=(n:number)=>[Math.floor(n/3600000),Math.floor(n/60000)%60,Math.floor(n/1000)%60,Math.floor(n%1000*24/1000)].map(x=>String(x).padStart(2,'0')).join(':')

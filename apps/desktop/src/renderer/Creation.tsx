@@ -6,13 +6,16 @@ import {Wave} from './Timeline.js'
 export function Creation({s,name}:{s:Session;name:string}){
  const {p,snap,edit,scene,setScene}=s,key=p.id,assets=snap.assets
  const [source,A]=useState(''),[lyrics,Y]=useState(''),[index,I]=useState(0),[step,U]=useState(0)
+ const [llm,M]=useState(''),[draft,W]=useState(''),[busy,B]=useState(false)
  const audio=assets.filter(a=>a.kind==='audio'),visual=assets.filter(a=>a.kind!=='audio')
  const song=audio.find(x=>x.id===source)||audio[0]
  const picture=assets.find(x=>x.id===source)||visual[0]
  const audioField=<label>Song<select {...field(song?.id||'',A)}>{audio.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
  const text=p.tracks.find(t=>t.kind==='text'&&!t.lock)?.id
  if(name==='Script')return <><div className="row"><button type="button" className="outline" onClick={async()=>{const script=await api('readText',{key});if(script)edit(d=>{d.script=script})}}>Import Markdown / Fountain</button><button type="button" onClick={()=>api('writeText',{key,type:'md',text:p.script})}>Save Markdown</button><button type="button" className="primary" disabled={!p.script.trim()} onClick={()=>{edit(breakdown);setScene(0);s.go('Storyboard')}}>Replace board from script</button></div>
- <p>Start scenes with INT., EXT. or # and separate shots with blank lines.</p><textarea className="script" rows={23} {...field(p.script,v=>edit(d=>{d.script=v}))}/></>
+ <p>Start scenes with INT., EXT. or # and separate shots with blank lines.</p><details><summary>Draft scenes with Ollama · localhost</summary><div className="row"><input placeholder="Installed local model tag" {...field(llm,M)}/><button type="button" disabled={!llm||busy} onClick={async()=>{B(true);try{const result=await api('suggest',{key,name:llm,text:'Suggest the next scene in Fountain screenplay format. Return only the scene. '+p.script});if(result)W(result)}finally{B(false)}}}>{busy?'Drafting…':'Suggest next scene'}</button></div>
+ {draft&&<><pre>{draft}</pre><button type="button" onClick={()=>{edit(d=>{d.script+='\n\n'+draft});W('')}}>Append draft</button></>}</details>
+ <textarea className="script" rows={23} {...field(p.script,v=>edit(d=>{d.script=v}))}/></>
  if(name==='Audio')return <>
  {song&&<div className="card">{audioField}<audio controls src={url(p,song)}/><div className="thumb"><Wave a={song}/></div>
  <p>{p.beats.length} markers · {p.beats.length>1?Math.round((p.beats.length-1)*60000/(p.beats.at(-1)!-p.beats[0]))+' BPM estimate':'Analysis is optional'}</p>

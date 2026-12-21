@@ -1,3 +1,4 @@
+import {suggest} from '../../../../packages/providers/local.js'
 import {app,BrowserWindow,dialog,ipcMain,protocol,session,shell} from 'electron'
 import {join,basename,extname} from 'node:path'
 import {createReadStream} from 'node:fs'
@@ -73,6 +74,7 @@ async function start(){
  if(action==='cancelRender'){controller?.abort();return}
  const k=uid.parse(a.key),p=db.read(k)
  switch(action){
+ case 'suggest':if(a.name&&a.text&&await confirm('Send this script to Ollama on localhost? Use a local-only model.'))return suggest(a.name,a.text);return
  case 'open':db.set('current',k);return p
  case 'save':if(a.project?.id!==k||!a.project.revision)throw Error('Invalid revision');return db.save(a.project).revision
  case 'duplicate':return db.duplicate(k)
