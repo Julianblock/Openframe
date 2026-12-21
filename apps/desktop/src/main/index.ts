@@ -36,6 +36,7 @@ async function start() {
   setInterval(() => void queue.tick(Number(db.get('parallel') || 1)).catch(() => {}), 1600)
   const files = join(app.getAppPath(), 'dist/ui/index.html')
   const win = new BrowserWindow({
+    title: 'OpenFrame Studio ' + app.getVersion(),
     width: 1510,
     height: 960,
     minWidth: 1080,
@@ -48,6 +49,7 @@ async function start() {
       nodeIntegration: false,
     },
   })
+  win.on('page-title-updated', (event) => event.preventDefault())
   app.on('second-instance', () => {
     win.show()
     win.focus()

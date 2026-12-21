@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react'
+import { useEffect, useState, type PointerEvent } from 'react'
 import {
   Blend,
   Scissors,
@@ -96,6 +96,12 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
     [ghost, G] = useState<Clip>()
   const px = zoom / 1000,
     seconds = Math.max(20, Math.ceil(duration(p) / 1000) + 6)
+  useEffect(() => {
+    if (selected.length === 1)
+      document
+        .querySelector<HTMLElement>('[data-clip="' + selected[0] + '"]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [selected])
   const snapTo = (v: number, except?: string) => {
     let n = Math.max(0, frame(v))
     if (magnet)
