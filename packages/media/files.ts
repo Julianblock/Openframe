@@ -36,7 +36,7 @@ export async function peaks(path:string){
  return wave
 }
 export async function checksum(path:string){const h=createHash('sha256');for await(const b of createReadStream(path))h.update(b);return h.digest('hex')}
-export async function ingest(db:Store,key:string,source:string|Buffer,name=typeof source==='string'?basename(source):'Result',origin='Imported',aid=id(),dir=db.library){
+export async function ingest(db:Store,key:string,source:string|Buffer,name=typeof source==='string'?basename(source):'Result',origin='Imported',aid:string=id(),dir=db.library){
  const folder=join(dir,aid),path=join(folder,'original')
  await mkdir(dir,{recursive:true});await mkdir(folder)
  try{

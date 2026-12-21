@@ -1,5 +1,5 @@
 import {z} from 'zod'
-export const id=()=>crypto.randomUUID()
+export const id=():string=>crypto.randomUUID()
 export const uid=z.uuid()
 const ms=z.int().min(0).max(86400000)
 const line=z.string().max(500)
