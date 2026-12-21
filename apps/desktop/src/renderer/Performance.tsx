@@ -12,6 +12,7 @@ import {
   url,
   money,
   validate,
+  voiceOver,
 } from './shared.js'
 import { Wave } from './Timeline.js'
 import { Mark } from './Connections.js'
@@ -60,6 +61,7 @@ export function Performance({
     0,
     Math.min(
       voice ? 20 : 60,
+      inline ? (inline.offset + inline.length * inline.rate) / 1000 - offset : Infinity,
       (a?.duration || 0) / 1000 - start,
       voice ? Infinity : (v?.duration || 0) / 1000 - offset,
     ),
@@ -203,6 +205,14 @@ export function Performance({
     }
   }
   const rate = m.syncRange
+  function placeVoice() {
+    if (!inline || !a) return
+    stop()
+    if (s.edit((p) => voiceOver(p, inline.id, a, offset, start, len))) {
+      s.tools('Edit', inline)
+      s.playFrom(inline.start + Math.round(offset * 1000) - inline.offset)
+    }
+  }
   return (
     <div className={inline ? 'forms recording inlineSync' : 'page recording'}>
       <div className="pageTitle">
@@ -306,40 +316,59 @@ export function Performance({
                 : 'Import a clean recording to get started.'}
             </p>
           )}
-          <div className="row">
-            {!voice && (
+          {inline && a && (
+            <>
+              <button
+                className="outline"
+                type="button"
+                disabled={len < 0.04 || inline.rate !== 1}
+                onClick={placeVoice}
+              >
+                Add voice only · Free
+              </button>
+              <small>
+                Replaces this shot’s sound without changing the face. To animate the mouth, use Sync Labs
+                below.
+              </small>
+            </>
+          )}
+          <details open={!inline} className="timingFields">
+            <summary>Adjust timing in seconds</summary>
+            <div className="row">
+              {!voice && (
+                <label>
+                  Video in · s
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.04}
+                    value={offset}
+                    onChange={(e) => O(Math.max(0, +e.target.value))}
+                  />
+                </label>
+              )}
               <label>
-                Video in · s
+                Audio in · s
                 <input
                   type="number"
                   min={0}
                   step={0.04}
-                  value={offset}
-                  onChange={(e) => O(Math.max(0, +e.target.value))}
+                  value={start}
+                  onChange={(e) => S(Math.max(0, +e.target.value))}
                 />
               </label>
-            )}
-            <label>
-              Audio in · s
-              <input
-                type="number"
-                min={0}
-                step={0.04}
-                value={start}
-                onChange={(e) => S(Math.max(0, +e.target.value))}
-              />
-            </label>
-            <label>
-              Length · s
-              <input
-                type="number"
-                min={1}
-                step={0.04}
-                value={length}
-                onChange={(e) => L(Math.max(0, +e.target.value))}
-              />
-            </label>
-          </div>
+              <label>
+                Length · s
+                <input
+                  type="number"
+                  min={1}
+                  step={0.04}
+                  value={length}
+                  onChange={(e) => L(Math.max(0, +e.target.value))}
+                />
+              </label>
+            </div>
+          </details>
           {len < length && (
             <small>Range limited to {len.toFixed(2)} seconds by source length or model limit.</small>
           )}
@@ -359,34 +388,37 @@ export function Performance({
             </>
           ) : (
             <>
-              <div className="row">
-                <button className="outline" type="button" onClick={() => L(3)}>
-                  3 s test
-                </button>
-                <button className="outline" type="button" onClick={() => L(max)}>
-                  Match shorter source
-                </button>
-                {!inline && (
-                  <button type="button" onClick={() => s.go('Voice')}>
-                    Create a voice →
+              <details open={!inline} className="timingFields">
+                <summary>Test a short section</summary>
+                <div className="row">
+                  <button className="outline" type="button" onClick={() => L(3)}>
+                    3 s test
                   </button>
+                  <button className="outline" type="button" onClick={() => L(max)}>
+                    Match shorter source
+                  </button>
+                  {!inline && (
+                    <button type="button" onClick={() => s.go('Voice')}>
+                      Create a voice →
+                    </button>
+                  )}
+                </div>
+                {!inline && (
+                  <p>
+                    Use one clearly visible face and isolated vocals for singing. Preview the two sources
+                    together and adjust the in points by 40 ms per frame. Only the chosen range is prepared at
+                    25 fps.
+                  </p>
                 )}
-              </div>
-              {!inline && (
-                <p>
-                  Use one clearly visible face and isolated vocals for singing. Preview the two sources
-                  together and adjust the in points by 40 ms per frame. Only the chosen range is prepared at
-                  25 fps.
-                </p>
-              )}
-              <button
-                type="button"
-                className="outline"
-                disabled={!!busy || len < 1 || prepared}
-                onClick={savePair}
-              >
-                {prepared ? 'Saved MP4 and WAV to library' : 'Save matched files locally'}
-              </button>
+                <button
+                  type="button"
+                  className="outline"
+                  disabled={!!busy || len < 1 || prepared}
+                  onClick={savePair}
+                >
+                  {prepared ? 'Saved MP4 and WAV to library' : 'Save matched files locally'}
+                </button>
+              </details>
             </>
           )}
         </section>
@@ -442,20 +474,22 @@ export function Performance({
                     ))}
                 </select>
               </label>
-              <p>
-                {which === 'sync-3'
-                  ? 'For challenging angles, obstructions and singing. Automatic obstruction detection.'
-                  : which === 'lipsync-2-pro'
-                    ? 'Extra facial detail for close-ups and fine features.'
-                    : 'A lower-cost starting point for frontal dialogue.'}
-              </p>
+              {!inline && (
+                <p>
+                  {which === 'sync-3'
+                    ? 'For challenging angles, obstructions and singing. Automatic obstruction detection.'
+                    : which === 'lipsync-2-pro'
+                      ? 'Extra facial detail for close-ups and fine features.'
+                      : 'A lower-cost starting point for frontal dialogue.'}
+                </p>
+              )}
               {which !== 'sync-3' && (
                 <label className="row">
                   <input type="checkbox" checked={occlusion} onChange={(e) => K(e.target.checked)} />
                   Detect partially covered faces
                 </label>
               )}
-              {rate && (
+              {rate && (!inline || len > 0) && (
                 <div className="estimate">
                   <b>
                     {money(rate[0] * len)} – {money(rate[1] * len)}
@@ -468,12 +502,14 @@ export function Performance({
               )}
             </>
           )}
-          <label className="row">
-            <input type="checkbox" checked={consent} onChange={(e) => C(e.target.checked)} />
-            {voice
-              ? 'I have explicit permission to clone this voice and will disclose the synthetic performance.'
-              : 'I have permission to animate this face and send the selected footage and voice to Sync Labs.'}
-          </label>
+          {(!inline || ready) && (
+            <label className="row">
+              <input type="checkbox" checked={consent} onChange={(e) => C(e.target.checked)} />
+              {voice
+                ? 'I have explicit permission to clone this voice and will disclose the synthetic performance.'
+                : 'I have permission to animate this face and send the selected footage and voice to Sync Labs.'}
+            </label>
+          )}
           {!ready && (
             <small>
               {voice
@@ -491,7 +527,14 @@ export function Performance({
                 (!consent || len < (voice ? 3 : 1) || (voice && (!text.trim() || !transcript.trim() || !nc))))
             }
           >
-            {busy || (!ready ? 'Open provider setup' : voice ? 'Generate local voice' : 'Review & submit')}{' '}
+            {busy ||
+              (!ready
+                ? inline
+                  ? 'Connect Sync Labs'
+                  : 'Open provider setup'
+                : voice
+                  ? 'Generate local voice'
+                  : 'Review & submit')}{' '}
             <ArrowRight />
           </button>
           {note && <p role="alert">{note}</p>}

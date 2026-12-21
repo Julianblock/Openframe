@@ -359,3 +359,27 @@ fieldset.toolTabs {
 .desk .guidance .sample {
   min-height: 96px;
 }
+.timingFields[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.recording:not(.inlineSync) .timingFields summary {
+  display: none;
+}
+.inlineSync .performance section {
+  gap: 8px;
+}
+.inlineSync .performance video {
+  height: 103px;
+}
+.inlineSync .performance .scope {
+  height: 39px;
+}
+.inlineSync .performance section + section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.inlineSync .performance .estimate {
+  background: var(--pale);
+}

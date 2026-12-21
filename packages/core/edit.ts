@@ -129,3 +129,41 @@ export function replaceShot(p: Project, source: string, take: Asset) {
   for (const later of p.clips) if (later.track === c.track && later.start > c.start) later.start += change
   Object.assign(c, { asset: take.id, offset: 0, rate: 1, length: take.duration })
 }
+
+// Put the chosen part of the recording at the corresponding point in the shot.
+// Never displace music or overwrite audio already on the timeline.
+export function voiceOver(
+  p: Project,
+  shotId: string,
+  sound: Asset,
+  videoIn: number,
+  audioIn: number,
+  length: number,
+) {
+  const c = p.clips.find((x) => x.id === shotId)
+  if (
+    !c ||
+    c.rate !== 1 ||
+    sound.kind !== 'audio' ||
+    !p.tracks.some((t) => t.id === c.track && t.kind === 'video' && !t.lock)
+  )
+    throw Error('Choose an unlocked shot at normal speed.')
+  const start = c.start + Math.round(videoIn * 1000) - c.offset
+  const ms = Math.round(length * 1000),
+    offset = Math.round(audioIn * 1000)
+  if (start < c.start || start + ms > end(c) || ms < 40 || offset < 0 || offset + ms > sound.duration)
+    throw Error('Keep the voice inside the selected shot.')
+  const track = p.tracks
+    .slice()
+    .reverse()
+    .find(
+      (t) =>
+        t.kind === 'audio' &&
+        !t.lock &&
+        !t.mute &&
+        !p.clips.some((x) => x.track === t.id && x.start < start + ms && end(x) > start),
+    )
+  if (!track) throw Error('Add an empty audio track first.')
+  p.clips.push({ ...placement(track.id, start, ms, sound.id), offset })
+  c.volume = 0
+}
