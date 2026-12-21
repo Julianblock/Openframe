@@ -115,9 +115,9 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
       return
     }
     if (!selected.includes(c.id)) select([c.id])
-    if (time < c.start || time >= end(c)) {
+    if (time < c.start + c.fadeIn || time >= end(c)) {
       s.stop()
-      s.seek(c.start)
+      s.seek(c.start + Math.min(c.fadeIn, c.length - 1))
     }
     const x = e.clientX
     let next = c
