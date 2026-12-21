@@ -1,3 +1,4 @@
+import { Desk } from './Desk.js'
 import { Lesson } from './Lesson.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -52,8 +53,11 @@ import {
   money,
   insert,
   checkClips,
+  type Tool,
+  replaceShot,
+  end,
 } from './shared.js'
-import { Inspector, preset } from './Inspector.js'
+import { preset } from './Inspector.js'
 import { Monitor } from './Monitor.js'
 import { Timeline, modify } from './Timeline.js'
 import { Page, Export } from './Pages.js'
@@ -65,6 +69,7 @@ import { Performance } from './Performance.js'
 import { Bin, Viewer, Menu, editorMenu, Tour, type Context } from './EditorTools.js'
 import './style.css'
 import './motion.css'
+import './desk.css'
 const pages = [
   'Projects',
   'Studio',
@@ -120,12 +125,14 @@ function App() {
     [query, F] = useState(''),
     [chat, Chat] = useState(false),
     [lesson, LessonStep] = useState(-1),
+    [tool, ToolPanel] = useState<Tool>('Shot'),
+    [dub, Dub] = useState<string>(),
     [tour, TourOpen] = useState(false),
     [menu, MenuOpen] = useState<Context>(),
     [preview, Preview] = useState<Asset>(),
     [take, Take] = useState<Input>(preset()),
     [width, Width] = useState(innerWidth),
-    [layout, L] = useState<number[]>(JSON.parse(localStorage.layout || '[298,285,222]'))
+    [layout, L] = useState<number[]>(JSON.parse(localStorage.layout || '[338,270,205]'))
   const history = useRef<Project[]>([]),
     redo = useRef<Project[]>([]),
     revision = useRef(0),
@@ -171,6 +178,8 @@ function App() {
     S(empty)
     A('Saved')
     LessonStep(-1)
+    ToolPanel(data.clips.length ? 'Generate' : 'Shot')
+    Dub(undefined)
     Take(preset())
     Chat(false)
     P(data)
@@ -225,26 +234,28 @@ function App() {
         show(e)
       })
   }
-  const edit: Edit = (fn) => {
-    if (!p) return
+  const edit: Edit = (fn, extra = []) => {
+    if (!p || p.id !== current.current) return false
     if (failed.current) {
       show('Reopen this project before editing')
-      return
+      return false
     }
     try {
       const next = structuredClone(p)
       fn(next)
       project.parse(next)
-      if (JSON.stringify(p.clips) !== JSON.stringify(next.clips)) checkClips(next, snap.assets)
+      if (JSON.stringify(p.clips) !== JSON.stringify(next.clips)) checkClips(next, [...snap.assets, ...extra])
       history.current = [...history.current.slice(-59), p]
       redo.current = []
       persist(next)
+      return true
     } catch (e) {
       show(
         e instanceof Error && e.name === 'ZodError'
           ? 'Invalid value. Check clip length, rate and time bounds.'
           : e,
       )
+      return false
     }
   }
   function travel(back = true) {
@@ -280,7 +291,84 @@ function App() {
     raf = requestAnimationFrame(play)
     return () => cancelAnimationFrame(raf)
   }, [playing, p])
+  function append(assets: Asset[], replace?: string) {
+    if (!p || !assets.length) return
+    let selectedId = '',
+      at = 0
+    const ok = edit((d) => {
+      if (replace) {
+        replaceShot(d, replace, assets[0])
+        at = d.clips.find((x) => x.id === replace)!.start
+        selectedId = replace
+        return
+      }
+      for (const a of assets) {
+        const kind = a.kind === 'audio' ? 'audio' : 'video'
+        const t = d.tracks.find((t) => t.kind === kind && !t.lock)
+        if (!t) throw Error('Unlock the ' + kind + ' track first.')
+        const clips = d.clips.filter((c) => c.track === t.id)
+        if (
+          kind === 'video' &&
+          !d.clips.some((c) => c.asset && d.tracks.find((t) => t.id === c.track)?.kind === 'video') &&
+          d.type === 'Blank'
+        )
+          d.ratio = a.height > a.width ? '9:16' : '16:9'
+        const start = Math.max(0, ...clips.map(end))
+        insert(d, a, start, t.id)
+        if (!selectedId || kind === 'video') {
+          selectedId = d.clips.at(-1)!.id
+          at = start
+        }
+      }
+    }, assets)
+    if (ok) {
+      H(false)
+      go('Studio')
+      LessonStep(-1)
+      Q([selectedId])
+      seek(at)
+      ToolPanel(assets.every((a) => a.kind === 'audio') ? 'Edit' : 'Shot')
+    }
+  }
+  async function bring(kind?: string, files?: File[]) {
+    if (!p) return
+    await work('Adding media…', async () => {
+      const ids = files
+        ? await window.studio.drop(p.id, files)
+        : await api('import', { key: p.id, type: kind })
+      if (!ids.length) return
+      const data = await api('snapshot', { key: p.id })
+      if (p.id !== current.current) return
+      S(data)
+      const assets = ids.map((id) => data.assets.find((a) => a.id === id)!)
+      if ((kind === 'voice' || tool === 'Lip sync') && assets[0].kind === 'audio') {
+        Dub(ids[0])
+        return
+      }
+      append(assets)
+      if (tool === 'Lip sync' && assets[0].kind === 'video') ToolPanel('Lip sync')
+    })
+  }
   const s: Session = {
+    tool,
+    dub,
+    bring,
+    append,
+    tools: (name, c) => {
+      H(false)
+      go('Studio')
+      LessonStep(-1)
+      if (c) {
+        Q([c.id])
+        seek(c.start)
+      }
+      ToolPanel(name)
+    },
+    stop: () => H(false),
+    playFrom: (at) => {
+      seek(at)
+      H(true)
+    },
     p: p!,
     edit,
     snap,
@@ -290,7 +378,14 @@ function App() {
     seek,
     time,
     selected,
-    select: Q,
+    select: (ids) => {
+      Q(ids)
+      const c = p?.clips.find((x) => x.id === ids[0])
+      if (c) {
+        const a = snap.assets.find((a) => a.id === c.asset)
+        ToolPanel(a?.kind === 'image' ? 'Shot' : 'Edit')
+      }
+    },
     scene,
     setScene: N,
     preview: (asset) => {
@@ -318,6 +413,7 @@ function App() {
         Take(request)
         go(mode === 'Lip sync' ? mode : 'Voice')
       } else {
+        ToolPanel('Generate')
         R(request)
         go('Studio')
       }
@@ -333,7 +429,7 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!p || modal || menu || document.querySelector('dialog[open]')) return
+      if (busy || !p || modal || menu || document.querySelector('dialog[open]')) return
       if (tour) {
         if (e.key === 'Escape') TourOpen(false)
         return
@@ -467,19 +563,43 @@ function App() {
               <Color />
             </div>
             <div className="launch">
-              <h2>Start a production</h2>
-              <p>Edit on this device. Connect your own models when you’re ready. No account required.</p>
+              <h2>What do you want to make?</h2>
+              <button type="button" className="startPhoto" onClick={() => create('Blank', 'Photo movie')}>
+                <span>
+                  Photo to video<small>Drop a picture. Describe the action or try a free camera move.</small>
+                </span>
+                <ArrowRight />
+              </button>
+              <div className="choices">
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={async () => {
+                    await create('Blank', 'New scene')
+                    R(preset('fal-ai/veo3.1/fast'))
+                    ToolPanel('Generate')
+                  }}
+                >
+                  Text to video
+                </button>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={async () => {
+                    await create('Blank', 'Dialogue')
+                    ToolPanel('Lip sync')
+                  }}
+                >
+                  Lip sync
+                </button>
+              </div>
               {last && (
-                <button type="button" className="primary" onClick={() => open(last.id)}>
+                <button type="button" className="outline" onClick={() => open(last.id)}>
                   Continue {last.name} <ArrowRight />
                 </button>
               )}
               <div className="choices">
-                <button
-                  type="button"
-                  className={last ? 'outline' : 'primary'}
-                  onClick={() => D('New project')}
-                >
+                <button type="button" className="outline" onClick={() => D('New project')}>
                   <Plus />
                   New project
                 </button>
@@ -494,7 +614,7 @@ function App() {
                 </span>
                 <ArrowRight />
               </button>
-              <div className="overline">WORKSPACE</div>
+
               <button type="button" className="guide" onClick={() => D('Setup')}>
                 <LifeBuoy />
                 <span>
@@ -522,6 +642,7 @@ function App() {
       {p && init && (
         <div
           className={'app' + (chat ? ' chatting' : '')}
+          inert={!!busy}
           role="application"
           aria-label="Production workspace"
           onContextMenu={(e) => {
@@ -630,8 +751,16 @@ function App() {
               </button>
             </header>
             {page === 'Studio' ? (
-              <div
+              <fieldset
+                aria-label="Editor"
                 className="workspace"
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes('Files')) e.preventDefault()
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (e.dataTransfer.files.length) void bring(undefined, Array.from(e.dataTransfer.files))
+                }}
                 style={{
                   gridTemplateColumns:
                     (chat && width < 1450 ? '0px 0px ' : layout[2] + 'px 4px ') +
@@ -659,11 +788,11 @@ function App() {
                     stop={() => H(false)}
                   />
                 ) : (
-                  <Inspector s={s} r={r} set={R} />
+                  <Desk key={p.id} s={s} r={r} set={R} />
                 )}
                 <div className="handle bottom" onPointerDown={(e) => resize(1, e)} />
                 <Timeline s={s} undo={() => travel()} redo={() => travel(false)} />
-              </div>
+              </fieldset>
             ) : page === 'Voice' || page === 'Lip sync' ? (
               <Performance key={page} s={s} r={take} voice={page === 'Voice'} importMedia={importMedia} />
             ) : page === 'Projects' ? (

@@ -1,0 +1,316 @@
+.welcome .launch {
+  gap: 11px;
+}
+.welcome .launch h2 {
+  font-size: clamp(30px, 2.65vw, 48px);
+  margin-bottom: 9px;
+  max-width: 15ch;
+}
+.welcome .launch .startPhoto,
+.desk .sample {
+  text-align: left;
+  padding: 18px;
+  min-height: 96px;
+  justify-content: space-between;
+  background:
+    linear-gradient(95deg, #121d1ce8 6%, #131b1c55),
+    url("../../../../demo/fog.jpg") center 49% / cover;
+  color: white;
+  font: 650 23px var(--display);
+  letter-spacing: -0.03em;
+  white-space: normal;
+  border: none;
+  border-radius: 10px;
+}
+.welcome .launch .startPhoto small {
+  display: block;
+  color: #fff;
+  font:
+    450 13px / 1.45 "Inter Variable",
+    sans-serif;
+  max-width: 35ch;
+  margin-top: 4px;
+  letter-spacing: normal;
+}
+.startPhoto svg,
+.sample svg {
+  width: 25px;
+  height: 25px;
+  transition: transform 0.3s var(--ease);
+}
+.startPhoto:hover svg,
+.sample:hover svg {
+  transform: translateX(4px);
+}
+.welcome .launch .guide {
+  padding: 10px 5px;
+}
+.welcome .launch > .outline {
+  min-height: 36px;
+  overflow: hidden;
+}
+@media (max-height: 820px) {
+  .welcome section {
+    padding: 2vh 4vw;
+    gap: 5px;
+  }
+  .welcome .launch {
+    gap: 7px;
+  }
+  .welcome .launch .guide,
+  .welcome .launch .practice {
+    padding: 7px;
+  }
+  .welcome .choices button {
+    min-height: 35px;
+  }
+  .welcome .launch .startPhoto {
+    min-height: 86px;
+    padding: 12px 16px;
+  }
+}
+.desk {
+  container-type: inline-size;
+}
+.desk > .inspect {
+  flex: 1;
+}
+.toolTabs {
+  display: flex;
+  gap: 1px;
+  align-items: stretch;
+  padding: 5px 5px 4px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+}
+.toolTabs button {
+  flex: 1 1 auto;
+  font-size: 11px;
+  padding: 6px 3px 5px;
+  gap: 4px;
+  flex-direction: column;
+  color: var(--dim);
+}
+.toolTabs button svg {
+  width: 18px;
+  height: 18px;
+}
+.toolTabs button[aria-pressed="true"],
+.maker button[aria-pressed="true"],
+.guidance button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--blue);
+  font-weight: 650;
+}
+.toolTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--blue);
+}
+.desk .guidance,
+.desk .maker,
+.inlineSync {
+  animation: arrive 0.32s var(--ease);
+}
+.desk .guidance h3 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.desk .guidance button {
+  min-height: 37px;
+  white-space: normal;
+}
+.desk .sample {
+  font-size: 17px;
+  min-height: 93px;
+  background:
+    linear-gradient(0deg, #141814aa, transparent),
+    url("../../../../demo/ridge.png") center 48% / cover;
+  align-items: end;
+  padding: 12px;
+}
+.desk p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.desk .maker {
+  gap: 11px;
+}
+.desk .maker .switches {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+.maker .switches button {
+  flex: 1;
+  padding: 7px 2px;
+  font-size: 12px;
+}
+.sourceLine {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.sourceLine img {
+  width: 57px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.sourceLine > div {
+  overflow: hidden;
+}
+.sourceLine small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sourceLine b {
+  font: 650 18px var(--display);
+  letter-spacing: -0.04em;
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -4px;
+}
+.ideas button {
+  border: 1px solid var(--border);
+  padding: 4px 7px;
+  font-size: 11px;
+  border-radius: 14px;
+}
+.desk footer > .primary {
+  min-height: 37px;
+}
+.desk footer {
+  max-height: 56%;
+  overflow: auto;
+}
+.desk .resultBar {
+  display: grid;
+  gap: 7px;
+}
+.resultBar video {
+  width: 100%;
+  max-height: 132px;
+  border-radius: 6px;
+  background: #212320;
+}
+.resultBar .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.pair img {
+  border-radius: 5px;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  width: 100%;
+}
+.rail .joinButton {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  height: 22px;
+  width: 22px;
+  z-index: 2;
+  color: #262924;
+  background: white;
+  box-shadow: 0 1px 5px #19191870;
+}
+.rail .joinButton.mixed {
+  background: var(--blue);
+  color: #fff;
+  border-color: white;
+  width: 26px;
+  height: 26px;
+}
+.rail .joinButton:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.stage.dropHere {
+  outline: 3px dashed var(--wash);
+  outline-offset: -8px;
+}
+.stage .dropStart {
+  position: absolute;
+  inset: 5%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: white;
+  border: 1px dashed #ffffff60;
+  background: #212726;
+}
+.stage .dropStart:hover {
+  background: #2a3332;
+}
+.dropStart b {
+  font: 600 clamp(15px, 4.5cqw, 24px) var(--display);
+  letter-spacing: -0.04em;
+}
+.dropStart span {
+  color: #d5d8d4;
+  font-weight: 400;
+}
+.dropStart svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 5px;
+  color: var(--wash);
+}
+.inlineSync .performance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inlineSync .performance section {
+  padding: 0;
+  border: 0;
+  gap: 10px;
+  width: 100%;
+}
+.inlineSync .performance video {
+  height: 120px;
+}
+.inlineSync .performance .scope {
+  height: 52px;
+}
+.inlineSync .performance .estimate {
+  padding: 8px;
+}
+.inlineSync .performance label {
+  min-width: 60px;
+}
+.inlineSync .performance .row {
+  gap: 4px;
+}
+.inlineSync h2 {
+  font-size: 21px;
+}
+.inlineSync .performance .take {
+  padding: 4px;
+}
+@container (width < 310px) {
+  .toolTabs button {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+  .desk .maker .switches button {
+    font-size: 11px;
+  }
+  .ideas button {
+    padding-inline: 5px;
+  }
+}
+fieldset.workspace,fieldset.toolTabs,fieldset.stage{margin:0;min-width:0}
+fieldset.workspace,fieldset.stage{padding:0}
+fieldset.workspace,fieldset.toolTabs{border:none}
+fieldset.toolTabs{border-bottom:1px solid var(--border)}

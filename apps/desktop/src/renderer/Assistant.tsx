@@ -104,6 +104,18 @@ export function Assistant({
       )
       return
     }
+    if (/(photo|image|picture).*(video|move|motion|animate)|animate.*(photo|picture|image)/i.test(q)) {
+      s.tools('Shot')
+      reply(
+        'Drop a picture on the preview. Describe the action under AI motion or choose Pan & zoom for a free clip.',
+      )
+      return
+    }
+    if (/transition|dissolve/i.test(q)) {
+      s.tools('Transition')
+      reply('Choose two neighboring shots and click a transition to try it. Undo restores the previous cut.')
+      return
+    }
     const providers: [RegExp, Provider, string][] = [
       [
         /open\s?ai|chatgpt|sora/i,

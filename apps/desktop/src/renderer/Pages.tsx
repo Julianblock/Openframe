@@ -143,6 +143,11 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                       <FolderOpen />
                     </button>
                   </div>
+                  {a.kind === 'image' && !a.missing && (
+                    <button type="button" className="outline" onClick={() => s.append([a])}>
+                      Photo to video
+                    </button>
+                  )}
                   {a.missing ? (
                     <button
                       type="button"

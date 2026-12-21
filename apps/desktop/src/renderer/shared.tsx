@@ -119,8 +119,17 @@ export function Dialog({
     </dialog>
   )
 }
-export type Edit = (fn: (p: Project) => void) => void
+export type Edit = (fn: (p: Project) => void, extra?: Asset[]) => boolean
+export type Tool = 'Shot' | 'Lip sync' | 'Transition' | 'Edit' | 'Generate'
 export type Session = {
+  tool: Tool
+  tools: (name: Tool, clip?: Clip) => void
+  append: (assets: Asset[], replace?: string) => void
+  bring: (kind?: string, files?: File[]) => Promise<void>
+  dub?: string
+  playFrom: (at: number) => void
+  stop: () => void
+
   p: Project
   edit: Edit
   snap: Snapshot

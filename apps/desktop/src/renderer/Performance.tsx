@@ -3,6 +3,7 @@ import { Plus, Play, Pause, RotateCcw, ArrowRight } from 'lucide-react'
 import {
   api,
   type Asset,
+  type Clip,
   type Session,
   type Input,
   models,
@@ -20,10 +21,12 @@ export function Performance({
   voice,
   r,
   importMedia,
+  inline,
 }: {
   s: Session
   voice: boolean
   r: Input
+  inline?: Clip
   importMedia: () => void
 }) {
   const { assets, jobs } = s.snap
@@ -32,12 +35,12 @@ export function Performance({
   const returning = model(r.model).mode === (voice ? 'Voice cloning' : 'Lip sync')
   const [sound, A] = useState(returning ? r.refs[voice ? 0 : 1] : ''),
     [film, V] = useState(returning ? r.refs[0] : '')
-  const a = sounds.find((x) => x.id === sound) || sounds[0],
+  const a = sounds.find((x) => x.id === sound) || (inline ? undefined : sounds[0]),
     v = videos.find((x) => x.id === film) || videos[0]
   const [which, W] = useState(voice ? 'omnivoice' : returning ? r.model : 'sync-3'),
     m = model(which)
   const [start, S] = useState(voice && returning ? r.audioIn || 0 : 0),
-    [offset, O] = useState(0),
+    [offset, O] = useState(inline ? r.videoIn || 0 : 0),
     [length, L] = useState(returning ? r.sampleLength || 5 : 5)
   const [transcript, R] = useState(voice && returning ? r.transcript || '' : ''),
     [text, T] = useState(voice && returning ? r.prompt : ''),
@@ -65,9 +68,13 @@ export function Performance({
   const len = (Math.floor((Math.min(max, length) * 1000 + 0.00001) / unit) * unit) / 1000
   const job =
     jobs.find((x) => x.id === submitted) ||
-    jobs.find((j) =>
-      voice ? j.input.model === 'omnivoice' : models.find((m) => m.id === j.input.model)?.mode === 'Lip sync',
-    )
+    (!inline
+      ? jobs.find((j) =>
+          voice
+            ? j.input.model === 'omnivoice'
+            : models.find((m) => m.id === j.input.model)?.mode === 'Lip sync',
+        )
+      : undefined)
   const output = assets.find((x) => x.id === job?.asset)
   function stop() {
     soundRef.current?.pause()
@@ -107,6 +114,7 @@ export function Performance({
   }, [playing])
   async function play() {
     if (playing) return stop()
+    s.stop()
     seek(at >= len - 0.02 ? 0 : at)
     try {
       await Promise.all([soundRef.current?.play(), videoRef.current?.play()])
@@ -116,6 +124,9 @@ export function Performance({
       E('Could not play the source. Check its proxy.')
     }
   }
+  useEffect(() => {
+    if (inline && s.time !== inline.start && playing) stop()
+  }, [s.time])
   const ready = s.init.configured.includes(m.provider)
   const [pair, Pair] = useState<{ key: string; refs: string[] }>()
   const pairKey = JSON.stringify([a?.id, v?.id, offset, start, len])
@@ -123,6 +134,7 @@ export function Performance({
     pair?.key === pairKey && pair.refs.every((id) => assets.some((x) => x.id === id && !x.missing))
   async function prepare() {
     if (prepared && pair) return pair.refs
+    if (!a || !v) throw Error('Choose voice and video first.')
     const segment = (asset: Asset, from: number) =>
       api('segment', { key: s.p.id, asset: asset.id, from, length: len })
     const video = await segment(v, offset)
@@ -155,6 +167,7 @@ export function Performance({
     E('')
     stop()
     try {
+      if (!a) throw Error('Choose a recording first.')
       const request: Input = {
         model: which,
         prompt: voice ? text.trim() : '',
@@ -191,36 +204,42 @@ export function Performance({
   }
   const rate = m.syncRange
   return (
-    <div className="page recording">
+    <div className={inline ? 'forms recording inlineSync' : 'page recording'}>
       <div className="pageTitle">
         <div>
-          <small className="overline">PERFORMANCE</small>
+          {!inline && <small className="overline">PERFORMANCE</small>}
           <h2>{voice ? 'Voice studio' : 'Lip sync'}</h2>
         </div>
         <button type="button" className="outline" onClick={importMedia}>
           <Plus />
-          Import {voice ? 'recording' : 'sources'}
+          {inline ? 'Add voice' : voice ? 'Import recording' : 'Import sources'}
         </button>
       </div>
       <div className="performance">
         <section>
-          <div className="row spread">
-            <b>{voice ? 'Reference performance' : 'Timing monitor'}</b>
-            <small>{voice ? 'LOCAL AUDIO' : 'SOURCE PREVIEW · NO INFERENCE'}</small>
-          </div>
+          {!inline && (
+            <div className="row spread">
+              <b>{voice ? 'Reference performance' : 'Timing monitor'}</b>
+              <small>{voice ? 'LOCAL AUDIO' : 'SOURCE PREVIEW · NO INFERENCE'}</small>
+            </div>
+          )}
           {!voice && (
             <>
-              <label>
-                Performance video
-                <select {...field(v?.id || '', V)}>
-                  {!v && <option>Import footage</option>}
-                  {videos.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {inline ? (
+                <small>Selected video · {v?.name} · Source speed</small>
+              ) : (
+                <label>
+                  Performance video
+                  <select {...field(v?.id || '', V)}>
+                    {!v && <option>Import footage</option>}
+                    {videos.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {v ? (
                 <video muted playsInline ref={videoRef} src={url(s.p, v)} aria-label="Timing preview" />
               ) : (
@@ -231,7 +250,7 @@ export function Performance({
           <label>
             {voice ? 'Voice reference' : 'Replacement audio'}
             <select {...field(a?.id || '', A)}>
-              {!a && <option>Import audio</option>}
+              {(!a || inline) && <option value="">Choose a voice recording…</option>}
               {sounds.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
@@ -281,7 +300,11 @@ export function Performance({
               </div>
             </>
           ) : (
-            <p>Import a clean recording to get started.</p>
+            <p>
+              {inline
+                ? 'Drop an audio file here or click Add voice. Use a video with one clear face.'
+                : 'Import a clean recording to get started.'}
+            </p>
           )}
           <div className="row">
             {!voice && (
@@ -343,14 +366,19 @@ export function Performance({
                 <button className="outline" type="button" onClick={() => L(max)}>
                   Match shorter source
                 </button>
-                <button type="button" onClick={() => s.go('Voice')}>
-                  Create a voice →
-                </button>
+                {!inline && (
+                  <button type="button" onClick={() => s.go('Voice')}>
+                    Create a voice →
+                  </button>
+                )}
               </div>
-              <p>
-                Use one clearly visible face and isolated vocals for singing. Preview the two sources together
-                and adjust the in points by 40 ms per frame. Only the chosen range is prepared at 25 fps.
-              </p>
+              {!inline && (
+                <p>
+                  Use one clearly visible face and isolated vocals for singing. Preview the two sources
+                  together and adjust the in points by 40 ms per frame. Only the chosen range is prepared at
+                  25 fps.
+                </p>
+              )}
               <button
                 type="button"
                 className="outline"
@@ -486,8 +514,17 @@ export function Performance({
                     <video controls src={url(s.p, output)} />
                   )}
                   <div className="row">
-                    <button type="button" className="outline" onClick={() => s.add(output)}>
-                      Insert take
+                    {inline && (
+                      <button type="button" className="primary" onClick={() => s.append([output], inline.id)}>
+                        Replace shot
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="outline"
+                      onClick={() => (inline ? s.append([output]) : s.add(output))}
+                    >
+                      {inline ? 'Add to end' : 'Insert take'}
                     </button>
                     {voice && (
                       <button

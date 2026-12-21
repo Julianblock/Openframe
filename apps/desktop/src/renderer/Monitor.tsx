@@ -1,5 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { SkipBack, SkipForward, Maximize, Play, Pause, StepBack, StepForward } from 'lucide-react'
+import {
+  ImagePlus,
+  Plus,
+  SkipBack,
+  SkipForward,
+  Maximize,
+  Play,
+  Pause,
+  StepBack,
+  StepForward,
+} from 'lucide-react'
 import {
   audioTail,
   url,
@@ -68,11 +78,15 @@ function Layer({
 export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; toggle: () => void }) {
   const { p, edit, time, seek } = s,
     total = duration(p)
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLFieldSetElement>(null)
   return (
     <section className="monitor">
       <header>
-        <b>Program</b>
+        <b>Preview</b>
+        <button className="outline" type="button" onClick={() => s.bring()}>
+          <Plus />
+          Add shot
+        </button>
         <span className="dim">24 fps</span>
         <div className="grow" />
         <select
@@ -92,7 +106,24 @@ export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; 
           <Maximize />
         </button>
       </header>
-      <div className="stage" ref={ref}>
+      <fieldset
+        aria-label="Drop a shot on the preview"
+        className="stage"
+        ref={ref}
+        onDragOver={(e) => {
+          e.preventDefault()
+          e.currentTarget.classList.add('dropHere')
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) e.currentTarget.classList.remove('dropHere')
+        }}
+        onDrop={(e) => {
+          e.preventDefault()
+          e.currentTarget.classList.remove('dropHere')
+          const a = s.snap.assets.find((a) => a.id === e.dataTransfer.getData('asset'))
+          if (a) s.append([a])
+        }}
+      >
         <div
           className="screen"
           style={{
@@ -100,7 +131,13 @@ export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; 
             width: 'min(100cqw, ' + (p.ratio === '16:9' ? 177.77 : p.ratio === '1:1' ? 100 : 56.25) + 'cqh)',
           }}
         >
-          {!p.clips.length && <span>Import media or generate a shot to begin</span>}
+          {!p.clips.some((c) => p.tracks.find((t) => t.id === c.track)?.kind === 'video') && (
+            <button type="button" className="dropStart" onClick={() => s.bring()}>
+              <ImagePlus />
+              <b>Drop a photo or video here</b>
+              <span>or click to choose files</span>
+            </button>
+          )}
           {enabled(p)
             .filter((c) => c.start < time + 1100 && end(c) > time - 250)
             .map((c) => (
@@ -114,7 +151,7 @@ export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; 
               />
             ))}
         </div>
-      </div>
+      </fieldset>
       <footer className="transport">
         <code>{tc(time)}</code>
         <div className="row">

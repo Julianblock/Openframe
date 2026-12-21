@@ -94,6 +94,18 @@ export function Viewer({ s, a, close }: { s: Session; a: Asset; close: () => voi
           <small>
             {a.kind} · {(a.duration / 1000).toFixed(2)} s
           </small>
+          {a.kind === 'image' && (
+            <button
+              type="button"
+              className="outline"
+              onClick={() => {
+                close()
+                s.append([a])
+              }}
+            >
+              Photo to video
+            </button>
+          )}
           <button
             type="button"
             className="primary"
@@ -142,7 +154,7 @@ export function editorMenu(
     const ids = s.selected.includes(c.id) ? s.selected : [c.id]
     s.select(ids)
     const blocked = t?.lock || at < c.start + 40 || end(c) - at < 40
-    action('Clip properties', () => s.select([c.id]))
+    action('Clip properties', () => s.tools('Edit', c))
     action(
       'Split here',
       () => {
@@ -202,6 +214,10 @@ export function editorMenu(
     action('Export timeline', s.openExport)
   }
   if (a && !t?.lock) {
+    if (a.kind === 'image')
+      action('Photo to video', () => (c ? s.tools('Shot', c) : s.append([a])), a.missing)
+    if (c && a.kind === 'video') action('Lip sync this shot', () => s.tools('Lip sync', c))
+    if (c && a.kind !== 'audio') action('Change transition', () => s.tools('Transition', c))
     action('Preview source', () => s.preview(a), a.missing)
     if (!c) {
       action('Insert at playhead', () => s.add(a), a.missing)

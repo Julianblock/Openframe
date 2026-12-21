@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react'
 import {
+  Blend,
   Scissors,
   Copy,
   Trash2,
@@ -16,6 +17,8 @@ import {
   Type,
 } from 'lucide-react'
 import {
+  joinStyle,
+  sequence,
   type Session,
   type Clip,
   type Asset,
@@ -112,6 +115,10 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
       return
     }
     if (!selected.includes(c.id)) select([c.id])
+    if (time < c.start || time >= end(c)) {
+      s.stop()
+      s.seek(c.start)
+    }
     const x = e.clientX
     let next = c
     function drag(ev: globalThis.PointerEvent) {
@@ -285,6 +292,7 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
                 {p.clips
                   .map((c) => (ghost?.id === c.id ? ghost : c))
                   .filter((c) => c.track === t.id)
+                  .sort((a, b) => a.start - b.start)
                   .map((c) => {
                     const a = snap.assets.find((a) => a.id === c.asset)
                     return (
@@ -316,6 +324,28 @@ export function Timeline({ s, undo, redo }: { s: Session; undo: () => void; redo
                         <span>{a?.name || c.text}</span>
                         <i onPointerDown={(e) => move(e, c, 'in')} />
                         <i onPointerDown={(e) => move(e, c, 'out')} />
+                      </button>
+                    )
+                  })}
+                {t.kind === 'video' &&
+                  !t.lock &&
+                  !ghost &&
+                  sequence(p, t.id).map((a, i, list) => {
+                    const b = list[i + 1],
+                      style = b && joinStyle(a, b)
+                    if (!style) return null
+                    return (
+                      <button
+                        type="button"
+                        key={a.id}
+                        aria-label={'Transition after shot ' + (i + 1)}
+                        title={style + ' · Change transition'}
+                        className={'joinButton ' + (style === 'Cut' ? '' : 'mixed')}
+                        style={{ left: ((end(a) + b.start) * px) / 2 }}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => s.tools('Transition', a)}
+                      >
+                        {style === 'Cut' ? <Plus /> : <Blend />}
                       </button>
                     )
                   })}

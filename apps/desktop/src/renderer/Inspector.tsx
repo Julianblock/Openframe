@@ -448,7 +448,7 @@ function Segment({ s, aid, onDone }: { s: Session; aid: string; onDone: (id: str
     </>
   )
 }
-function Properties({ c, s }: { c: Clip; s: Session }) {
+export function Properties({ c, s }: { c: Clip; s: Session }) {
   const a = s.snap.assets.find((x) => x.id === c.asset)
   const update = (v: Partial<Clip>) =>
     s.edit((d) => {
