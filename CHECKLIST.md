@@ -24,3 +24,11 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 - [x] Direct Gemini, OpenAI image and Runway adapters, plus fal.ai Veo variants
 - [x] First movie lesson from sample footage through playable export
 - [ ] Confirm real account entitlements, results and billed prices with explicit approval
+
+## Self-service creation
+
+- [ ] Offer task shortcuts at launch and in projects
+- [ ] Guide photo selection, motion, optional account setup and approval in one place
+- [ ] Save a real offline photo movie without navigating the timeline
+- [ ] Simplify first edit around visible changes and a single save step
+- [ ] Verify packaged workflows and refresh the illustrated guides
