@@ -8,6 +8,7 @@ export const providers = [
   'ElevenLabs',
   'Local HTTP',
   'ComfyUI',
+  'OmniVoice',
 ] as const
 export type Provider = (typeof providers)[number]
 export interface Model {
@@ -26,6 +27,7 @@ export interface Model {
   cancel?: boolean
   output: Asset['kind']
   async?: boolean
+  syncRange?:[number,number]
 }
 const fal = (
   path: string,
@@ -98,6 +100,7 @@ export const models: Model[] = [
   }),
   {
     id: 'lipsync-2',
+    syncRange:[.04,.05],
     provider: 'Sync Labs',
     title: 'Lipsync 2',
     mode: 'Lip sync',
@@ -152,6 +155,10 @@ export const models: Model[] = [
     output: 'image',
   },
   {
+    id:'omnivoice',provider:'OmniVoice',title:'OmniVoice',mode:'Voice cloning',refs:['audio'],unit:'Local · Noncommercial weights',docs:'https://huggingface.co/k2-fsa/OmniVoice',cancel:true,output:'audio'
+  },
+  ...([{id:'lipsync-2-pro',title:'Lipsync 2 Pro',syncRange:[.067,.083]},{id:'sync-3',title:'Sync 3',syncRange:[.107,.133]}] as const).map((x):Model=>({...x,syncRange:[...x.syncRange],provider:'Sync Labs',mode:'Lip sync',refs:['video','audio'],unit:'USD '+x.syncRange.join('–')+'/s at 25 fps',docs:'https://sync.so/docs/models/lipsync',output:'video',async:true})),
+  {
     id: 'local',
     provider: 'Local HTTP',
     title: 'Loopback endpoint',
@@ -170,7 +177,8 @@ export function model(key: string) {
 export const money = (n: number | null) => (n === null ? 'Unknown' : '$' + Number(n.toFixed(5)))
 export function estimate(r: Input): number | null {
   const m = model(r.model)
-  if (m.provider === 'Demo' || m.provider === 'ComfyUI') return 0
+  if (m.provider === 'Demo' || m.provider === 'ComfyUI' || m.provider==='OmniVoice') return 0
+  if(m.syncRange&&r.sampleLength)return m.syncRange[1]*r.sampleLength
   if (m.mode === 'Reference to video') return 3.2
   if (m.mode === 'Video to video') return 0.2
   if (m.wan)
@@ -205,6 +213,15 @@ export function validate(r: Input, assets: Asset[]) {
     })
   )
     throw Error('Use the trimmed MP4 and WAV controls to prepare both sources under 100 MB')
+  if(m.provider==='OmniVoice'){
+    const ref=assets.find(x=>x.id===r.refs[0])!
+    if(!r.consent||!r.nonCommercial) throw Error('Confirm voice rights and noncommercial use')
+    if(!r.transcript?.trim()||r.prompt.length>600)throw Error('Provide the exact transcript and a line of at most 600 characters')
+    if(!r.sampleLength||r.sampleLength<3||r.sampleLength>20||((r.audioIn??0)+r.sampleLength)*1000>ref.duration+1)throw Error('Select 3 to 20 seconds of clean speech')
+  }
+  if(m.provider==='Sync Labs'&&r.sampleLength){
+    if(r.refs.some((ref,i)=>Math.abs(assets.find(a=>a.id===ref)!.duration-r.sampleLength!*1000)>42))throw Error('Prepare matching audio and video segments first')
+  }
   if (m.mode === 'Video to video') {
     const src = assets.find((a) => a.id === r.refs[0])!
     if (src.duration < 2000 || src.duration > 10000 || src.bytes > 18000000)

@@ -65,6 +65,7 @@ export function adapter(
   return {
     async submit() {
       switch (provider) {
+        case 'OmniVoice': throw Error('Use the desktop voice worker')
         case 'Demo':
           return { data: await readFile(paths[0]) }
         case 'fal.ai':
@@ -80,6 +81,7 @@ export function adapter(
         case 'Sync Labs': {
           const form = new FormData()
           form.set('model', m.id)
+          if(r.occlusion && m.id!=='sync-3')form.set('options',JSON.stringify({occlusion_detection_enabled:true}))
           for (const [i, path] of paths.entries()) {
             if ((await stat(path)).size > 100 * 1024 ** 2) throw Error('Clip exceeds upload limit')
             const content = await readFile(path)

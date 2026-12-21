@@ -27,7 +27,7 @@ test('bound spending including batches and unknown prices', () => {
   expect(estimate({ ...input, model: models[4].id, frames: 81 })).toBeCloseTo(0.405)
   expect(() => validate({ ...input, model: 'lipsync-2' }, [])).toThrow(/source/)
 })
-test.each(models.filter((m) => m.provider !== 'Demo'))('serialize $id with mock fetch', async (m) => {
+test.each(models.filter((m) => m.provider !== 'Demo'&&m.provider!=='OmniVoice'))('serialize $id with mock fetch', async (m) => {
   const j: Job = {
     id: id(),
     input: { ...input, model: m.id, voice: 'speaker', projectCode: 'studio6' },
