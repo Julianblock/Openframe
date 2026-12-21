@@ -490,83 +490,88 @@ export function Export({
   return (
     <Dialog title="Export timeline" close={progress >= 0 ? () => {} : close}>
       <p>
-        {s.p.ratio} · {(total / 1000).toFixed(2)} seconds · Stereo 48 kHz
+        {(total / 1000).toFixed(2)} seconds · {o.format.toUpperCase()}{' '}
+        {o.format !== 'wav' && '· ' + o.height + 'p · ' + s.p.ratio}
       </p>
-      <div className="row">
-        <label>
-          Container
-          <select
-            {...field(o.format, (v) =>
-              update({ format: v as Options['format'], codec: v === 'webm' ? 'libvpx-vp9' : 'libx264' }),
-            )}
-          >
-            {['mp4', 'mov', 'webm', 'wav'].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        {o.format !== 'wav' && (
+      <p>Choose a folder and a new file name. Your project stays editable here.</p>
+      <details className="advancedExport">
+        <summary>Advanced settings</summary>
+        <div className="row">
           <label>
-            Codec
-            <select {...field(o.codec, (v) => update({ codec: v as Options['codec'] }))}>
-              {(o.format === 'webm' ? ['libvpx-vp9', 'libsvtav1'] : ['libx264', 'libx265']).map((x) => (
-                <option disabled={!s.init.encoders.includes(x)} key={x}>
-                  {x}
-                </option>
+            Container
+            <select
+              {...field(o.format, (v) =>
+                update({ format: v as Options['format'], codec: v === 'webm' ? 'libvpx-vp9' : 'libx264' }),
+              )}
+            >
+              {['mp4', 'mov', 'webm', 'wav'].map((x) => (
+                <option key={x}>{x}</option>
               ))}
             </select>
           </label>
+          {o.format !== 'wav' && (
+            <label>
+              Codec
+              <select {...field(o.codec, (v) => update({ codec: v as Options['codec'] }))}>
+                {(o.format === 'webm' ? ['libvpx-vp9', 'libsvtav1'] : ['libx264', 'libx265']).map((x) => (
+                  <option disabled={!s.init.encoders.includes(x)} key={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        {o.format !== 'wav' && (
+          <>
+            <div className="row">
+              <label>
+                Short edge
+                <select
+                  value={o.height}
+                  onChange={(e) => update({ height: +e.target.value as Options['height'] })}
+                >
+                  {[360, 720, 1080, 2160].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                FPS
+                <select value={o.fps} onChange={(e) => update({ fps: +e.target.value as Options['fps'] })}>
+                  {[24, 25, 30, 60].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                CRF
+                <input
+                  type="number"
+                  min="10"
+                  max="50"
+                  value={o.crf}
+                  onChange={(e) => update({ crf: +e.target.value })}
+                />
+              </label>
+            </div>
+            <label className="row">
+              <input type="checkbox" checked={o.burn} onChange={(e) => update({ burn: e.target.checked })} />
+              Burn captions and titles
+            </label>
+          </>
         )}
-      </div>
-      {o.format !== 'wav' && (
-        <>
-          <div className="row">
-            <label>
-              Short edge
-              <select
-                value={o.height}
-                onChange={(e) => update({ height: +e.target.value as Options['height'] })}
-              >
-                {[360, 720, 1080, 2160].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              FPS
-              <select value={o.fps} onChange={(e) => update({ fps: +e.target.value as Options['fps'] })}>
-                {[24, 25, 30, 60].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              CRF
-              <input
-                type="number"
-                min="10"
-                max="50"
-                value={o.crf}
-                onChange={(e) => update({ crf: +e.target.value })}
-              />
-            </label>
-          </div>
-          <label className="row">
-            <input type="checkbox" checked={o.burn} onChange={(e) => update({ burn: e.target.checked })} />
-            Burn captions and titles
+        <div className="row">
+          <label>
+            Start (ms)
+            <input type="number" value={o.from} onChange={(e) => update({ from: +e.target.value })} />
           </label>
-        </>
-      )}
-      <div className="row">
-        <label>
-          Start (ms)
-          <input type="number" value={o.from} onChange={(e) => update({ from: +e.target.value })} />
-        </label>
-        <label>
-          End (ms, 0 for all)
-          <input type="number" value={o.to} onChange={(e) => update({ to: +e.target.value })} />
-        </label>
-      </div>
+          <label>
+            End (ms, 0 for all)
+            <input type="number" value={o.to} onChange={(e) => update({ to: +e.target.value })} />
+          </label>
+        </div>
+      </details>
       {error && <p role="alert">{error}</p>}
       {progress >= 0 ? (
         <>
@@ -577,7 +582,7 @@ export function Export({
         </>
       ) : (
         <button type="button" className="primary" onClick={run}>
-          Choose file and render
+          Save {o.format.toUpperCase()}
         </button>
       )}
     </Dialog>
