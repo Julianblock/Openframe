@@ -56,6 +56,7 @@ try {
     .waitFor({ timeout: 900000 })
   assert.equal(await page.locator('.take audio').count(), 1, await page.locator('.take').innerText())
   if (process.env.OPENFRAME_SCREENSHOTS) {
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1510, 960))
     await page.locator('.recording').evaluate((el) => (el.scrollTop = 0))
     await page.waitForTimeout(600)
     await page.screenshot({ path: 'docs/voice.png' })
