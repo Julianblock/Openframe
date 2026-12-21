@@ -10,11 +10,33 @@ The launch desk opens every time. Choose **Open offline demo** for a populated p
 
 ![The launch screen offers a local demo, project controls, setup and model connections](welcome.png)
 
-## Learn by making a movie
+## Make a movie from pictures
 
-Choose **Make my first movie**. It opens a new copy of the sample project so you can experiment freely. The guide on the right helps you cut the first shot in two, type a title, turn down the music and export an MP4. At any point you can leave the lesson and keep editing. The practice project stays in Projects.
+**Make my first movie** opens a new project with two pictures and music. A strip above the preview explains one action at a time. Click **Make free clip**. Play the small result and choose **Replace shot**. Click **Dissolve** to see one picture gradually turn into another. Choose **Save movie → Save MP4** and pick a new file name. Your practice project stays in Projects.
 
-![The lesson shows exactly where to split the first shot](lesson.png)
+![The lesson highlights the control that blends the pictures](lesson.png)
+
+## Use your own photo
+
+Choose **Photo to video** or open a project and click **Studio**. Drop a picture onto the preview. You can also drag from Project media or click **Add shot**. Select a picture in the bottom row to return to its controls.
+
+![A photo on the timeline with the motion description and estimated price](photo.png)
+
+1. Under **AI motion**, describe what should move. For example, try “The wind catches the red jacket and the camera glides closer.” You can also click **Portrait**, **Landscape** or another suggestion to fill in the words. Edit them as needed.
+2. Pick the company and length. Use **Connect** to add its key and return to your shot. Check the estimate and permission box. **Review & generate** asks you to confirm before uploading. Cloud requests can cost money. For a free camera move that keeps the subject still, choose **Pan & zoom · Free → Make free clip**.
+3. Play the result in the small player. **Replace shot** swaps it into the movie and keeps the original in Project media. **Add to end** keeps both shots in the movie. Longer or shorter replacements shift later shots on the same row.
+
+## Connect shots
+
+Drop a second picture or video onto the preview. Click the small **+** between the shots on the timeline, pick a length, then choose **Dissolve** or **Fade out & in**. The app plays the change immediately. **Cut** restores an instant change. Dissolving overlaps footage and shortens the picture row. Check the timing against your music afterward.
+
+![The two pictures overlap during a dissolve](transition.png)
+
+## Add a voice in Studio
+
+Click a video on the timeline and choose **Lip sync** on the right. Drop a recording or choose **Add voice**. Press the small play button below the waveform to check timing. **Add voice only · Free** puts the recording on an audio row and mutes the original shot. To animate a mouth, choose a Sync Labs model below, check permissions and price, then review and confirm. Use footage of a clear, consenting face. The landscape and tone below demonstrate timing only.
+
+![Checking a recording against the original picture on the main monitor](sync-editor.png)
 
 ## Set up the workspace
 
@@ -35,7 +57,7 @@ An API key is a private code linking this app to a company that makes media for 
 
 ![The key editor for a Google AI Studio account](keys.png)
 
-3. Inside a project, choose **Studio**, then **Generate → Video**. Select a model with the same company name as your key. Try Veo 3.1 Fast, four seconds, sound off. Type “A red canoe glides across a misty lake at sunrise, viewed from the shore.”
+3. Inside a project, choose **Studio**, then **More → Video**. Select a model with the same company name as your key. Try Veo 3.1 Fast, four seconds, sound off. Type “A red canoe glides across a misty lake at sunrise, viewed from the shore.”
 4. Review the estimate. You can stop here for free. If you want the provider to charge you and create the video, choose **Generate** and confirm. Follow progress under **Queue**.
 5. Preview your take. Move the red line to where the shot should begin and choose **Add to timeline**. Export when the cut is ready.
 
@@ -83,6 +105,6 @@ Open **Color** to change the workspace or pause decorative motion. Daylight is t
 
 ## Export a movie
 
-Choose **Export**, select a container and codec, and set the frame rate and range. For a short review file, try MP4, libx264 and a 360-pixel short edge. Leave the end at zero to render the full timeline. Use **Projects → Export portable project** to keep editing on another machine.
+Choose **Export → Save MP4** for the default video. Open **Advanced settings** to choose a container, codec, frame rate and range. For a short review file, try MP4, libx264 and a 360-pixel short edge. Leave the end at zero to render the full timeline. Use **Projects → Export portable project** to keep editing on another machine.
 
 ![Export settings for a 12-second 16 by 9 timeline](export.png)

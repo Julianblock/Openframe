@@ -8,7 +8,7 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 [Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
 
-**0.3 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.4 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
 
@@ -23,11 +23,26 @@ The launch desk appears on every start. Choose **Setup & tutorial** to check sto
 
 ![First launch and media setup](docs/welcome.png)
 
+## Turn a picture into a video
+
+Choose **Photo to video** and drop a JPG, PNG or WebP onto the preview. The picture appears on the timeline. Select **Shot** to return to its controls at any time.
+
+![Photo to video with a motion description, length, account and price in the editor](docs/photo.png)
+
+- **AI motion** can move things inside the picture. Describe what happens or pick a suggestion such as **Landscape**. Choose a model, connect the account shown and check the estimate. Confirm only if you want to send the photo and pay the provider.
+- **Pan & zoom · Free** moves the camera across your picture on this computer. Choose **Make free clip**. No account needed.
+
+Play the result and choose **Replace shot** or **Add to end**. The original stays in Project media. Drop another picture and click **+** between the shots to try a dissolve. Select a video, click **Lip sync** above the shot settings and drop a voice recording. **Add voice only** changes the sound for free. Animating a mouth requires a Sync Labs account, permission and a separate confirmation. **Export → Save MP4** saves your movie.
+
+| [Blend two shots](docs/editing.md) | [Match a voice](docs/performance.md) |
+|---|---|
+| ![Timeline dissolve and transition picker](docs/transition.png) | ![Timing preview with a test tone in the editor](docs/sync-editor.png) |
+
 ## Your first movie
 
-Choose **Make my first movie** at launch. The lesson opens a separate 12-second practice project with music. Play it, make a cut, put your title on screen and export a real MP4. No key or payment is needed.
+Choose **Make my first movie** for a free practice run with two pictures and music. Follow the strip above the preview. Choose **Make free clip**, **Replace shot**, **Dissolve**, then **Save movie → Save MP4**. Your finished video runs 7.5 seconds with the default settings.
 
-![Practice project at the first split](docs/lesson.png)
+![Practice project showing where to click Dissolve](docs/lesson.png)
 
 ## Where do I put my key?
 
@@ -37,7 +52,7 @@ Open **API keys & models** on the launch screen or **Setup → API keys & models
 |---|---|
 | [![Gemini connection with masked paste and test controls](docs/keys.png)](docs/keys.png) | [![Veo Fast duration, sound and estimate](docs/video.png)](docs/video.png) |
 
-For **Veo**, open **Studio → Generate → Video**. Pick Veo 3.1 or Veo 3.1 Fast with either fal.ai or Runway. Click **Add key** beside the account name. You can also ask the assistant “Where is Veo?” to open the setup panel.
+For **Veo**, open **Text to video** at launch or **Studio → More → Video**. Pick Veo 3.1 or Veo 3.1 Fast with either fal.ai or Runway. Click **Add key** beside the account name. You can also ask the assistant “Where is Veo?” to open the setup panel.
 
 ## Make a production
 
@@ -72,7 +87,7 @@ Open any screenshot for a closer look. These are captures from the packaged app 
 | Demo | Offline illustrative fixture | Desktop and CLI tested |
 | Gemini | Omni Flash 1.2 video and Nano Banana 3 images | Mocked |
 | OpenAI | GPT Image 2.6 Flare and Sunburst | Mocked |
-| Runway | Gen-4.5, Veo 3.1 and Fast, Kling 3 Standard and Pro, Seedance 2 and Fast, Wan 3 | Mocked |
+| Runway | Gen-4 Turbo photo animation, Gen-4.5, Veo 3.1 and Fast, Kling 3 Standard and Pro, Seedance 2 and Fast, Wan 3 | Mocked |
 | fal.ai | FLUX, Kontext, Wan, Veo 3.1 text, image and reference inputs, Veo Fast, Stable Audio | Mocked |
 | Replicate | FLUX schnell | Mocked |
 | OmniVoice | Optional local voice cloning with consent and CC BY-NC weights | Tested on Apple Silicon with a synthetic reference |
