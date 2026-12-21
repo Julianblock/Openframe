@@ -1,0 +1,42 @@
+import type {Input,Asset,Job,Project} from '../core/schema.js'
+export const providers=['Demo','fal.ai','Replicate','Sync Labs','Vertex AI','ElevenLabs','Local HTTP'] as const
+export type Provider=typeof providers[number]
+export interface Model {id:string;provider:Provider;title:string;mode:string;refs:Asset['kind'][];ratio?:boolean;seed?:boolean;wan?:boolean;voice?:boolean;cloudProject?:boolean;unit:string;docs:string;cancel?:boolean;output:Asset['kind'];async?:boolean}
+const fal=(path:string,title:string,mode:string,refs:Model['refs'],output:Model['output'],unit:string,options:Partial<Model>={}):Model=>({id:'fal-ai/'+path,provider:'fal.ai',title,mode,refs,output,unit,docs:'https://fal.ai/models/fal-ai/'+path+'/api',async:true,cancel:true,...options})
+const wan='USD 0.04 / 0.06 / 0.08 per second at 480 / 580 / 720p, 16 fps'
+export const models:Model[]=[
+ {id:'demo',provider:'Demo',title:'Ridge fixture',mode:'Simulated image',refs:[],unit:'Free • offline sample',output:'image',docs:''},
+ fal('flux/schnell','FLUX.1 schnell','Text to image',[],'image','USD 0.003 / megapixel',{ratio:true,seed:true}),
+ {id:'black-forest-labs/flux-schnell',provider:'Replicate',title:'FLUX.1 schnell',mode:'Text to image',refs:[],unit:'USD 0.003 / image',docs:'https://replicate.com/black-forest-labs/flux-schnell',ratio:true,seed:true,cancel:true,output:'image',async:true},
+ fal('flux-kontext','FLUX Kontext','Image to image',['image'],'image','USD 0.025 / MP • output dependent'),
+ fal('wan/v2.2-a14b/text-to-video','Wan 2.2 A14B','Text to video',[],'video',wan,{wan:true,ratio:true,seed:true}),
+ fal('wan/v2.2-a14b/image-to-video','Wan 2.2 A14B','Image to video',['image'],'video',wan,{wan:true,ratio:true,seed:true}),
+ {id:'lipsync-2',provider:'Sync Labs',title:'Lipsync 2',mode:'Lip sync',refs:['video','audio'],unit:'From USD 0.04/s at 25 fps • billed by frame',docs:'https://sync.so/docs/product/billing',output:'video',async:true},
+ {id:'imagen-4.0-fast-generate-001',provider:'Vertex AI',title:'Imagen 4 Fast',mode:'Text to image',refs:[],unit:'USD 0.02 / image',docs:'https://cloud.google.com/model-garden/pricing',ratio:true,cloudProject:true,output:'image'},
+ {id:'eleven_multilingual_v2',provider:'ElevenLabs',title:'Multilingual v2',mode:'Text to speech',refs:[],unit:'Account credits • per character',docs:'https://elevenlabs.io/docs/api-reference/text-to-speech/convert',output:'audio',voice:true},
+ fal('stable-audio','Stable Audio','Text to audio',[],'audio','30 s • price unverified'),
+ {id:'local',provider:'Local HTTP',title:'Loopback endpoint',mode:'Text to image',refs:[],unit:'Self-hosted • no provider estimate',docs:'',output:'image'}
+]
+export function model(key:string){const m=models.find(x=>x.id===key);if(!m)throw Error('Unknown model');return m}
+export const money=(n:number|null)=>n===null?'Unknown':'$'+Number(n.toFixed(5))
+export function estimate(r:Input):number|null{
+ const m=model(r.model)
+ if(m.provider==='Demo')return 0
+ if(m.wan)return (r.frames??81)/16*({'480p':.04,'580p':.06,'720p':.08}[r.resolution??'720p'])
+ return ({'fal-ai/flux/schnell':.003,'black-forest-labs/flux-schnell':.003,'imagen-4.0-fast-generate-001':.02} as Record<string,number>)[m.id]??null
+}
+export function validate(r:Input,assets:Asset[]){
+ const m=model(r.model)
+ if(m.mode!=='Lip sync'&&!r.prompt.trim())throw Error('Enter a prompt')
+ if(m.refs.length!==r.refs.length||m.refs.some((k,i)=>!assets.some(a=>a.id===r.refs[i]&&!a.missing&&a.kind===k)))throw Error('Choose matching source media')
+ if(m.refs.length&&!r.consent)throw Error('Confirm permission to upload source files')
+ if(m.voice&&!/^[a-zA-Z0-9_-]+$/.test(r.voice||''))throw Error('A valid voice ID is required')
+ if(m.cloudProject&&!/^[a-z][a-z0-9-]{4,29}$/.test(r.projectCode||''))throw Error('Enter your Google Cloud project ID')
+ if((r.ratio&&(!m.ratio||!['16:9','9:16','1:1'].includes(r.ratio)))||(!m.seed&&r.seed!=null)||(!m.wan&&(r.frames||r.negative||r.resolution)))throw Error('Unsupported parameters')
+}
+export const sum=(jobs:Job[])=>jobs.reduce((n,j)=>n+(j.estimate??0),0)
+export function checkBudget(p:Project,jobs:Job[],cost:number|null,count=1){
+ if(cost===0)return
+ if(cost===null&&(p.budget!==null||p.jobLimit!==null))throw Error('Unknown price blocked by spending limit')
+ if((p.jobLimit!==null&&cost!>p.jobLimit)||(p.budget!==null&&(jobs.some(j=>j.estimate===null)||sum(jobs)+cost!*count>p.budget+1e-9)))throw Error('Generation budget exceeded')
+}
