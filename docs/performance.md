@@ -1,5 +1,13 @@
 # Recording and sync
 
+## Add dialogue without leaving the edit
+
+In **Studio**, click a video and choose **Lip sync** in the right panel. Drop a recording or choose **Add voice**. Select the play icon under the waveform to check timing on the main preview. Open **Adjust timing in seconds** to change where each file starts. Preview plays at source speed. Use normal speed footage for alignment.
+
+**Add voice only · Free** mutes the entire selected shot and places the chosen audio segment on a free audio row. Shorter recordings can leave silence. To animate a face, review the Sync Labs options below the timing controls. **Test a short section** lets you prepare a local pair before paying. Replacing a shot uses the complete returned take. If you generated a short test, choose **Add to end** to preserve the full shot.
+
+![Auditioning sound against the original picture in Studio](sync-editor.png)
+
 ## A voice take on your machine
 
 This is an optional engine for **noncommercial use only**. Read the [OmniVoice model card](https://huggingface.co/k2-fsa/OmniVoice#license) before downloading. The [upstream code](https://github.com/k2-fsa/OmniVoice) is Apache-2.0 and the published pretrained model is CC BY-NC. The app requires a rights acknowledgment and a separate noncommercial acknowledgment before it starts a take. These checks cannot verify identity or permission. Do not use recordings of other people without explicit permission. Clearly disclose synthetic speech in your work.

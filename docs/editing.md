@@ -2,20 +2,30 @@
 
 [See the illustrated tour](README.md) · [Recording and sync](performance.md)
 
+## Start in the editor
+
+Drop JPG, PNG or WebP files onto the preview in **Studio**. **Add shot** opens a file picker. Bring up to 32 files in a drop. Pictures and videos go to the end of the first unlocked picture row. Recordings go on an audio row. For precise placement, import to Project media first and drag a thumbnail to a track. **Shot** opens photo animation. **Edit** opens numeric controls for the selected clip. **More** opens the full generator.
+
+**Pan & zoom · Free** produces a 4, 6 or 8 second silent H.264 clip with a 720-pixel short edge. It crops the center to fill the canvas. AI motion uses a wide or vertical request, with wide selected for square projects. Keep important detail near the center. Changes to draft text are temporary until submission. Submitted requests and generated media survive restarts.
+
+Click **+** between adjacent clips or use **Transition**. A cut changes shots instantly. A dissolve overlaps them and brings the following shots forward on that track. A fade dims the outgoing image and brings in the next without changing their positions. Applying a transition replaces the fades at that join. Undo restores previous timing. Moving shots independently can separate the fades. Use **Edit** to adjust them.
+
+![Applying a dissolve and checking the overlap](transition.png)
+
 ## Offline rehearsal
 
 If this is your first edit, choose **Make my first movie** on the launch screen. Inside a project, open **Setup** to find the same lesson. It opens a separate practice movie and walks you through the actual edits. For a self-directed rehearsal, follow these steps.
 
 1. Select **Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
-2. Play the program. Select a clip, scrub the ruler and press S. Drag either edge or enter millisecond bounds under Clip. Undo and redo with the toolbar.
-3. Use **Studio → Generate → Simulated image**. Enter a description and generate a fixture. The illustration is predetermined. Compare two results using Preview in the queue or library. Choose Add to timeline at the current playhead.
-4. Choose **Export**, select 360 for a quick MP4, and pick a fresh filename. A successful render opens its containing folder. See Settings for history. Use **Projects → Export portable project** for a file containing editable data and originals.
+2. Play the program. Select a clip, scrub the ruler and press S. Drag either edge or enter millisecond bounds under Edit. Undo and redo with the toolbar.
+3. Use **Studio → More → Simulated image**. Enter a description and generate a fixture. The illustration is predetermined. Compare two results using Preview in the queue or library. Choose Add to timeline at the current playhead.
+4. Choose **Export**, open **Advanced settings** and select 360 for a quick MP4, and pick a fresh filename. A successful render opens its containing folder. See Settings for history. Use **Projects → Export portable project** for a file containing editable data and originals.
 
 ![Clip actions and numeric settings for a selected shot](clip-menu.png)
 
 ## Find your way
 
-Open **Setup** from the navigation rail at any time. Essentials reports FFmpeg support and lets you choose a storage folder. First edit explains six steps. Start the guided tour inside a project to see the controls in place. The launch screen always offers setup and an optional offline demo. The Color button selects an interface palette. Daylight is the default. Iris is an opt-in purple palette. Your choice persists without changing project media.
+Open **Setup** from the navigation rail at any time. Essentials reports FFmpeg support and lets you choose a storage folder. First edit offers the photo practice lesson. Start the guided tour inside a project to see the controls in place. The launch screen always offers setup and an optional offline demo. The Color button selects an interface palette. Daylight is the default. Iris is an opt-in purple palette. Your choice persists without changing project media.
 
 Open **Assistant** and try “Open storyboard”, “Go to 2 seconds”, “Summarize my project” or “Split selected clip”. Review and apply edits explicitly. These are local commands. For open-ended conversation, choose Chat model and enter a locally installed Ollama tag. Each model request requires confirmation and includes recent chat. Closing the dock clears the conversation. The model tag persists. Model responses cannot execute actions.
 
