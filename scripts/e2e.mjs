@@ -1,0 +1,68 @@
+import {_electron as electron} from 'playwright'
+import {mkdtempSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,resolve} from 'node:path'
+import assert from 'node:assert/strict'
+import {ff,probe} from '../dist/packages/media/files.js'
+const root=mkdtempSync(join(tmpdir(),'openframe-e2e-'))
+const output=join(root,'movie.mp4'),song=join(root,'music.wav')
+await ff(['-f','lavfi','-i','sine=frequency=440:duration=4',song])
+let app,page
+async function launch(){
+ app=await electron.launch({args:['.'],env:{...process.env,OPENFRAME_HOME:root}})
+ page=await app.firstWindow()
+ page.setDefaultTimeout(13000)
+ page.on('pageerror',e=>console.error(e))
+ page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
+ await app.evaluate(({dialog,shell},[file,audio,output])=>{
+ dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file,audio]})
+ dialog.showSaveDialog=async()=>({canceled:false,filePath:output})
+ shell.showItemInFolder=()=>{}
+ },[resolve('demo/0.png'),song,output])
+}
+const click=async name=>page.getByRole('button',{name,exact:true}).first().click()
+try{
+ await launch()
+ await click('Open offline demo')
+ await page.locator('.screen video').first().evaluate(v=>new Promise((resolve,reject)=>{if(v.readyState>=2)return resolve();v.onloadeddata=resolve;v.onerror=()=>reject(Error('media load'))}))
+ await page.waitForTimeout(500)
+ await page.screenshot({path:'docs/studio.png'})
+ console.log('Demo ready')
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1080,730))
+ await page.waitForTimeout(250)
+ await page.screenshot({path:join(root,'small.png')})
+ await click('Projects')
+ await click('New project')
+ await page.getByLabel('Project name').fill('First cut')
+ await click('Create project')
+ await page.getByText('First cut',{exact:true}).waitFor()
+ await click('Import')
+ await page.getByText('music.wav',{exact:true}).first().waitFor()
+ await click('Studio')
+ await page.getByPlaceholder('Describe your shot…').fill('Simulated sunset')
+ await click('Generate demo')
+ await click('Add result')
+ await page.locator('.clip').first().click()
+ await page.locator('.ruler .rail').click({position:{x:140,y:8}})
+ await page.getByTitle('Split (S)').click()
+ assert.equal(await page.locator('.clip').count(),2)
+ await page.locator('.clip').first().click()
+ await page.getByLabel('Duration (ms)').fill('1800')
+ await page.keyboard.press('Tab')
+ await page.getByTitle('Start',{exact:true}).click()
+ await click('Asset Library')
+ await page.locator('.card').filter({hasText:'music.wav'}).getByText('Add to timeline').click()
+ await page.locator('.audio .clip').waitFor()
+ await page.getByText('Saved',{exact:false}).first().waitFor()
+ await app.close()
+ await launch()
+ await page.locator('.audio .clip').waitFor()
+ assert.equal(await page.locator('.clip').count(),3)
+ await click('Export')
+ await page.getByLabel('Short edge').selectOption('360')
+ await click('Choose file and render')
+ await page.locator('dialog').waitFor({state:'hidden'})
+ const info=await probe(output)
+ assert.equal(info.audio,true);assert.equal(info.duration,4000)
+ console.log({info,root})
+} catch(e){if(page){await page.screenshot({path:'/tmp/of-fail.png'});console.error((await page.locator('body').innerText()).slice(-600))}throw e}finally{await app?.close()}
