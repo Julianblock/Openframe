@@ -22,7 +22,12 @@ import {
   Command,
   BookOpen,
   ChevronDown,
-  MessageCircle, Mic2, Speech, LifeBuoy, KeyRound, ArrowRight,
+  MessageCircle,
+  Mic2,
+  Speech,
+  LifeBuoy,
+  KeyRound,
+  ArrowRight,
   LoaderCircle,
 } from 'lucide-react'
 import {
@@ -30,7 +35,9 @@ import {
   field,
   project,
   Dialog,
-  type Asset, type Init, model,
+  type Asset,
+  type Init,
+  model,
   type Session,
   type Snapshot,
   type Project,
@@ -51,9 +58,9 @@ import { Page, Export } from './Pages.js'
 import { Color } from './Color.js'
 import logoMark from '../../../../demo/mark.svg'
 import { Setup } from './Connections.js'
-import {Assistant} from './Assistant.js'
-import {Performance} from './Performance.js'
-import {Bin, Viewer, Menu, editorMenu, Tour, type Context} from './EditorTools.js'
+import { Assistant } from './Assistant.js'
+import { Performance } from './Performance.js'
+import { Bin, Viewer, Menu, editorMenu, Tour, type Context } from './EditorTools.js'
 import './style.css'
 import './motion.css'
 const pages = [
@@ -64,7 +71,9 @@ const pages = [
   'Characters',
   'Locations',
   'Asset Library',
-  'Audio','Voice','Lip sync',
+  'Audio',
+  'Voice',
+  'Lip sync',
   'Workflows',
   'Generation Queue',
   'Model Catalog',
@@ -80,7 +89,15 @@ const icons = [
   Users,
   MapPin,
   Images,
-  AudioLines, Mic2, Speech, Workflow, ListChecks, Boxes, Plug, ChartNoAxesColumn, Settings,
+  AudioLines,
+  Mic2,
+  Speech,
+  Workflow,
+  ListChecks,
+  Boxes,
+  Plug,
+  ChartNoAxesColumn,
+  Settings,
 ]
 const empty: Snapshot = { assets: [], jobs: [], history: [] }
 function App() {
@@ -98,8 +115,12 @@ function App() {
     [scene, N] = useState(0),
     [r, R] = useState<Input>(preset()),
     [query, F] = useState(''),
-    [chat,Chat]=useState(false),[tour,TourOpen]=useState(false),[menu,MenuOpen]=useState<Context>(),[preview,Preview]=useState<Asset>(),[take,Take]=useState<Input>(preset()),
-    [width,Width]=useState(innerWidth),
+    [chat, Chat] = useState(false),
+    [tour, TourOpen] = useState(false),
+    [menu, MenuOpen] = useState<Context>(),
+    [preview, Preview] = useState<Asset>(),
+    [take, Take] = useState<Input>(preset()),
+    [width, Width] = useState(innerWidth),
     [layout, L] = useState<number[]>(JSON.parse(localStorage.layout || '[298,285,222]'))
   const history = useRef<Project[]>([]),
     redo = useRef<Project[]>([]),
@@ -114,7 +135,9 @@ function App() {
   }
   const go = (name: string) => {
     H(false)
-    MenuOpen(undefined); Preview(undefined); G(name)
+    MenuOpen(undefined)
+    Preview(undefined)
+    G(name)
     D('')
     F('')
     E('')
@@ -143,7 +166,9 @@ function App() {
     seek(0)
     S(empty)
     A('Saved')
-    Take(preset());Chat(false);P(data)
+    Take(preset())
+    Chat(false)
+    P(data)
     R(preset('demo', data.scenes[0]?.shots[0]?.prompt))
     go('Studio')
     await refresh(key)
@@ -167,12 +192,15 @@ function App() {
       const a = await api('init')
       I(a)
     })()
-    const measure=()=>Width(innerWidth)
-    window.addEventListener('resize',measure)
+    const measure = () => Width(innerWidth)
+    window.addEventListener('resize', measure)
     const interval = setInterval(() => {
       if (current.current) void refresh()
     }, 3500)
-    return () => {clearInterval(interval);window.removeEventListener('resize',measure)}
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('resize', measure)
+    }
   }, [])
   function persist(next: Project) {
     P(next)
@@ -260,7 +288,11 @@ function App() {
     select: Q,
     scene,
     setScene: N,
-    preview:(asset)=>{H(false);Preview(asset)},openExport: () => {
+    preview: (asset) => {
+      H(false)
+      Preview(asset)
+    },
+    openExport: () => {
       H(false)
       D('Export')
     },
@@ -270,10 +302,15 @@ function App() {
     },
     load: (r) => {
       Q([])
-      const mode=model(r.model).mode
-      const request={...r,consent:false,nonCommercial:false}
-      if(mode==='Voice cloning'||mode==='Lip sync'){Take(request);go(mode==='Lip sync'?mode:'Voice')}
-      else{R(request);go('Studio')}
+      const mode = model(r.model).mode
+      const request = { ...r, consent: false, nonCommercial: false }
+      if (mode === 'Voice cloning' || mode === 'Lip sync') {
+        Take(request)
+        go(mode === 'Lip sync' ? mode : 'Voice')
+      } else {
+        R(request)
+        go('Studio')
+      }
     },
   }
   async function importMedia() {
@@ -281,16 +318,23 @@ function App() {
       await work('Importing and caching media…', async () => {
         const ids = await api('import', { key: p.id })
         await refresh()
-        if (ids.length && !['Studio','Voice','Lip sync'].includes(page)) go('Asset Library')
+        if (ids.length && !['Studio', 'Voice', 'Lip sync'].includes(page)) go('Asset Library')
       })
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!p || modal ||menu||document.querySelector('dialog[open]')) return
-      if(tour){if(e.key==='Escape')TourOpen(false);return}
+      if (!p || modal || menu || document.querySelector('dialog[open]')) return
+      if (tour) {
+        if (e.key === 'Escape') TourOpen(false)
+        return
+      }
       const cmd = e.metaKey || e.ctrlKey,
         k = e.key.toLowerCase()
-      if(cmd&&k==='/'){e.preventDefault();Chat(!chat);return}
+      if (cmd && k === '/') {
+        e.preventDefault()
+        Chat(!chat)
+        return
+      }
       if (cmd && k === 'k') {
         e.preventDefault()
         D('Commands')
@@ -309,7 +353,10 @@ function App() {
           e.preventDefault()
           toggle()
         }
-        if(cmd&&k==='d'){e.preventDefault();modify(s,'copy')}
+        if (cmd && k === 'd') {
+          e.preventDefault()
+          modify(s, 'copy')
+        }
         if (k === 's' && !cmd) modify(s, 'split')
         if (k === 'backspace' || k === 'delete') modify(s, e.shiftKey ? 'ripple' : 'delete')
         if (k === 'arrowleft' || k === 'arrowright')
@@ -353,13 +400,23 @@ function App() {
   const configure = async () => {
     await refresh()
   }
-  const logo=<div className="logo"><img src={logoMark} alt=""/>OpenFrame</div>
-  const last=init?.list.find(x=>x.id===init.current&&!x.archived)
-  function navigate(name:string){
-    if(name==='Setup')D('Setup')
-    else if(name==='Tour'){go('Studio');Chat(false);TourOpen(true)}
-    else if(name==='Appearance'){D('');document.querySelector<HTMLButtonElement>('nav [aria-label="Appearance"]')?.click()}
-    else if(name==='Export')s.openExport()
+  const logo = (
+    <div className="logo">
+      <img src={logoMark} alt="" />
+      OpenFrame
+    </div>
+  )
+  const last = init?.list.find((x) => x.id === init.current && !x.archived)
+  function navigate(name: string) {
+    if (name === 'Setup') D('Setup')
+    else if (name === 'Tour') {
+      go('Studio')
+      Chat(false)
+      TourOpen(true)
+    } else if (name === 'Appearance') {
+      D('')
+      document.querySelector<HTMLButtonElement>('nav [aria-label="Appearance"]')?.click()
+    } else if (name === 'Export') s.openExport()
     else go(name)
   }
   const active = snap.jobs.filter((j) =>
@@ -367,49 +424,135 @@ function App() {
   ).length
   return (
     <>
-      {init && !p && <div className="welcome">
-        <div className="intro">
-          <div className="poster"/>
-          <div className="credit">
-            <small>01　/　DEMO FILM</small>
-            <h1>Beyond<br/>the Ridge</h1>
-            <button type="button" onClick={()=>create('demo')}><Clapperboard/> Open offline demo <ArrowRight/></button>
-          </div>
-        </div>
-        <section>
-          <div className="row spread">{logo}<Color/></div>
-          <div className="launch">
-            <h2>Start a production</h2>
-            <p>Edit on this device. Connect your own models when you’re ready. No account required.</p>
-            {last&&<button type="button" className="primary" onClick={()=>open(last.id)}>Continue {last.name} <ArrowRight/></button>}
-            <div className="choices">
-              <button type="button" className={last?'outline':'primary'} onClick={()=>D('New project')}><Plus/>New project</button>
-              <button type="button" className="outline" onClick={()=>D('Projects')}><FolderOpen/> Open…</button>
+      {init && !p && (
+        <div className="welcome">
+          <div className="intro">
+            <div className="poster" />
+            <div className="credit">
+              <small>01　/　DEMO FILM</small>
+              <h1>
+                Beyond
+                <br />
+                the Ridge
+              </h1>
+              <button type="button" onClick={() => create('demo')}>
+                <Clapperboard /> Open offline demo <ArrowRight />
+              </button>
             </div>
-            <div className="overline">WORKSPACE</div>
-            <button type="button" className="guide" onClick={()=>D('Setup')}><LifeBuoy/><span>Setup & tutorial<small>{init.binaries.every(Boolean)?'FFmpeg and FFprobe ready · Choose storage':'Install FFmpeg and FFprobe to edit'}</small></span><ArrowRight/></button>
-            <button type="button" className="guide" onClick={()=>D('Providers')}><KeyRound/><span>API keys & models<small>Cloud providers and local inference</small></span><ArrowRight/></button>
           </div>
-          <small>OpenFrame Studio　/　{init.version}</small>
-        </section>
-      </div>}
+          <section>
+            <div className="row spread">
+              {logo}
+              <Color />
+            </div>
+            <div className="launch">
+              <h2>Start a production</h2>
+              <p>Edit on this device. Connect your own models when you’re ready. No account required.</p>
+              {last && (
+                <button type="button" className="primary" onClick={() => open(last.id)}>
+                  Continue {last.name} <ArrowRight />
+                </button>
+              )}
+              <div className="choices">
+                <button
+                  type="button"
+                  className={last ? 'outline' : 'primary'}
+                  onClick={() => D('New project')}
+                >
+                  <Plus />
+                  New project
+                </button>
+                <button type="button" className="outline" onClick={() => D('Projects')}>
+                  <FolderOpen /> Open…
+                </button>
+              </div>
+              <div className="overline">WORKSPACE</div>
+              <button type="button" className="guide" onClick={() => D('Setup')}>
+                <LifeBuoy />
+                <span>
+                  Setup & tutorial
+                  <small>
+                    {init.binaries.every(Boolean)
+                      ? 'FFmpeg and FFprobe ready · Choose storage'
+                      : 'Install FFmpeg and FFprobe to edit'}
+                  </small>
+                </span>
+                <ArrowRight />
+              </button>
+              <button type="button" className="guide" onClick={() => D('Providers')}>
+                <KeyRound />
+                <span>
+                  API keys & models<small>Cloud providers and local inference</small>
+                </span>
+                <ArrowRight />
+              </button>
+            </div>
+            <small>OpenFrame Studio　/　{init.version}</small>
+          </section>
+        </div>
+      )}
       {p && init && (
-        <div className={'app'+(chat?' chatting':'')} role="application" aria-label="Production workspace" onContextMenu={e=>{if(!(e.target as HTMLElement).closest('dialog'))editorMenu(e,s,MenuOpen,importMedia,toggle)}}>
+        <div
+          className={'app' + (chat ? ' chatting' : '')}
+          role="application"
+          aria-label="Production workspace"
+          onContextMenu={(e) => {
+            if (!(e.target as HTMLElement).closest('dialog')) editorMenu(e, s, MenuOpen, importMedia, toggle)
+          }}
+        >
           <nav>
             <div className="navlist">
-              {pages.map((name,i)=>{
-                const Icon=icons[i]
-                return <button key={name} aria-label={name} aria-current={page===name?'page':undefined} title={name} type="button" className={page===name?'active':''} onClick={()=>go(name)}>
-                <Icon/>{['Projects','Studio','Script','Board','Cast','Places','Library','Audio','Voice','Lip sync','Flows','Queue','Models','Keys','Costs','Settings'][i]}</button>
+              {pages.map((name, i) => {
+                const Icon = icons[i]
+                return (
+                  <button
+                    key={name}
+                    aria-label={name}
+                    aria-current={page === name ? 'page' : undefined}
+                    title={name}
+                    type="button"
+                    className={page === name ? 'active' : ''}
+                    onClick={() => go(name)}
+                  >
+                    <Icon />
+                    {
+                      [
+                        'Projects',
+                        'Studio',
+                        'Script',
+                        'Board',
+                        'Cast',
+                        'Places',
+                        'Library',
+                        'Audio',
+                        'Voice',
+                        'Lip sync',
+                        'Flows',
+                        'Queue',
+                        'Models',
+                        'Keys',
+                        'Costs',
+                        'Settings',
+                      ][i]
+                    }
+                  </button>
+                )
               })}
             </div>
-            <button type="button" onClick={()=>D('Setup')}><LifeBuoy/>Setup</button>
-            <Color/>
-            <button type="button" title="Commands (⌘ K)" onClick={()=>D('Commands')}><Command/>Find</button>
+            <button type="button" onClick={() => D('Setup')}>
+              <LifeBuoy />
+              Setup
+            </button>
+            <Color />
+            <button type="button" title="Commands (⌘ K)" onClick={() => D('Commands')}>
+              <Command />
+              Find
+            </button>
           </nav>
           <main>
             <header className="top">
-              {logo}<span className="line"/>
+              {logo}
+              <span className="line" />
               <button type="button" onClick={() => D('Projects')}>
                 <strong>{p.name}</strong>
                 <ChevronDown />
@@ -450,7 +593,10 @@ function App() {
               <button type="button" className="outline" onClick={importMedia}>
                 <Plus /> Import
               </button>
-              <button type="button" className="ask" aria-pressed={chat} onClick={()=>Chat(!chat)}><MessageCircle/>Assistant</button>
+              <button type="button" className="ask" aria-pressed={chat} onClick={() => Chat(!chat)}>
+                <MessageCircle />
+                Assistant
+              </button>
               <button type="button" className="primary deliver" onClick={s.openExport}>
                 <Upload /> Export
               </button>
@@ -459,36 +605,42 @@ function App() {
               <div
                 className="workspace"
                 style={{
-                  gridTemplateColumns: (chat && width<1450?'0px 0px ':layout[2]+'px 4px ')+'minmax(0,1fr) 4px ' + layout[0] + 'px',
+                  gridTemplateColumns:
+                    (chat && width < 1450 ? '0px 0px ' : layout[2] + 'px 4px ') +
+                    'minmax(0,1fr) 4px ' +
+                    layout[0] +
+                    'px',
                   gridTemplateRows: 'minmax(0,1fr) 5px min(' + layout[1] + 'px,45vh)',
                 }}
               >
-                <Bin s={s} importMedia={importMedia}/>
-                <div className="handle" onPointerDown={e=>resize(2,e)}/>
+                <Bin s={s} importMedia={importMedia} />
+                <div className="handle" onPointerDown={(e) => resize(2, e)} />
                 <Monitor s={s} playing={playing} toggle={toggle} />
                 <div className="handle" onPointerDown={(e) => resize(0, e)} />
                 <Inspector s={s} r={r} set={R} />
                 <div className="handle bottom" onPointerDown={(e) => resize(1, e)} />
                 <Timeline s={s} undo={() => travel()} redo={() => travel(false)} />
               </div>
-            ):page==='Voice'||page==='Lip sync'?<Performance key={page} s={s} r={take} voice={page==='Voice'} importMedia={importMedia}/>: page === 'Projects' ? (
+            ) : page === 'Voice' || page === 'Lip sync' ? (
+              <Performance key={page} s={s} r={take} voice={page === 'Voice'} importMedia={importMedia} />
+            ) : page === 'Projects' ? (
               projects()
             ) : (
               <Page key={page} s={s} name={page} importMedia={importMedia} />
             )}
           </main>
-          {chat&&<Assistant pages={pages} navigate={navigate} s={s} close={()=>Chat(false)}/>}
+          {chat && <Assistant pages={pages} navigate={navigate} s={s} close={() => Chat(false)} />}
         </div>
       )}
-      {p&&menu&&<Menu menu={menu} close={()=>MenuOpen(undefined)}/>}
-      {p&&tour&&<Tour close={()=>TourOpen(false)}/>}
-      {p&&preview&&<Viewer s={s} a={preview} close={()=>Preview(undefined)}/>}
+      {p && menu && <Menu menu={menu} close={() => MenuOpen(undefined)} />}
+      {p && tour && <Tour close={() => TourOpen(false)} />}
+      {p && preview && <Viewer s={s} a={preview} close={() => Preview(undefined)} />}
       {modal && modal !== 'Export' && (
         <Dialog title={modal} close={() => D('')}>
           {modal === 'Commands' && (
             <>
               <input autoFocus placeholder="Find a workspace…" {...field(query, F)} />
-              {[...pages,'Setup','Tour','Appearance','Export']
+              {[...pages, 'Setup', 'Tour', 'Appearance', 'Export']
                 .filter((n) => n.toLowerCase().includes(query.toLowerCase()))
                 .map((n) => (
                   <button type="button" key={n} onClick={() => navigate(n)}>
@@ -497,7 +649,16 @@ function App() {
                 ))}
             </>
           )}
-          {(modal==='Setup'||modal==='Providers')&&init&&<><Setup providersOnly={modal==='Providers'} init={init} refresh={configure}/>{p&&<button type="button" className="outline" onClick={()=>navigate('Tour')}>Start guided tour</button>}</>}
+          {(modal === 'Setup' || modal === 'Providers') && init && (
+            <>
+              <Setup providersOnly={modal === 'Providers'} init={init} refresh={configure} />
+              {p && (
+                <button type="button" className="outline" onClick={() => navigate('Tour')}>
+                  Start guided tour
+                </button>
+              )}
+            </>
+          )}
           {modal === 'Projects' && projects()}
           {modal === 'New project' && (
             <form

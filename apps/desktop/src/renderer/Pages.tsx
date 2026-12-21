@@ -3,7 +3,6 @@ import { Plus, Star, FolderOpen, ArrowRight } from 'lucide-react'
 import {
   api,
   type Asset,
-
   type Session,
   type Job,
   field,
@@ -12,7 +11,6 @@ import {
   model,
   money,
   sum,
-
   duration,
   Dialog,
   tc,
@@ -28,7 +26,7 @@ import type { Options } from '../../../../packages/media/render.js'
 import { preset } from './Inspector.js'
 import { Wave } from './Timeline.js'
 import { Creation } from './Creation.js'
-import {Credentials,Mark} from './Connections.js'
+import { Credentials, Mark } from './Connections.js'
 function Preview({ a, s }: { a: Asset; s: Session }) {
   return a.kind === 'image' ? <img src={url(s.p, a)} alt={a.name} /> : <video src={url(s.p, a)} controls />
 }
@@ -189,7 +187,8 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
               <div key={j.id} className="card">
                 <div className="row spread">
                   <b>
-                    {m&&<Mark name={m.provider}/>} {m?.title || j.input.model} · {m?.provider === 'Demo' ? 'Simulated' : m?.provider}
+                    {m && <Mark name={m.provider} />} {m?.title || j.input.model} ·{' '}
+                    {m?.provider === 'Demo' ? 'Simulated' : m?.provider}
                   </b>
                   <span>
                     {j.state} {j.review}
@@ -212,7 +211,8 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     </button>
                   )}
                   {(j.state === 'Queued' ||
-                    (m?.id==='omnivoice' && j.state==='Running') || (m?.cancel && j.external && ['Submitted', 'Running', 'Retrying'].includes(j.state))) && (
+                    (m?.id === 'omnivoice' && j.state === 'Running') ||
+                    (m?.cancel && j.external && ['Submitted', 'Running', 'Retrying'].includes(j.state))) && (
                     <button type="button" onClick={() => jobAction(j, 'cancel')}>
                       Cancel
                     </button>
@@ -257,7 +257,8 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     filter === m.output ||
                     (filter === 'Favorites' && p.favorites.includes(m.id)) ||
                     (filter === 'References' && m.refs.length) ||
-                    (filter === 'Local' && ['Local HTTP', 'Demo','OmniVoice', 'ComfyUI'].includes(m.provider))),
+                    (filter === 'Local' &&
+                      ['Local HTTP', 'Demo', 'OmniVoice', 'ComfyUI'].includes(m.provider))),
               )
               .map((m) => (
                 <div className="card" key={m.id}>
@@ -266,7 +267,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
                     {favorite(m.id)}
                   </div>
                   <p>
-                    <Mark name={m.provider}/> {m.provider} · {m.mode}
+                    <Mark name={m.provider} /> {m.provider} · {m.mode}
                   </p>
                   <small>
                     {m.unit} {m.wan ? ' · 17–161 frames' : ''}

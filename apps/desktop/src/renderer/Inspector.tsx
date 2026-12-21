@@ -1,4 +1,4 @@
-import {Mark} from './Connections.js'
+import { Mark } from './Connections.js'
 import { useState } from 'react'
 import { Sparkles, Bookmark, Plus } from 'lucide-react'
 import {
@@ -58,16 +58,30 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
   return (
     <aside className="inspect">
       <header>
-      <button type="button" className={!c?'active':''} onClick={()=>select([])}><Sparkles/>Generate</button>
-      {c?<b>Clip settings</b>:<><div className="grow"/><Mark name={m.provider}/></>}
+        <button type="button" className={!c ? 'active' : ''} onClick={() => select([])}>
+          <Sparkles />
+          Generate
+        </button>
+        {c ? (
+          <b>Clip settings</b>
+        ) : (
+          <>
+            <div className="grow" />
+            <Mark name={m.provider} />
+          </>
+        )}
       </header>
-      {c?<Properties c={c} s={s}/>:(
+      {c ? (
+        <Properties c={c} s={s} />
+      ) : (
         <>
           <div className="forms">
             <label>
               Generation type
               <select
-                {...field(m.mode, (mode) => s.load(preset(models.find((x) => x.mode === mode)!.id, r.prompt)))}
+                {...field(m.mode, (mode) =>
+                  s.load(preset(models.find((x) => x.mode === mode)!.id, r.prompt)),
+                )}
               >
                 {[...new Set(models.map((x) => x.mode))].map((t) => (
                   <option key={t}>{t}</option>
@@ -134,7 +148,9 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   <select
                     aria-label="Load prompt"
                     value=""
-                    onChange={(e) => s.load([...p.prompts, ...snap.jobs.map((j) => j.input)][+e.target.value])}
+                    onChange={(e) =>
+                      s.load([...p.prompts, ...snap.jobs.map((j) => j.input)][+e.target.value])
+                    }
                   >
                     <option disabled value="">
                       History
