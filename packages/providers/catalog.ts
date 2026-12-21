@@ -49,3 +49,14 @@ export function checkBudget(p:Project,jobs:Job[],cost:number|null,count=1){
  if(cost===null&&(p.budget!==null||p.jobLimit!==null))throw Error('Unknown price blocked by spending limit')
  if((p.jobLimit!==null&&cost!>p.jobLimit)||(p.budget!==null&&(jobs.some(j=>j.estimate===null)||sum(jobs)+cost!*count>p.budget+1e-9)))throw Error('Generation budget exceeded')
 }
+// Routing is advisory. The selected request must still pass the queue's budget and confirmation.
+export function route(mode:string,policy:'local'|'cost'|'favorite',configured:Provider[],p:Project,jobs:Job[],r:Input){
+ const choices=models.filter(m=>m.mode===mode&&configured.includes(m.provider)&&m.provider!=='Demo')
+ .filter(m=>policy==='local'?['ComfyUI','Local HTTP'].includes(m.provider):policy==='favorite'?p.favorites.includes(m.id):true)
+ .filter(m=>(!r.ratio||m.ratio)&&(!r.resolution||m.wan)&&(r.seed==null||m.seed))
+ .map(m=>({model:m,estimate:estimate({...r,model:m.id})}))
+ .filter(x=>{
+ try{checkBudget(p,jobs,x.estimate);return policy!=='cost'||x.estimate!==null}catch{return false}
+ }).sort((a,b)=>(a.estimate??Infinity)-(b.estimate??Infinity))
+ return choices[0]
+}

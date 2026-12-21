@@ -73,3 +73,10 @@ test('poll all three primary queues with recorded-shape fixtures',async()=>{
  expect(await a.poll()).toEqual({data:Buffer.from(url)})
  }
 })
+import {route} from '../packages/providers/catalog.js'
+test('advisory routing respects budget, configured providers and required controls',()=>{
+ const p={...blank('Routing'),budget:.01}
+ expect(route('Text to image','cost',['Replicate','Vertex AI'],p,[],input)?.model.provider).toBe('Replicate')
+ expect(route('Text to image','cost',['Vertex AI'],p,[],input)).toBeUndefined()
+ expect(route('Text to image','local',['ComfyUI'],p,[],{...input,ratio:'16:9'})).toBeUndefined()
+})

@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Sparkles,Bookmark,Plus} from 'lucide-react'
-import {api,type Session,type Input,type Clip,field,models,model,estimate,money,validate,url,providers} from './shared.js'
+import {api,type Session,type Input,type Clip,field,models,model,estimate,money,validate,url,route} from './shared.js'
 export const preset=(key='demo',prompt=''):Input=>({model:key,refs:[],prompt,consent:false,scene:'',ratio:model(key).ratio?'16:9':undefined})
 export const camera=[
 'Extreme wide|Wide|Full|Medium|Medium close-up|Close-up|Extreme close-up',
@@ -30,6 +30,11 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  <div className="forms">
  <label>Generation type<select {...field(m.mode,mode=>set(preset(models.find(x=>x.mode===mode)!.id,r.prompt)))}>{[...new Set(models.map(x=>x.mode))].map(t=><option key={t}>{t}</option>)}</select></label>
  <label>Model<select {...field(r.model,key=>set(preset(key,r.prompt)))}>{models.filter(x=>x.mode===m.mode).map(x=><option key={x.id} value={x.id}>{x.title} · {x.provider}</option>)}</select></label>
+ {models.filter(x=>x.mode===m.mode).length>1&&<details><summary>Compare & route</summary>{(['cost','favorite','local'] as const).map((policy,i)=>{
+ const best=route(m.mode,policy,s.init.configured,p,snap.jobs,r)
+ return <button key={policy} type="button" disabled={!best} onClick={()=>best&&set({...r,model:best.model.id})}>{['Lowest estimate','Favorite','Local only'][i]} · {best?best.model.provider+' '+money(best.estimate):'No match'}</button>
+ })}<small>Matches configured models, active controls and limits. Clear aspect constraints for local models.</small>
+ {m.ratio&&<button type="button" onClick={()=>update({ratio:undefined})}>Clear ratio constraint</button>}</details>}
  {m.provider==='Demo'&&<small>Offline demo · Returns an illustrated fixture. No inference.</small>}
  {m.mode!=='Lip sync'&&<><label>{m.voice?'Speech':'Prompt'}<textarea rows={4} placeholder="Describe your shot…" {...field(r.prompt,prompt=>update({prompt}))}/></label>
  <div className="row"><button type="button" className="outline" onClick={()=>edit(d=>d.prompts.push(r))}><Bookmark/> Save preset</button>
@@ -44,7 +49,7 @@ export function Inspector({s,r,set}:{s:Session;r:Input;set:(v:Input)=>void}){
  {m.mode==='Video to video'&&<small>Use a 2–10 s MP4 under 18 MB. Output uses the first two seconds.</small>}
  {m.mode==='Lip sync'&&<small>Prepare matching MP4 and WAV segments below 100 MB. Use one clearly visible face. Singing and duration mismatches can affect quality. Sync stores uploaded assets.</small>}
  {m.wan&&<><label>Negative prompt<input {...field(r.negative||'',negative=>update({negative}))}/></label><div className="row"><label>Frames at 16 fps<input type="number" min={17} max={161} value={r.frames??81} onChange={e=>update({frames:+e.target.value})}/></label><label>Resolution<select value={r.resolution??'720p'} onChange={e=>update({resolution:e.target.value as Input['resolution']})}>{['480p','580p','720p'].map(t=><option key={t}>{t}</option>)}</select></label></div></>}
- <div className="row">{m.ratio&&<label>Aspect<select {...field(r.ratio||'16:9',ratio=>update({ratio}))}>{['16:9','9:16','1:1'].map(t=><option key={t}>{t}</option>)}</select></label>}
+ <div className="row">{m.ratio&&<label>Aspect<select {...field(r.ratio||'',ratio=>update({ratio:ratio||undefined}))}><option value={''}>Default</option>{['16:9','9:16','1:1'].map(t=><option key={t}>{t}</option>)}</select></label>}
  {m.seed&&<label>Seed<input type="number" placeholder="Random" value={r.seed??''} onChange={e=>update({seed:e.target.value?+e.target.value:undefined})}/></label>}
  <label>Variations<input type="number" min={1} max={8} value={count} onChange={e=>C(+e.target.value)}/></label></div>
  {!m.voice&&m.mode!=='Lip sync'&&<details><summary>Cinematography · prompt hints</summary>{camera.map((line,i)=><select key={line} aria-label="Add prompt hint" value="" onChange={e=>update({prompt:[r.prompt,e.target.value].filter(Boolean).join(', ')})}><option value="" disabled>{['Size','Angle','Movement','Lens & look','Lighting'][i]}</option>{line.split('|').map(x=><option key={x}>{x}</option>)}</select>)}</details>}
