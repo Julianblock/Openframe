@@ -13,7 +13,7 @@ export async function demo(db:Store,art:string){
  try{
  for(let i=0;i<3;i++){
  const file=join(dir,i+'.mp4'),name=['Last light','Into the mist','Afterglow'][i]
- await ff([...input(join(art,['ridge.png','fog.jpg','sunset.jpg'][i])),'-vf',"scale=2560:-1,zoompan=z='1+on/900':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1280x720:fps=24,format=yuv420p",'-c:v','libx264','-preset','veryfast',file])
+ await ff([...i?['-f','jpeg_pipe']:[],...input(join(art,['ridge.png','fog.jpg','sunset.jpg'][i])),'-vf',"scale=2560:-1,zoompan=z='1+on/900':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=96:s=1280x720:fps=24,format=yuv420p",'-c:v','libx264','-preset','veryfast',file])
  const a=await ingest(db,p.id,file,name,'Demo • simulated')
  const shot={...newShot(['A lone traveler in a red jacket above a sea of clouds. Prismatic twilight, wide shot on 35mm.','Blue mist beneath the ridge, slow push-in','Last crimson rays across the mountain pass'][i]),title:name,asset:a.id,people:[who],place:where}
  p.scenes[0].shots.push(shot);p.clips.push(placement(p.tracks[0].id,i*4000,4000,a.id))
