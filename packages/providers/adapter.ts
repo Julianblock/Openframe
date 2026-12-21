@@ -1,3 +1,4 @@
+import {graph} from './local.js'
 import {readFile,stat} from 'node:fs/promises'
 import {model,type Model} from './catalog.js'
 import type {Job} from '../core/schema.js'
@@ -7,8 +8,9 @@ export type Result={external:string}|{data:Buffer}|{pending:true}|{failed:true}
 export interface Adapter{submit():Promise<Result>;poll():Promise<Result>;cancel():Promise<void>}
 export function adapter(job:Job,key:string,paths:string[],signal:AbortSignal,request=fetch,receive=download):Adapter{
  const r=job.input,m=model(r.model),provider=m.provider
+ const comfy='http://127.0.0.1:8188'
  const rep='https://api.replicate.com/v1',fal='https://queue.fal.run/',sync='https://api.sync.so/v2/generate'
- const headers:Record<string,string>=provider==='Sync Labs'?{'x-api-key':key}:provider==='ElevenLabs'?{'xi-api-key':key}:provider==='Local HTTP'?{}:{Authorization:(provider==='fal.ai'?'Key ':'Bearer ')+key}
+ const headers:Record<string,string>=provider==='Sync Labs'?{'x-api-key':key}:provider==='ElevenLabs'?{'xi-api-key':key}:(provider==='Local HTTP'||provider==='ComfyUI')?{}:{Authorization:(provider==='fal.ai'?'Key ':'Bearer ')+key}
  async function send(url:string,payload?:unknown,method=payload?'POST':'GET'){
  const form=payload instanceof FormData
  return bounded(await request(url,{method,redirect:'error',signal,headers:{...headers,...(form?{'Idempotency-Key':job.id}:{'Content-Type':'application/json'})},body:form?payload:JSON.stringify(payload)}))
@@ -35,13 +37,22 @@ export function adapter(job:Job,key:string,paths:string[],signal:AbortSignal,req
  return {data:Buffer.from(result.predictions[0].bytesBase64Encoded,'base64')}
  }
  case 'ElevenLabs':return {data:await send('https://api.elevenlabs.io/v1/text-to-speech/'+r.voice,{text:r.prompt,model_id:m.id})}
+ case 'ComfyUI':return accepted((await json(comfy+'/prompt',{prompt:graph(key,r.prompt)})).prompt_id)
  case 'Local HTTP':return {data:await send('http://127.0.0.1:8189/generate',{prompt:r.prompt})}
  }
  },
  async poll(){
  if(!ref||!m.async)throw Error('No remote job')
+ if(provider==='ComfyUI'){
+ const row=(await json(comfy+'/history/'+ref))[ref]
+ if(!row)return {pending:true}
+ if(row.status?.status_str==='error')return {failed:true}
+ const first=Object.values(row.outputs as Record<string,{images?:{filename:string}[]}>).flatMap(v=>v.images||[])[0]
+ if(!first||!/^[a-z0-9_.-]+$/i.test(first.filename))throw Error('Unexpected Comfy output')
+ return {data:await send(comfy+'/view?type=output&filename='+encodeURIComponent(first.filename))}
+ }
  const status=await json(base+(provider==='fal.ai'?'/status':''))
- if(['FAILED','REJECTED','CANCELED','CANCELLED','failed','canceled'].includes(status.status))return {failed:true}
+ if(['NO_OP','FAILED','REJECTED','CANCELED','CANCELLED','failed','canceled'].includes(status.status))return {failed:true}
  if(['IN_QUEUE','IN_PROGRESS','PENDING','PROCESSING','RUNNING','starting','processing','QUEUED','POST_PROCESSING'].includes(status.status))return {pending:true}
  if(!['COMPLETED','succeeded'].includes(status.status))throw Error('Unknown response')
  const data=provider==='fal.ai'?await json(base):status
@@ -54,7 +65,14 @@ export function adapter(job:Job,key:string,paths:string[],signal:AbortSignal,req
 }
 async function falInput(m:Model,j:Job,paths:string[],signal:AbortSignal){
  const {prompt,seed,ratio='16:9',negative,frames,resolution}=j.input
- const image_url=paths.length?'data:image/png;base64,'+(await ff([...input(paths[0]),'-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],signal)).toString('base64'):undefined
+ if(m.mode==='Video to video'){
+ const bytes=await readFile(paths[0])
+ if(bytes.toString('ascii',4,8)!=='ftyp')throw Error('MP4 required')
+ return {prompt,video_url:'data:video/mp4;base64,'+bytes.toString('base64'),duration:2,resolution:'720p'}
+ }
+ const png=async(path:string)=>'data:image/png;base64,'+(await ff([...input(path),'-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],signal)).toString('base64')
+ if(m.mode==='Reference to video')return {prompt,image_urls:await Promise.all(paths.map(png)),generate_audio:true,duration:'8s',resolution:'720p'}
+ const image_url=paths.length?await png(paths[0]):undefined
  if(m.wan)return {prompt,image_url,seed,aspect_ratio:ratio,negative_prompt:negative,num_frames:frames??81,resolution:resolution??'720p'}
  if(m.output==='audio')return {prompt,seconds_total:30}
  if(image_url)return {prompt,image_url}

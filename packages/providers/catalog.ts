@@ -1,5 +1,5 @@
 import type {Input,Asset,Job,Project} from '../core/schema.js'
-export const providers=['Demo','fal.ai','Replicate','Sync Labs','Vertex AI','ElevenLabs','Local HTTP'] as const
+export const providers=['Demo','fal.ai','Replicate','Sync Labs','Vertex AI','ElevenLabs','Local HTTP','ComfyUI'] as const
 export type Provider=typeof providers[number]
 export interface Model {id:string;provider:Provider;title:string;mode:string;refs:Asset['kind'][];ratio?:boolean;seed?:boolean;wan?:boolean;voice?:boolean;cloudProject?:boolean;unit:string;docs:string;cancel?:boolean;output:Asset['kind'];async?:boolean}
 const fal=(path:string,title:string,mode:string,refs:Model['refs'],output:Model['output'],unit:string,options:Partial<Model>={}):Model=>({id:'fal-ai/'+path,provider:'fal.ai',title,mode,refs,output,unit,docs:'https://fal.ai/models/fal-ai/'+path+'/api',async:true,cancel:true,...options})
@@ -15,13 +15,18 @@ export const models:Model[]=[
  {id:'imagen-4.0-fast-generate-001',provider:'Vertex AI',title:'Imagen 4 Fast',mode:'Text to image',refs:[],unit:'USD 0.02 / image',docs:'https://cloud.google.com/model-garden/pricing',ratio:true,cloudProject:true,output:'image'},
  {id:'eleven_multilingual_v2',provider:'ElevenLabs',title:'Multilingual v2',mode:'Text to speech',refs:[],unit:'Account credits • per character',docs:'https://elevenlabs.io/docs/api-reference/text-to-speech/convert',output:'audio',voice:true},
  fal('stable-audio','Stable Audio','Text to audio',[],'audio','30 s • price unverified'),
+ fal('veo3.1/reference-to-video','Veo 3.1','Reference to video',['image','image'],'video','8 s, 720p with audio · USD 0.40/s'),
+ fal('wan/v2.7/edit-video','Wan 2.7','Video to video',['video'],'video','2 s at 720p · USD 0.10/s'),
+ {id:'comfy',provider:'ComfyUI',title:'Local graph',mode:'Text to image',refs:[],unit:'Local hardware',docs:'https://docs.comfy.org/development/comfyui-server/comms_routes',async:true,output:'image'},
  {id:'local',provider:'Local HTTP',title:'Loopback endpoint',mode:'Text to image',refs:[],unit:'Self-hosted • no provider estimate',docs:'',output:'image'}
 ]
 export function model(key:string){const m=models.find(x=>x.id===key);if(!m)throw Error('Unknown model');return m}
 export const money=(n:number|null)=>n===null?'Unknown':'$'+Number(n.toFixed(5))
 export function estimate(r:Input):number|null{
  const m=model(r.model)
- if(m.provider==='Demo')return 0
+ if(m.provider==='Demo'||m.provider==='ComfyUI')return 0
+ if(m.mode==='Reference to video')return 3.2
+ if(m.mode==='Video to video')return .2
  if(m.wan)return (r.frames??81)/16*({'480p':.04,'580p':.06,'720p':.08}[r.resolution??'720p'])
  return ({'fal-ai/flux/schnell':.003,'black-forest-labs/flux-schnell':.003,'imagen-4.0-fast-generate-001':.02} as Record<string,number>)[m.id]??null
 }
@@ -29,6 +34,10 @@ export function validate(r:Input,assets:Asset[]){
  const m=model(r.model)
  if(m.mode!=='Lip sync'&&!r.prompt.trim())throw Error('Enter a prompt')
  if(m.refs.length!==r.refs.length||m.refs.some((k,i)=>!assets.some(a=>a.id===r.refs[i]&&!a.missing&&a.kind===k)))throw Error('Choose matching source media')
+ if(m.mode==='Video to video'){
+ const src=assets.find(a=>a.id===r.refs[0])!
+ if(src.duration<2000||src.duration>10000||src.bytes>18000000)throw Error('Choose a 2–10 second MP4 under 18 MB')
+ }
  if(m.refs.length&&!r.consent)throw Error('Confirm permission to upload source files')
  if(m.voice&&!/^[a-zA-Z0-9_-]+$/.test(r.voice||''))throw Error('A valid voice ID is required')
  if(m.cloudProject&&!/^[a-z][a-z0-9-]{4,29}$/.test(r.projectCode||''))throw Error('Enter your Google Cloud project ID')
