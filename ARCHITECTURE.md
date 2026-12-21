@@ -13,6 +13,7 @@ OpenFrame has one trusted local process per desktop session. There is no listeni
 | packages/media | FFprobe, asset preparation, local demo synthesis and timeline graph |
 | packages/providers | Catalog, validation, estimates, routing, HTTP serialization and reconciliation |
 | packages/agent | Shared command definitions, CLI and stdio MCP |
+| workers/voice_worker.py | Optional one-shot local inference. JSON on stdin, WAV in a temporary directory, one concurrent voice job, 15-minute timeout |
 | scripts and tests | Artwork, notices, Electron and MCP harnesses, contract and media tests |
 
 ## Storage

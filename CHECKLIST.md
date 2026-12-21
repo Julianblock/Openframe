@@ -7,4 +7,13 @@
 - [x] Structured workflows, CLI and MCP
 - [x] Desktop test, packaging, security and release docs
 
+## Studio revisions
+
+- [x] New default branding, theme persistence, reduced motion and setup on every launch
+- [x] Media dock, right-click edit commands, guided tour and offline assistant navigation
+- [x] Optional OmniVoice worker, consent checks and real local synthetic-reference inference
+- [x] Lip-sync timing monitor, local paired media and three mocked Sync contracts
+- [ ] Validate live providers with explicit authorization and rights-cleared footage
+- [ ] Evaluate singing and speech quality on controlled reference material
+
 Checkmarks track working slices. See ROADMAP.md for detailed gaps and verification.
