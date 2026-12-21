@@ -8,7 +8,7 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 [Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
 
-**0.2 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.3 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
 
@@ -22,6 +22,22 @@ npm run dev
 The launch desk appears on every start. Choose **Setup & tutorial** to check storage and FFmpeg, or **Continue** to resume your last project. Select **Open offline demo** to explore. Scrub the ruler, select a shot, press S to split, then trim a clip edge. Click **Export**, choose MP4 and a new destination. The demo history and the built-in image fixture are explicitly simulated. No API request or API key is needed.
 
 ![First launch and media setup](docs/welcome.png)
+
+## Your first movie
+
+Choose **Make my first movie** at launch. The lesson opens a separate 12-second practice project with music. Play it, make a cut, put your title on screen and export a real MP4. No key or payment is needed.
+
+![Practice project at the first split](docs/lesson.png)
+
+## Where do I put my key?
+
+Open **API keys & models** on the launch screen or **Setup → API keys & models** in a project. Search for the model, expand the company that bills you and select **Get a key**. Copy your key on the company's website. Back in OpenFrame, click **Paste**, confirm, then **Test connection** and **Save key**. Never paste a key into a prompt or chat.
+
+| [Connect a provider](docs/providers.md) | [Make a video](docs/README.md#try-your-first-ai-shot) |
+|---|---|
+| [![Gemini connection with masked paste and test controls](docs/keys.png)](docs/keys.png) | [![Veo Fast duration, sound and estimate](docs/video.png)](docs/video.png) |
+
+For **Veo**, open **Studio → Generate → Video**. Pick Veo 3.1 or Veo 3.1 Fast with either fal.ai or Runway. Click **Add key** beside the account name. You can also ask the assistant “Where is Veo?” to open the setup panel.
 
 ## Make a production
 
@@ -54,7 +70,10 @@ Open any screenshot for a closer look. These are captures from the packaged app 
 | Integration | Current surface | Verification |
 |---|---|---|
 | Demo | Offline illustrative fixture | Desktop and CLI tested |
-| fal.ai | FLUX, Kontext, Wan, Veo references, Stable Audio | Mocked |
+| Gemini | Omni Flash 1.2 video and Nano Banana 3 images | Mocked |
+| OpenAI | GPT Image 2.6 Flare and Sunburst | Mocked |
+| Runway | Gen-4.5, Veo 3.1 and Fast, Kling 3 Standard and Pro, Seedance 2 and Fast, Wan 3 | Mocked |
+| fal.ai | FLUX, Kontext, Wan, Veo 3.1 text, image and reference inputs, Veo Fast, Stable Audio | Mocked |
 | Replicate | FLUX schnell | Mocked |
 | OmniVoice | Optional local voice cloning with consent and CC BY-NC weights | Tested on Apple Silicon with a synthetic reference |
 | Sync Labs | Lipsync 2, Lipsync 2 Pro and Sync 3 | Timing preview and local preparation tested, cloud mocked |
@@ -62,9 +81,9 @@ Open any screenshot for a closer look. These are captures from the packaged app 
 | ElevenLabs | Multilingual v2 speech | Mocked |
 | ComfyUI, Ollama and local HTTP | Basic image graph, next scene, assistant replies and custom PNG/JPEG response | Mocked |
 
-![Provider setup and key import](docs/connections.png)
+![Key directory with cloud accounts and model search](docs/connections.png)
 
-In **Setup → API keys & models** select a temporary key file using the native picker. OS-backed encryption is required. Keep private media out of cloud prompts unless you have permission. The app adds no markup. Estimates are local reservations, not bills. Check the provider rate and account before confirming. [Setup, official API links and limitations](docs/providers.md).
+The optional **Import key** button still accepts a file containing only the token. OS-backed encryption is required. Keep private media out of cloud prompts unless you have permission. The app adds no markup. Estimates are local reservations, not bills. Check the provider rate and account before confirming. [Setup, official API links and limitations](docs/providers.md).
 
 ## Development
 

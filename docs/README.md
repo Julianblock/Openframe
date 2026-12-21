@@ -1,6 +1,6 @@
 # OpenFrame Studio in pictures
 
-These screenshots come from the packaged macOS 0.2 preview in Daylight. Follow along in the offline demo, **Beyond the Ridge**. You can complete a cut, add sound and export a movie without a provider account.
+These screenshots come from the packaged macOS previews in Daylight. Follow along in the offline demo, **Beyond the Ridge**. You can complete a cut, add sound and export a movie without a provider account.
 
 [Editing and shortcuts](editing.md) · [Providers](providers.md) · [Voice and lip sync](performance.md) · [CLI and MCP](agents.md) · [Installation and troubleshooting](release.md) · [Verification matrix](../ROADMAP.md)
 
@@ -9,6 +9,12 @@ These screenshots come from the packaged macOS 0.2 preview in Daylight. Follow a
 The launch desk opens every time. Choose **Open offline demo** for a populated project, **New project** to start empty or **Open…** to browse existing projects and archives. **Continue** appears when there is a current unarchived project.
 
 ![The launch screen offers a local demo, project controls, setup and model connections](welcome.png)
+
+## Learn by making a movie
+
+Choose **Make my first movie**. It opens a new copy of the sample project so you can experiment freely. The guide on the right helps you cut the first shot in two, type a title, turn down the music and export an MP4. At any point you can leave the lesson and keep editing. The practice project stays in Projects.
+
+![The lesson shows exactly where to split the first shot](lesson.png)
 
 ## Set up the workspace
 
@@ -19,6 +25,21 @@ The launch desk opens every time. Choose **Open offline demo** for a populated p
 In a project, use **Setup → Start guided tour**. The six steps point to the controls for importing, finding a cut, editing, working with a voice, asking the assistant and exporting.
 
 ![The third step highlights the timeline while explaining trimming and splitting](tour.png)
+
+## Try your first AI shot
+
+An API key is a private code linking this app to a company that makes media for you. Pick one company to start. Veo works here through Runway or fal.ai. Gemini and OpenAI use their own keys. Your video, credits and available models depend on the account you choose. [See the account guide](providers.md).
+
+1. Choose **API keys & models**. Search “Veo” to see the accounts that offer it. Expand one and choose **Get a key**.
+2. Copy your key from the provider, then choose **Paste** in OpenFrame and confirm. **Test connection** checks access without making a movie. Choose **Save key** to keep it on this computer.
+
+![The key editor for a Google AI Studio account](keys.png)
+
+3. Inside a project, choose **Studio**, then **Generate → Video**. Select a model with the same company name as your key. Try Veo 3.1 Fast, four seconds, sound off. Type “A red canoe glides across a misty lake at sunrise, viewed from the shore.”
+4. Review the estimate. You can stop here for free. If you want the provider to charge you and create the video, choose **Generate** and confirm. Follow progress under **Queue**.
+5. Preview your take. Move the red line to where the shot should begin and choose **Add to timeline**. Export when the cut is ready.
+
+![Veo Fast selected with sound on, showing the account and estimated cost before submission](video.png)
 
 ## Plan a sequence
 

@@ -4,18 +4,40 @@ Catalog review date is December 21, 2026. All remote adapters have fixture cover
 
 ## Credentials and consent
 
-1. Obtain a key from the provider. Use a private temporary text file containing the token alone, with no header or quotes.
-2. Choose **Setup → API keys & models**, expand the provider and choose **Import key** and select the file in the OS dialog. The main process encrypts the token. Delete the source file yourself. Remove deletes the encrypted copy. No credential is returned to React.
+1. Choose the account below that matches your model. Your usual web subscription may have separate billing from the API. Start with a small provider spending limit. You can learn the editor using **Make my first movie** without any account.
+
+| What you want | Where you get the key | What to pick under Generate |
+|---|---|---|
+| Veo 3.1 or Veo 3.1 Fast | [fal.ai](https://fal.ai/dashboard/keys) or [Runway Dev](https://dev.runway.com/) | Video → the Veo option with the same company name |
+| Animate an image with Veo 3.1 | [fal.ai](https://fal.ai/dashboard/keys) | Image to video → Veo 3.1 |
+| Gen-4.5, Kling 3, Seedance 2, Wan 3 | [Runway Dev](https://dev.runway.com/) | Video → the matching Runway model |
+| Omni Flash video or Nano Banana images | [Google AI Studio](https://aistudio.google.com/apikey) | Video or Image → the model marked Gemini |
+| GPT Image | [OpenAI developer platform](https://platform.openai.com/api-keys) | Image → Flare or Sunburst |
+| Wan 2.2 | [fal.ai](https://fal.ai/dashboard/keys) | Video or Image to video → Wan 2.2 |
+
+2. From the launch screen choose **API keys & models** or select **Setup → API keys & models** while editing. Click the company, choose **Get a key**, then copy just the key. Return to the app, click **Paste**, and approve the clipboard request. Choose **Test connection** and **Save key**. The dots hide the code. Unsaved keys expire in five minutes. **Remove key** deletes the saved copy on this device. Revoke any exposed key at its provider. File import remains optional. Delete temporary plaintext key files after importing.
+
+![Paste, test and save a Gemini key](keys.png)
+
 3. In **Studio → Generate**, choose the task, model and sources. Review the actual prompt, selected files and estimate. A second native confirmation gates external submissions. Use only rights-cleared material. Obtain permission for every likeness and voice. Disclose synthetic performances appropriately.
 4. Review **Generation Queue**. The job ID is available once accepted. Reuse settings creates another request when explicitly submitted. Interrupted can resume an existing remote job. Verify Unknown submissions in the provider console before retrying. Rejected results remain on disk and their estimates stay reserved.
 
 ![Cloud and local providers with the Sync Labs key import controls expanded](connections.png)
 
+## What the test checks
+
+The test makes a read-only account, model list or project request. It cannot guarantee access to a particular paid model. Some restricted keys allow generation but block account checks. A reachable fal catalog alone cannot confirm generation permission. If a key is rejected, check the provider, expiration and allowed permissions. A rate limit means you should wait before trying again.
+
+The app supports **Kling through Runway**. A direct Kling key cannot be used there. Google's [video guide](https://ai.google.dev/gemini-api/docs/video) directs Gemini users to Omni Flash after retirement of the Veo preview. [OpenAI discontinued the Sora API](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation). Select a supported video model instead. The assistant's optional language model integration uses local Ollama.
+
 ## Adapters
 
 | Service | Contract and restrictions |
 |---|---|
-| fal.ai | Key authorization and [queue API](https://fal.ai/docs/documentation/model-apis/inference/queue). [FLUX schnell](https://fal.ai/models/fal-ai/flux/schnell/api) uses an approximate one-megapixel estimate. [Kontext](https://fal.ai/models/fal-ai/flux-kontext/api) uses a single source. [Wan text](https://fal.ai/models/fal-ai/wan/v2.2-a14b/text-to-video/api) and [Wan image](https://fal.ai/models/fal-ai/wan/v2.2-a14b/image-to-video/api) expose frames, size and seed. [Veo reference](https://fal.ai/models/fal-ai/veo3.1/reference-to-video/api) uses two stills and eight seconds with audio. [Wan editing](https://fal.ai/models/fal-ai/wan/v2.7/edit-video/api) requests two seconds from a short MP4. [Stable Audio](https://fal.ai/models/fal-ai/stable-audio/api) requests 30 seconds. Inputs use inline media. Provider payload limits may be lower than local limits. |
+| Gemini | [Omni Flash 1.2](https://ai.google.dev/gemini-api/docs/omni) and [Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation) use the Interactions API with a text prompt. Inline media is downloaded locally. Variable price, blocked by project or per-job spending limits. |
+| OpenAI | [Image generation](https://developers.openai.com/api/docs/guides/image-generation) with GPT Image 2.6 Flare or Sunburst. Images API, text input, one base64 image. Variable price. |
+| Runway | [Text-to-video and task API](https://docs.dev.runwayml.com/api/) version 2024-11-06. Available lengths in this build are 4, 6 or 8 seconds. [Prices](https://docs.dev.runwayml.com/guides/pricing/) assume USD 0.01 per credit before tax. The selected model determines framing, resolution and sound. |
+| fal.ai | Key authorization and [queue API](https://fal.ai/docs/documentation/model-apis/inference/queue). [FLUX schnell](https://fal.ai/models/fal-ai/flux/schnell/api) uses an approximate one-megapixel estimate. [Kontext](https://fal.ai/models/fal-ai/flux-kontext/api) uses a single source. [Wan text](https://fal.ai/models/fal-ai/wan/v2.2-a14b/text-to-video/api) and [Wan image](https://fal.ai/models/fal-ai/wan/v2.2-a14b/image-to-video/api) expose frames, size and seed. [Veo 3.1](https://fal.ai/models/fal-ai/veo3.1/api), [Fast](https://fal.ai/models/fal-ai/veo3.1/fast/api) and [image animation](https://fal.ai/models/fal-ai/veo3.1/image-to-video/api) support a choice of duration and sound at 720p. [Veo reference](https://fal.ai/models/fal-ai/veo3.1/reference-to-video/api) uses two stills and eight seconds with audio. [Wan editing](https://fal.ai/models/fal-ai/wan/v2.7/edit-video/api) requests two seconds from a short MP4. [Stable Audio](https://fal.ai/models/fal-ai/stable-audio/api) requests 30 seconds. Inputs use inline media. Provider payload limits may be lower than local limits. |
 | Replicate | Bearer token, [FLUX schnell](https://replicate.com/black-forest-labs/flux-schnell), [prediction create, read and cancel](https://replicate.com/docs/reference/http). Billed per image. |
 | Sync Labs | [Multipart generation](https://sync.so/docs/api-reference/api/generate-api/create-with-files) and [polling](https://sync.so/docs/api-reference/api/generate-api/get) with x-api-key. Prepare a matched MP4 and WAV in **Lip sync**. Start with 2–5 s. A single visible face and isolated vocals are preferable. Singing is unverified. Uploads become Sync assets. [Billing](https://sync.so/docs/product/billing) depends on output frames. For matched pairs the app estimates by duration at 25 fps using the [published ranges](https://sync.so/docs/models/lipsync) and reserves the upper estimate. |
 | Google Vertex AI | [Imagen REST](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/image/generate-images), us-central1, one Imagen 4 Fast image per call. Supply a project ID in Studio and a temporary OAuth access token in the key picker. Refresh manually. [Price source](https://cloud.google.com/model-garden/pricing). |

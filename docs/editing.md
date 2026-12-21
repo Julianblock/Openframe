@@ -1,8 +1,10 @@
 # From a shot to a cut
 
-[See all eleven screenshots](README.md) · [Recording and sync](performance.md)
+[See the illustrated tour](README.md) · [Recording and sync](performance.md)
 
 ## Offline rehearsal
+
+If this is your first edit, choose **Make my first movie** on the launch screen. Inside a project, open **Setup** to find the same lesson. It opens a separate practice movie and walks you through the actual edits. For a self-directed rehearsal, follow these steps.
 
 1. Select **Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
 2. Play the program. Select a clip, scrub the ruler and press S. Drag either edge or enter millisecond bounds under Clip. Undo and redo with the toolbar.
