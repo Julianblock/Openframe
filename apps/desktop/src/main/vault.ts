@@ -1,4 +1,4 @@
-import {voiceEngine} from '../../../../packages/providers/voice.js'
+import { voiceEngine } from '../../../../packages/providers/voice.js'
 import { graph } from '../../../../packages/providers/local.js'
 import { safeStorage, dialog } from 'electron'
 import { readFile, writeFile, rm, stat, mkdir } from 'node:fs/promises'
@@ -18,18 +18,18 @@ export class Vault {
       throw Error('OS keyring unavailable. Unlock or install a supported keyring.')
   }
   has(p: Provider) {
-    if(p==='OmniVoice')return voiceEngine(this.root).ready
+    if (p === 'OmniVoice') return voiceEngine(this.root).ready
     return p === 'Demo' || p === 'Local HTTP' || existsSync(this.file(p))
   }
   read(p: Provider) {
-    if(p==='OmniVoice')return this.has(p)?'local':''
+    if (p === 'OmniVoice') return this.has(p) ? 'local' : ''
     if (p === 'Demo' || p === 'Local HTTP') return 'local'
     if (!this.has(p)) return ''
     this.guard()
     return safeStorage.decryptString(readFileSync(this.file(p)))
   }
   async configure(p: Provider, clear: boolean) {
-    if (p === 'Demo' || p === 'Local HTTP'||p==='OmniVoice') throw Error('No key required')
+    if (p === 'Demo' || p === 'Local HTTP' || p === 'OmniVoice') throw Error('No key required')
     if (clear) {
       await rm(this.file(p), { force: true })
       return

@@ -27,47 +27,51 @@ test('bound spending including batches and unknown prices', () => {
   expect(estimate({ ...input, model: models[4].id, frames: 81 })).toBeCloseTo(0.405)
   expect(() => validate({ ...input, model: 'lipsync-2' }, [])).toThrow(/source/)
 })
-test.each(models.filter((m) => m.provider !== 'Demo'&&m.provider!=='OmniVoice'))('serialize $id with mock fetch', async (m) => {
-  const j: Job = {
-    id: id(),
-    input: { ...input, model: m.id, occlusion:true,voice: 'speaker', projectCode: 'studio6' },
-    state: 'Queued',
-    project: id(),
-    tries: 0,
-    priority: 0,
-    created: 0,
-    estimate: 0,
-  }
-  const mock = vi.fn(async (_url: unknown, _init?: RequestInit) =>
-    Response.json({
-      prompt_id: 'abc',
-      id: 'abc',
-      request_id: 'abc',
-      predictions: [{ bytesBase64Encoded: 'YQ==' }],
-    }),
-  )
-  const a = adapter(
-    j,
-    m.provider === 'ComfyUI'
-      ? JSON.stringify({ '1': { class_type: 'CLIPTextEncode', inputs: { text: '{{prompt}}' } } })
-      : 'fixture',
-    m.refs.map((kind) => (kind === 'video' ? video : kind === 'audio' ? sound : 'demo/0.png')),
-    new AbortController().signal,
-    mock,
-  )
-  const res = await a.submit()
-  expect(mock.mock.calls[0][1]?.method).toBe('POST')
-  expect(String(mock.mock.calls[0][0])).not.toContain('fixture')
-  expect('external' in res).toBe(!!m.async)
-  if (m.provider === 'Sync Labs') {
- const form=mock.mock.calls[0][1]!.body as FormData
- expect(form.get('model')).toBe(m.id)
- expect(form.get('video')).toMatchObject({type:'video/mp4'})
- expect(form.get('audio')).toMatchObject({type:'audio/wav'})
- expect(form.get('options')).toBe(m.id==='sync-3'?null:JSON.stringify({occlusion_detection_enabled:true}))
- }
-  else expect(String(mock.mock.calls[0][1]?.body)).toContain('sunset')
-})
+test.each(models.filter((m) => m.provider !== 'Demo' && m.provider !== 'OmniVoice'))(
+  'serialize $id with mock fetch',
+  async (m) => {
+    const j: Job = {
+      id: id(),
+      input: { ...input, model: m.id, occlusion: true, voice: 'speaker', projectCode: 'studio6' },
+      state: 'Queued',
+      project: id(),
+      tries: 0,
+      priority: 0,
+      created: 0,
+      estimate: 0,
+    }
+    const mock = vi.fn(async (_url: unknown, _init?: RequestInit) =>
+      Response.json({
+        prompt_id: 'abc',
+        id: 'abc',
+        request_id: 'abc',
+        predictions: [{ bytesBase64Encoded: 'YQ==' }],
+      }),
+    )
+    const a = adapter(
+      j,
+      m.provider === 'ComfyUI'
+        ? JSON.stringify({ '1': { class_type: 'CLIPTextEncode', inputs: { text: '{{prompt}}' } } })
+        : 'fixture',
+      m.refs.map((kind) => (kind === 'video' ? video : kind === 'audio' ? sound : 'demo/0.png')),
+      new AbortController().signal,
+      mock,
+    )
+    const res = await a.submit()
+    expect(mock.mock.calls[0][1]?.method).toBe('POST')
+    expect(String(mock.mock.calls[0][0])).not.toContain('fixture')
+    expect('external' in res).toBe(!!m.async)
+    if (m.provider === 'Sync Labs') {
+      const form = mock.mock.calls[0][1]!.body as FormData
+      expect(form.get('model')).toBe(m.id)
+      expect(form.get('video')).toMatchObject({ type: 'video/mp4' })
+      expect(form.get('audio')).toMatchObject({ type: 'audio/wav' })
+      expect(form.get('options')).toBe(
+        m.id === 'sync-3' ? null : JSON.stringify({ occlusion_detection_enabled: true }),
+      )
+    } else expect(String(mock.mock.calls[0][1]?.body)).toContain('sunset')
+  },
+)
 test('never retry ambiguous submissions and redact errors', async () => {
   const submit = vi.fn(async () => {
     throw Error('secret timeout')
@@ -233,21 +237,54 @@ test('mock HTTP server accepts fal submission, polls and returns original image 
     server.close()
   }
 })
-const reference={kind:'audio' as const,id:id(),name:'ref.wav',hash:'fixture',duration:5200,width:0,height:0,audio:true,wave:[],bytes:42000,origin:'Imported',proxy:true}
-test('voice rights, exact transcript and source bounds are enforced before processing',()=>{
- const r={...input,model:'omnivoice',refs:[reference.id],consent:true,nonCommercial:true,transcript:'hello',audioIn:1.2,sampleLength:4}
- expect(estimate(r)).toBe(0)
- expect(()=>validate(r,[reference])).not.toThrow()
- for(const patch of [{consent:false},{nonCommercial:false},{transcript:' '},{audioIn:1.3},{sampleLength:2},{prompt:'a'.repeat(601)}])
- expect(()=>validate({...r,...patch},[reference])).toThrow()
+const reference = {
+  kind: 'audio' as const,
+  id: id(),
+  name: 'ref.wav',
+  hash: 'fixture',
+  duration: 5200,
+  width: 0,
+  height: 0,
+  audio: true,
+  wave: [],
+  bytes: 42000,
+  origin: 'Imported',
+  proxy: true,
+}
+test('voice rights, exact transcript and source bounds are enforced before processing', () => {
+  const r = {
+    ...input,
+    model: 'omnivoice',
+    refs: [reference.id],
+    consent: true,
+    nonCommercial: true,
+    transcript: 'hello',
+    audioIn: 1.2,
+    sampleLength: 4,
+  }
+  expect(estimate(r)).toBe(0)
+  expect(() => validate(r, [reference])).not.toThrow()
+  for (const patch of [
+    { consent: false },
+    { nonCommercial: false },
+    { transcript: ' ' },
+    { audioIn: 1.3 },
+    { sampleLength: 2 },
+    { prompt: 'a'.repeat(601) },
+  ])
+    expect(() => validate({ ...r, ...patch }, [reference])).toThrow()
 })
-test.each([['lipsync-2',.05],['lipsync-2-pro',.083],['sync-3',.133]] as const)('reserve the upper %s rate only with a prepared duration',(model,rate)=>{
- const video={...reference,kind:'video' as const,id:id(),name:'ref.mp4'}
- const r={...input,model,refs:[video.id,reference.id],consent:true}
- expect(estimate(r)).toBeNull()
- const prepared={...r,sampleLength:5.2}
- expect(estimate(prepared)).toBeCloseTo(rate*5.2)
- expect(()=>validate(prepared,[video,reference])).not.toThrow()
- expect(()=>validate({...prepared,sampleLength:2},[video,reference])).toThrow(/matching/)
- expect(()=>validate({...prepared,consent:false},[video,reference])).toThrow(/permission/)
+test.each([
+  ['lipsync-2', 0.05],
+  ['lipsync-2-pro', 0.083],
+  ['sync-3', 0.133],
+] as const)('reserve the upper %s rate only with a prepared duration', (model, rate) => {
+  const video = { ...reference, kind: 'video' as const, id: id(), name: 'ref.mp4' }
+  const r = { ...input, model, refs: [video.id, reference.id], consent: true }
+  expect(estimate(r)).toBeNull()
+  const prepared = { ...r, sampleLength: 5.2 }
+  expect(estimate(prepared)).toBeCloseTo(rate * 5.2)
+  expect(() => validate(prepared, [video, reference])).not.toThrow()
+  expect(() => validate({ ...prepared, sampleLength: 2 }, [video, reference])).toThrow(/matching/)
+  expect(() => validate({ ...prepared, consent: false }, [video, reference])).toThrow(/permission/)
 })

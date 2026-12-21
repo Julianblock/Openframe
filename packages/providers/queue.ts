@@ -1,4 +1,4 @@
-import {clone} from './voice.js'
+import { clone } from './voice.js'
 import { join } from 'node:path'
 import { id, jobInput, type Input, type Job } from '../core/schema.js'
 import { type Store, active } from '../core/store.js'
@@ -14,7 +14,7 @@ export class Queue {
     private secret: (p: Provider) => string,
     private art: string,
     private make = adapter,
-    private worker=join(art,'..','workers','voice_worker.py'),
+    private worker = join(art, '..', 'workers', 'voice_worker.py'),
   ) {}
   recover() {
     for (const j of this.db.jobs().filter(active)) {
@@ -66,9 +66,9 @@ export class Queue {
     )
   }
   async cancel(j: Job) {
-    if(j.input.model==='omnivoice'&&j.state==='Running'&&this.running.has(j.id)){
+    if (j.input.model === 'omnivoice' && j.state === 'Running' && this.running.has(j.id)) {
       this.running.get(j.id)!.abort()
-      this.db.put({...j,state:'Cancelled'})
+      this.db.put({ ...j, state: 'Cancelled' })
       return
     }
     if (j.state === 'Queued' || (j.external && active(j) && j.state !== 'Processing')) {
@@ -91,7 +91,7 @@ export class Queue {
     for (const j of jobs) {
       const provider = model(j.input.model).provider
       const n = busy.get(provider) || 0
-      if (n >= (provider==='OmniVoice'?1:limit)) continue
+      if (n >= (provider === 'OmniVoice' ? 1 : limit)) continue
       busy.set(provider, n + 1)
       if (this.running.has(j.id) || (this.next.get(j.id) || 0) > Date.now()) continue
       started.push(this.step(j))
@@ -117,11 +117,21 @@ export class Queue {
       }
     }
     try {
-      const local=j.input.model==='omnivoice'
-      const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(local?900000:180000)])
+      const local = j.input.model === 'omnivoice'
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(local ? 900000 : 180000)])
       const client = this.client(j, signal)
-      save(j.external||local ? 'Running' : 'Uploading')
-      const result = local ? {data:await clone(this.db.root,this.worker,this.db.path(j.project,j.input.refs[0]),j.input,signal)} : await (j.external ? client.poll() : client.submit())
+      save(j.external || local ? 'Running' : 'Uploading')
+      const result = local
+        ? {
+            data: await clone(
+              this.db.root,
+              this.worker,
+              this.db.path(j.project, j.input.refs[0]),
+              j.input,
+              signal,
+            ),
+          }
+        : await (j.external ? client.poll() : client.submit())
       if (controller.signal.aborted) return
       delete j.error
       if ('external' in result) {
@@ -141,7 +151,9 @@ export class Queue {
           this.db,
           j.project,
           result.data,
-          local?'Synthetic voice · '+j.input.prompt.slice(0,38)+'.wav':m.title + (m.provider === 'Demo' ? ' • simulated' : ''),
+          local
+            ? 'Synthetic voice · ' + j.input.prompt.slice(0, 38) + '.wav'
+            : m.title + (m.provider === 'Demo' ? ' • simulated' : ''),
           j.id,
           undefined,
           undefined,
@@ -152,7 +164,11 @@ export class Queue {
       }
     } catch (e) {
       if (controller.signal.aborted) return
-      if(j.input.model==='omnivoice'){j.error='Local synthesis failed. Check the reference, engine files and free memory.';save('Failed');return}
+      if (j.input.model === 'omnivoice') {
+        j.error = 'Local synthesis failed. Check the reference, engine files and free memory.'
+        save('Failed')
+        return
+      }
       j.error = e instanceof ApiError ? e.message : 'Request, download or media processing failed'
       if (j.external && ++j.tries <= 5) {
         this.next.set(j.id, Date.now() + 2000 * 2 ** j.tries)

@@ -174,7 +174,9 @@ async function start() {
         if (
           a.name &&
           a.text &&
-          (await confirm('Send this text (including recent chat for assistant requests) to Ollama on localhost? Use a local-only model.'))
+          (await confirm(
+            'Send this text (including recent chat for assistant requests) to Ollama on localhost? Use a local-only model.',
+          ))
         )
           return suggest(a.name, a.text)
         return
@@ -292,7 +294,8 @@ async function start() {
         const r = jobInput.parse(a.input),
           m = model(r.model)
         if (
-          m.provider !== 'Demo' && m.provider!=='OmniVoice' &&
+          m.provider !== 'Demo' &&
+          m.provider !== 'OmniVoice' &&
           !(await confirm(
             `Submit ${a.count || 1} × ${m.title} to ${m.provider}?\nPrompt and ${r.refs.length} selected file(s) will be sent. ${m.unit}. Charges can differ from estimates.`,
           ))

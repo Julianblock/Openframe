@@ -42,5 +42,15 @@ for (let k = 0; k < 3; k++) {
  <g transform="translate(437 405)"><path fill="#121e2d" d="M-14 50L10 47L19 93H10L0 65L-9 94H-19Z"/><circle cx="0" cy="9" r="11" fill="#172030"/><path fill="#ff5925" d="M-10 17Q1 12 9 19L17 53L-22 56Z"/><path fill="#ac381d" d="M0 27L-6 55L-22 56L-12 21Z"/><rect x="-19" y="23" width="18" height="26" rx="5" fill="#282838"/><path d="M12 29L26 51L17 54Z" fill="#ff991d"/></g></svg>`
   writeFileSync('demo/' + k + '.png', new Resvg(svg).render().asPng())
 }
-const mark=readFileSync('demo/mark.svg','utf8').replace('<svg ', '<svg x="100" y="100" width="312" height="312" ')
-writeFileSync('demo/icon.png',new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512"><rect x="25" y="25" width="462" height="462" rx="112" fill="#fffaf0"/>${mark}</svg>`).render().asPng())
+const mark = readFileSync('demo/mark.svg', 'utf8').replace(
+  '<svg ',
+  '<svg x="100" y="100" width="312" height="312" ',
+)
+writeFileSync(
+  'demo/icon.png',
+  new Resvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512"><rect x="25" y="25" width="462" height="462" rx="112" fill="#fffaf0"/>${mark}</svg>`,
+  )
+    .render()
+    .asPng(),
+)
