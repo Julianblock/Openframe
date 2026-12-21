@@ -9,7 +9,7 @@ const output=join(root,'movie.mp4'),song=join(root,'music.wav')
 await ff(['-f','lavfi','-i','sine=frequency=440:duration=4',song])
 let app,page
 async function launch(){
- app=await electron.launch({args:['.'],env:{...process.env,OPENFRAME_HOME:root}})
+ app=await electron.launch({executablePath:process.env.OPENFRAME_BIN,args:process.env.OPENFRAME_BIN?[]:['.'],env:{...process.env,OPENFRAME_HOME:root}})
  page=await app.firstWindow()
  page.setDefaultTimeout(13000)
  page.on('pageerror',e=>console.error(e))

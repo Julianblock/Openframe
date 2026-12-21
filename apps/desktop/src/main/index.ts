@@ -23,7 +23,7 @@ if(!app.requestSingleInstanceLock())app.quit()
 else app.whenReady().then(start)
 app.on('window-all-closed',()=>app.quit())
 async function start(){
- const db=new Store(root),vault=new Vault(root),art=join(app.getAppPath(),'demo')
+ const db=new Store(root),vault=new Vault(root),art=join(app.isPackaged?process.resourcesPath:app.getAppPath(),'demo')
  const queue=new Queue(db,p=>vault.read(p),art)
  queue.recover()
  setInterval(()=>void queue.tick(Number(db.get('parallel')||1)).catch(()=>{}),1600)

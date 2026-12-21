@@ -1,1 +1,82 @@
-{"name":"openframe-studio","productName":"OpenFrame Studio","version":"0.1.0","private":true,"license":"Apache-2.0","description":"Local-first AI filmmaking and nonlinear editing","author":"OpenFrame Studio contributors","type":"module","engines":{"node":">=24.12"},"main":"dist/apps/desktop/src/main/index.js","bin":{"openframe":"dist/packages/agent/cli.js"},"scripts":{"dev":"npm run build && electron .","build":"tsc && vite build","typecheck":"tsc --noEmit","lint":"biome lint apps packages tests","format":"biome format --write apps packages scripts tests","test":"vitest run","test:e2e":"npm run build && node scripts/e2e.mjs","package":"npm run build && electron-builder --publish never","demo":"node scripts/art.mjs"},"build":{"appId":"org.openframe.studio","directories":{"output":"release"},"files":["dist/**","demo/**","LICENSE"],"mac":{"target":"zip","identity":null,"category":"public.app-category.video"},"win":{"target":"nsis"},"linux":{"target":"AppImage"}},"dependencies":{"@modelcontextprotocol/sdk":"1.32.3","@resvg/resvg-js":"2.6.2","lucide-react":"1.94.0","react":"19.3.1","react-dom":"19.3.1","zod":"4.6.7"},"devDependencies":{"@biomejs/biome":"2.6.11","@types/node":"24.19.5","@types/react":"19.3.4","@types/react-dom":"19.3.0","electron":"45.8.2","electron-builder":"26.18.0","playwright":"1.66.1","typescript":"6.0.3","vite":"8.4.5","vitest":"5.1.2"},"overrides":{"tar":"8.1.12","app-builder-lib":{"semver":"7.8.6","minimatch":"11.0.20"}}}
+{
+  "name": "openframe-studio",
+  "productName": "OpenFrame Studio",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Local-first AI filmmaking and nonlinear editing",
+  "author": "OpenFrame Studio contributors",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "main": "dist/apps/desktop/src/main/index.js",
+  "bin": {
+    "openframe": "dist/packages/agent/cli.js"
+  },
+  "scripts": {
+    "dev": "npm run build && electron .",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint apps packages tests",
+    "format": "biome format --write apps packages scripts tests",
+    "test": "vitest run",
+    "test:e2e": "npm run build && node scripts/e2e.mjs",
+    "package": "npm run build && electron-builder --publish never",
+    "demo": "node scripts/art.mjs"
+  },
+  "build": {
+    "appId": "org.openframe.studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/apps/**",
+      "dist/ui/**",
+      "dist/packages/**",
+      "LICENSE"
+    ],
+    "mac": {
+      "target": "zip",
+      "identity": null,
+      "category": "public.app-category.video"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "extraResources": [
+      "demo"
+    ],
+    "icon": "demo/icon.png"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@resvg/resvg-js": "2.6.2",
+    "lucide-react": "1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "tar": "8.1.12",
+    "app-builder-lib": {
+      "semver": "7.8.6",
+      "minimatch": "11.0.20"
+    }
+  }
+}
