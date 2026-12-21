@@ -8,7 +8,7 @@ import {Queue} from '../packages/providers/queue.js'
 import {adapter} from '../packages/providers/adapter.js'
 import {models,estimate,validate} from '../packages/providers/catalog.js'
 import {ApiError,publicIPv4} from '../packages/providers/http.js'
-const input={model:models[1].id,prompt:'sunset',refs:[],scene:'one',consent:false}
+import {writeFileSync} from "node:fs"; const video=join(mkdtempSync(join(tmpdir(),"ftyp-")),"test.mp4");writeFileSync(video,"0000ftyp");const input={model:models[1].id,prompt:'sunset',refs:[],scene:'one',consent:false}
 function setup(make?:typeof adapter){
  const db=new Store(mkdtempSync(join(tmpdir(),'of-')))
  const p=db.save(blank('Example'))
@@ -23,8 +23,8 @@ test('bound spending including batches and unknown prices',()=>{
 })
 test.each(models.filter(m=>m.provider!=='Demo'))('serialize $id with mock fetch',async m=>{
  const j:Job={id:id(),input:{...input,model:m.id,voice:'speaker',projectCode:'studio6'},state:'Queued',project:id(),tries:0,priority:0,created:0,estimate:0}
- const mock=vi.fn(async (_url:unknown,_init?:RequestInit)=>Response.json({id:'abc',request_id:'abc',predictions:[{bytesBase64Encoded:'YQ=='}]}))
- const a=adapter(j,'fixture',m.refs.map(()=> 'demo/0.png'),new AbortController().signal,mock)
+ const mock=vi.fn(async (_url:unknown,_init?:RequestInit)=>Response.json({prompt_id:'abc',id:'abc',request_id:'abc',predictions:[{bytesBase64Encoded:'YQ=='}]}))
+ const a=adapter(j,m.provider==='ComfyUI'?JSON.stringify({'1':{class_type:'CLIPTextEncode',inputs:{text:'{{prompt}}'}}}):'fixture',m.refs.map(()=>m.mode==='Video to video'?video:'demo/0.png'),new AbortController().signal,mock)
  const res=await a.submit()
  expect(mock.mock.calls[0][1]?.method).toBe('POST')
  expect(String(mock.mock.calls[0][0])).not.toContain('fixture')
@@ -48,4 +48,28 @@ test('recover remote ID, back off polls, persist local result',async()=>{
  fresh.enqueue(p.id,{...input,model:'demo'});fresh.next.set(db.jobs()[1].id,Infinity);await fresh.tick()
  expect(db.assets(p.id)[0].origin).toBe(db.jobs()[0].id)
  expect(publicIPv4('127.0.0.1')).toBe(false)
+})
+import {graph,suggest} from '../packages/providers/local.js'
+test('allowlisted local prompts and Ollama payload',async()=>{
+ expect(()=>graph('{"1":{"class_type":"Untrusted","inputs":{}}}','prompt')).toThrow()
+ const result=await suggest('fixture','EXT. SKY',async (url,options)=>{
+ expect(String(url)).toBe('http://127.0.0.1:11434/api/generate')
+ expect(JSON.parse(String(options?.body))).toEqual({model:'fixture',prompt:'EXT. SKY',stream:false})
+ return Response.json({response:'INT. ROOM'})})
+ expect(result).toBe('INT. ROOM')
+})
+test('failed downloads and malformed ids never return successful jobs',async()=>{
+ const j:Job={id:id(),project:id(),input,created:0,state:'Submitted',tries:0,priority:0,estimate:0,external:'abc'}
+ const a=adapter(j,'fixture',[],new AbortController().signal,async()=>Response.json({status:'COMPLETED',images:[{url:'https://cdn.invalid/a'}]}),async()=>{throw Error('failed download')})
+ await expect(a.submit()).rejects.toThrow(/Invalid response/)
+ await expect(a.poll()).rejects.toThrow(/failed download/)
+})
+test('poll all three primary queues with recorded-shape fixtures',async()=>{
+ for(const m of models.filter(x=>['fal.ai','Replicate','Sync Labs'].includes(x.provider))){
+ const j:Job={id:id(),project:id(),input:{...input,model:m.id},created:0,state:'Submitted',tries:0,priority:0,estimate:0,external:'abc'}
+ const url='https://example.invalid/media'
+ const res=m.provider==='Replicate'?{status:'succeeded',output:[url]}:m.provider==='Sync Labs'?{status:'COMPLETED',outputUrl:url}:{status:'COMPLETED',images:[{url}]}
+ const a=adapter(j,'fixture',[],new AbortController().signal,async()=>Response.json(res),async u=>Buffer.from(u))
+ expect(await a.poll()).toEqual({data:Buffer.from(url)})
+ }
 })
