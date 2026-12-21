@@ -292,6 +292,7 @@ function App() {
       H(false)
       Preview(asset)
     },
+    openProviders: () => D('Providers'),
     openExport: () => {
       H(false)
       D('Export')

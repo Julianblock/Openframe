@@ -61,7 +61,8 @@ export function Performance({
       voice ? Infinity : (v?.duration || 0) / 1000 - offset,
     ),
   )
-  const len = Math.floor(Math.min(max, length) * 1000) / 1000
+  const unit = voice ? 1 : 40
+  const len = (Math.floor((Math.min(max, length) * 1000 + 0.00001) / unit) * unit) / 1000
   const job =
     jobs.find((x) => x.id === submitted) ||
     jobs.find((j) =>
@@ -81,6 +82,8 @@ export function Performance({
   useEffect(() => {
     stop()
     seek(0)
+    if (a) A(a.id)
+    if (v) V(v.id)
     C(false)
     E('')
   }, [a?.id, v?.id, start, offset, len, which])
@@ -114,10 +117,38 @@ export function Performance({
     }
   }
   const ready = s.init.configured.includes(m.provider)
+  const [pair, Pair] = useState<{ key: string; refs: string[] }>()
+  const pairKey = JSON.stringify([a?.id, v?.id, offset, start, len])
+  const prepared =
+    pair?.key === pairKey && pair.refs.every((id) => assets.some((x) => x.id === id && !x.missing))
+  async function prepare() {
+    if (prepared && pair) return pair.refs
+    const segment = (asset: Asset, from: number) =>
+      api('segment', { key: s.p.id, asset: asset.id, from, length: len })
+    const video = await segment(v, offset)
+    const audio = await segment(a, start)
+    const refs = [video.id, audio.id]
+    Pair({ key: pairKey, refs })
+    await s.refresh()
+    return refs
+  }
+  async function savePair() {
+    stop()
+    E('')
+    B('Preparing matched segments…')
+    try {
+      await prepare()
+    } catch {
+      E('Could not prepare the selected range. Check your media and FFmpeg installation.')
+    } finally {
+      B('')
+    }
+  }
   async function submit() {
     if (busy) return
     if (!ready) {
-      s.go('Provider Integrations')
+      stop()
+      s.openProviders()
       return
     }
     B(voice ? 'Preparing reference…' : 'Preparing matched segments…')
@@ -141,14 +172,9 @@ export function Performance({
           targetSeconds: target ? Number(target) : undefined,
         })
       else {
-        const segment = (asset: Asset, from: number) =>
-          api('segment', { key: s.p.id, asset: asset.id, from, length: len })
-        const video = await segment(v, offset),
-          audio = await segment(a, start)
-        request.refs = [video.id, audio.id]
+        request.refs = await prepare()
         request.videoIn = offset
         request.occlusion = occlusion && which !== 'sync-3'
-        await s.refresh()
       }
       if (voice) validate(request, assets)
       const result = await api('generate', { key: s.p.id, input: request })
@@ -325,6 +351,14 @@ export function Performance({
                 Use one clearly visible face and isolated vocals for singing. Preview the two sources together
                 and adjust the in points by 40 ms per frame. Only the chosen range is prepared at 25 fps.
               </p>
+              <button
+                type="button"
+                className="outline"
+                disabled={!!busy || len < 1 || prepared}
+                onClick={savePair}
+              >
+                {prepared ? 'Saved MP4 and WAV to library' : 'Save matched files locally'}
+              </button>
             </>
           )}
         </section>
@@ -399,8 +433,8 @@ export function Performance({
                     {money(rate[0] * len)} – {money(rate[1] * len)}
                   </b>
                   <small>
-                    Estimated USD for {len.toFixed(2)} s at 25 fps · upper estimate reserved. Check plan
-                    limits.
+                    Estimated USD for {len.toFixed(2)} s at 25 fps · upper estimate reserved. Rates reviewed
+                    Dec 21, 2026. Check plan limits.
                   </small>
                 </div>
               )}

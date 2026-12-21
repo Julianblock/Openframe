@@ -134,5 +134,6 @@ export type Session = {
   selected: string[]
   scene: number
   setScene: (n: number) => void
+  openProviders: () => void
   openExport: () => void
 }
