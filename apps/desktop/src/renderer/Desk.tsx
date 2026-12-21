@@ -23,7 +23,6 @@ import {
   estimate,
   model,
   models,
-  money,
   validate,
   url,
   cuts,
@@ -81,11 +80,22 @@ export function Desk({ s, r, set }: { s: Session; r: Input; set: (r: Input) => v
   const a = s.snap.assets.find((a) => a.id === c?.asset)
   const video = a?.kind === 'video'
   const draftKey = c?.id + '-' + a?.id
+  const previous =
+    c &&
+    a &&
+    s.snap.jobs.find(
+      (j) =>
+        j.input.timelineClip === c.id &&
+        j.input.refs[0] === a.id &&
+        options.some((m) => m.id === j.input.model),
+    )
   const d = drafts[draftKey] ?? {
-    prompt: '',
-    model: (options.find((m) => s.init.configured.includes(m.provider)) || options[0]).id,
-    seconds: 4,
-    audio: false,
+    prompt: previous?.input.prompt || '',
+    job: previous?.id,
+    model:
+      previous?.input.model || (options.find((m) => s.init.configured.includes(m.provider)) || options[0]).id,
+    seconds: previous?.input.seconds ?? 4,
+    audio: previous?.input.soundtrack ?? false,
     move: 'Zoom in',
     local: s.lesson >= 0,
     consent: false,
@@ -228,6 +238,7 @@ function Animate({
     ...preset(m.id, d.prompt.trim()),
     ratio,
     refs: [a.id],
+    timelineClip: c.id,
     consent: d.consent,
     seconds: d.seconds,
     soundtrack: m.videoRate?.audio === undefined ? undefined : d.audio,
@@ -270,7 +281,7 @@ function Animate({
       patch({ busy: false })
     }
   }
-  const cost = money(estimate(request))
+  const cost = '$' + estimate(request)!.toFixed(2)
   return (
     <>
       <div className="forms maker">
@@ -438,6 +449,8 @@ function Animate({
             {job && (
               <small role="alert">
                 {job.state} · {job.error || 'See Queue for details.'}
+                {['Unknown', 'Interrupted'].includes(job.state) &&
+                  ' Check the provider before submitting again to avoid duplicate charges.'}
               </small>
             )}
             {!d.local && (

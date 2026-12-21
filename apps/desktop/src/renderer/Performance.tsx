@@ -76,7 +76,12 @@ export function Performance({
             ? j.input.model === 'omnivoice'
             : models.find((m) => m.id === j.input.model)?.mode === 'Lip sync',
         )
-      : undefined)
+      : jobs.find(
+          (j) =>
+            j.input.timelineClip === inline.id &&
+            models.some((m) => m.id === j.input.model && m.mode === 'Lip sync') &&
+            assets.some((x) => x.id === j.input.refs[0] && x.origin === 'Segment of ' + inline.asset),
+        ))
   const output = assets.find((x) => x.id === job?.asset)
   function stop() {
     soundRef.current?.pause()
@@ -188,6 +193,7 @@ export function Performance({
         })
       else {
         request.refs = await prepare()
+        request.timelineClip = inline?.id
         request.videoIn = offset
         request.occlusion = occlusion && which !== 'sync-3'
       }

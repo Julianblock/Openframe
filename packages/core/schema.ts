@@ -67,6 +67,7 @@ export const jobInput = z.object({
   scene: line,
   consent: z.boolean().default(false),
   shot: uid.optional(),
+  timelineClip: uid.optional(),
 })
 export const steps = z.enum(['Storyboard', 'Analyze beats', 'Assemble', 'Insert', 'Approval', 'Render'])
 export const project = z.object({
