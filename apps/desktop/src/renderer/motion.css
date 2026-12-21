@@ -1,59 +1,495 @@
-:root,[data-scheme=Iris]{--blue:#5045ca;--a:#a896ff;--b:#77d5ff;--c:#ff9fbe}
-[data-scheme=Glacier]{--blue:#076d72;--a:#73d3c9;--b:#82cfff;--c:#b0edb7}
-[data-scheme=Ember]{--blue:#9f324e;--a:#fa999e;--b:#ffc880;--c:#c7a0f1}
-[data-scheme=Graphite]{--blue:#394458;--a:#aab4bf;--b:#acc4ca;--c:#b5abc1}
-:root{--pale:color-mix(in srgb,var(--a) 21%,white);--paper:#faf9f7;--border:#e5e4e8;--glow:radial-gradient(ellipse at 10% 80%,var(--a),transparent 54%),radial-gradient(ellipse at 64% 90%,var(--c),transparent 50%),radial-gradient(ellipse at 100% 36%,var(--b), transparent 66%)}
-@keyframes veil{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-@keyframes cloud{0%{transform:translate(-5%,-4%) scale(1.05) rotate(-5deg)}100%{transform:translate(7%,5%) scale(1.25) rotate(12deg)}}
-@keyframes pulse{0%,100%{opacity:.22}50%{opacity:.77}}
-@keyframes appear{from{opacity:0}to{opacity:1}}
-@keyframes poster{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1%)}}
-@keyframes turning{to{transform:rotate(360deg)}}
-@keyframes shimmer{to{background-position:100% 0}}
-@keyframes openDialog{from{opacity:0;transform:scale(.97) translateY(12px)}to{opacity:1;transform:none}}
-@keyframes slide{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
-.welcome{position:relative;overflow:hidden;background:#faf9f6;isolation:isolate}
-.welcome::before,.welcome::after,nav::before,.stage::before,.page::before{content:"";pointer-events:none;position:absolute;inset:-12%;background:var(--glow);animation:cloud 16s ease-in-out infinite alternate;z-index:-1}
-.welcome::before{opacity:.6}
-.welcome::after{background:repeating-radial-gradient(ellipse 110% 70% at 12% 0, transparent 0 14px,#fff8 15px, transparent 16px);animation:cloud 25s ease-in-out infinite alternate-reverse}
-.welcome>div{width:min(91vw,1060px);display:grid;grid-template-columns:1.16fr 1fr;box-shadow:0 38px 120px #34296323,0 1px 6px #372c5826;border:6px solid #fff;border-radius:26px;animation:openDialog .7s ease-out}
-.intro{position:relative;overflow:hidden;border-radius:20px;display:flex;align-items:flex-end;padding:42px;isolation:isolate}
-.poster{position:absolute;inset:0;background:url('../../../../demo/ridge.png') 20% 50%/cover;animation:poster 28s ease-in-out alternate infinite;z-index:-2}
-.intro::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e1230ed,transparent 50%);z-index:-1}
-.credit{color:white;animation:veil 1s .15s both}.credit h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-2px;font-size:clamp(36px,3.7vw,55px);margin:12px 0;font-style:italic}
-.credit small,.credit p{color:#fffe;font-size:12px}.credit small{letter-spacing:2px;font-weight:650}
-.welcome section{padding:42px;gap:17px}.welcome .logo{padding:0;height:36px;margin-bottom:20px}
-.welcome h2{font-size:31px;letter-spacing:-1px}.welcome p{line-height:1.6}.welcome section p{font-size:14px}
-.welcome section strong{margin-top:10px}.welcome section .spread{margin-top:-10px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}.choices button{height:43px}.choices button:first-child{grid-column:1/-1}
-.logo{font-size:19px;font-weight:700;letter-spacing:-.75px}.logo i,.primary,.play{background:linear-gradient(115deg,var(--blue),color-mix(in srgb,var(--blue) 72%,var(--a)),var(--blue));background-size:180% 100%;animation:shimmer 4s ease-in-out infinite alternate}
-.logo i{box-shadow:0 3px 9px color-mix(in srgb,var(--a) 46%,transparent)}
-nav{isolation:isolate;background:var(--paper);overflow:hidden}
-nav::before{top:55%;bottom:-2%;opacity:.45;mask-image:linear-gradient(transparent 5%,#000)}
-.navlist>div{animation:slide .25s both}.navlist button{border-radius:8px;font-weight:500}.navlist small{font-size:10px;letter-spacing:1.35px;color:#626579}
-.navlist button.active{background:linear-gradient(120deg,var(--pale),color-mix(in srgb,var(--b) 14%,white));border:1px solid white;box-shadow:0 2px 8px #3136650c}
-.active{color:var(--blue)}.shortcut{border:none;background:#fff6}.palette{padding:12px 17px}
-.tints{border:1px solid #ffffffbc;background:#ffffff7a;border-radius:30px;padding:6px 8px;display:flex;align-items:center;gap:8px;justify-content:space-around}
-.tints button{width:21px;height:21px;border-radius:50%;background:linear-gradient(130deg,var(--b),var(--blue) 65%,var(--c));padding:0;color:white}
-.tints button[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 3px var(--blue)}.tints button.motion{background:transparent;color:#36374a}.motion svg{width:13px}.tints svg{stroke-width:2.5}
-.top{background:#fffefa}.top small{color:#25745d}.stage{isolation:isolate;overflow:hidden;position:relative;border:none;padding:17px;background:#f7f6f5}
-.stage::before{opacity:.23}.screen{border-radius:4px;box-shadow:0 8px 18px #2a24442b,0 1px 3px #2a244426}
-.stage:fullscreen{padding:0;background:black}.stage:fullscreen::before{display:none}
-.inspect header{background:linear-gradient(110deg,#fff 10%,var(--pale) 80%,color-mix(in srgb,var(--b) 23%,white))}
-.inspect header .active{background:transparent;font-weight:660}
-.page{isolation:isolate;position:relative;background:var(--paper)}.page::before{opacity:.2;inset:0 0 auto 0;height:290px;mask-image:linear-gradient(black,transparent);animation:pulse 14s ease infinite}
-.page h2{font-size:26px;letter-spacing:-1px}
-.card{box-shadow:0 1px 4px #20244406}.grid .card{animation:veil .4s both}.grid .card:nth-child(3n+2){animation-delay:60ms}.grid .card:nth-child(3n+3){animation-delay:120ms}
-button,.card,.primary,input,textarea,select,.logo i{transition:color .16s,background-color .2s,border-color .2s,box-shadow .2s,transform .23s cubic-bezier(.24,.81,.37,1)}
-button:not(.clip):active{transform:scale(.96)}
-.primary:hover,.play:hover{background:var(--blue);box-shadow:0 4px 16px color-mix(in srgb,var(--blue) 23%,transparent);transform:translateY(-1px)}
-button svg,.thumb img{transition:transform .34s cubic-bezier(.2,.6,.23,1)}
-button:hover svg{transform:scale(1.09)}.thumb:hover img{transform:scale(1.05)}
-.form,.forms,.workspace,.page,details[open]>select,.welcome section,.compare{animation:veil .32s ease both}
-dialog[open]{animation:openDialog .24s ease-out}dialog::backdrop{animation:appear .26s ease-out}
-.busy svg{animation:turning 1s linear infinite}.busy,.toast,.clip{animation:appear .2s ease both}
-@media(max-height:800px){.palette{padding:4px 15px}.shortcut{padding:9px 16px}.welcome section{padding:30px}.navlist button{padding:7px 9px}}
-[data-pause=true] *,[data-pause=true] *::before,[data-pause=true] *::after{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.bin{white-space:normal;justify-content:flex-start;text-align:left;padding:5px;border:1px solid var(--border)}
-.bin img,.bin>span{width:84px;height:50px;object-fit:cover;border-radius:4px;display:grid;place-items:center;background:var(--pale);font-size:24px}
-.bin div{flex:1;overflow-wrap:anywhere;min-width:0}.bin small{display:block}
+:root,
+[data-scheme="Iris"] {
+  --blue: #5045ca;
+  --a: #a896ff;
+  --b: #77d5ff;
+  --c: #ff9fbe;
+}
+[data-scheme="Glacier"] {
+  --blue: #076d72;
+  --a: #73d3c9;
+  --b: #82cfff;
+  --c: #b0edb7;
+}
+[data-scheme="Ember"] {
+  --blue: #9f324e;
+  --a: #fa999e;
+  --b: #ffc880;
+  --c: #c7a0f1;
+}
+[data-scheme="Graphite"] {
+  --blue: #394458;
+  --a: #aab4bf;
+  --b: #acc4ca;
+  --c: #b5abc1;
+}
+:root {
+  --pale: color-mix(in srgb, var(--a) 21%, white);
+  --paper: #faf9f7;
+  --border: #e5e4e8;
+  --glow:
+    radial-gradient(ellipse at 10% 80%, var(--a), transparent 54%),
+    radial-gradient(ellipse at 64% 90%, var(--c), transparent 50%),
+    radial-gradient(ellipse at 100% 36%, var(--b), transparent 66%);
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cloud {
+  0% {
+    transform: translate(-5%, -4%) scale(1.05) rotate(-5deg);
+  }
+  100% {
+    transform: translate(7%, 5%) scale(1.25) rotate(12deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.77;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes poster {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12) translate(-1.5%, 1%);
+  }
+}
+@keyframes turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes openDialog {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.welcome {
+  position: relative;
+  overflow: hidden;
+  background: #faf9f6;
+  isolation: isolate;
+}
+.welcome::before,
+.welcome::after,
+nav::before,
+.stage::before,
+.page::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -12%;
+  background: var(--glow);
+  animation: cloud 16s ease-in-out infinite alternate;
+  z-index: -1;
+}
+.welcome::before {
+  opacity: 0.6;
+}
+.welcome::after {
+  background: repeating-radial-gradient(
+    ellipse 110% 70% at 12% 0,
+    transparent 0 14px,
+    #fff8 15px,
+    transparent 16px
+  );
+  animation: cloud 25s ease-in-out infinite alternate-reverse;
+}
+.welcome > div {
+  width: min(91vw, 1060px);
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  box-shadow:
+    0 38px 120px #34296323,
+    0 1px 6px #372c5826;
+  border: 6px solid #fff;
+  border-radius: 26px;
+  animation: openDialog 0.7s ease-out;
+}
+.intro {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  display: flex;
+  align-items: flex-end;
+  padding: 42px;
+  isolation: isolate;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  background: url("../../../../demo/ridge.png") 20% 50% / cover;
+  animation: poster 28s ease-in-out alternate infinite;
+  z-index: -2;
+}
+.intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0e1230ed, transparent 50%);
+  z-index: -1;
+}
+.credit {
+  color: white;
+  animation: veil 1s 0.15s both;
+}
+.credit h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -2px;
+  font-size: clamp(36px, 3.7vw, 55px);
+  margin: 12px 0;
+  font-style: italic;
+}
+.credit small,
+.credit p {
+  color: #fffe;
+  font-size: 12px;
+}
+.credit small {
+  letter-spacing: 2px;
+  font-weight: 650;
+}
+.welcome section {
+  padding: 42px;
+  gap: 17px;
+}
+.welcome .logo {
+  padding: 0;
+  height: 36px;
+  margin-bottom: 20px;
+}
+.welcome h2 {
+  font-size: 31px;
+  letter-spacing: -1px;
+}
+.welcome p {
+  line-height: 1.6;
+}
+.welcome section p {
+  font-size: 14px;
+}
+.welcome section strong {
+  margin-top: 10px;
+}
+.welcome section .spread {
+  margin-top: -10px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.choices button {
+  height: 43px;
+}
+.choices button:first-child {
+  grid-column: 1 / -1;
+}
+.logo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.75px;
+}
+.logo i,
+.primary,
+.play {
+  background: linear-gradient(
+    115deg,
+    var(--blue),
+    color-mix(in srgb, var(--blue) 72%, var(--a)),
+    var(--blue)
+  );
+  background-size: 180% 100%;
+  animation: shimmer 4s ease-in-out infinite alternate;
+}
+.logo i {
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--a) 46%, transparent);
+}
+nav {
+  isolation: isolate;
+  background: var(--paper);
+  overflow: hidden;
+}
+nav::before {
+  top: 55%;
+  bottom: -2%;
+  opacity: 0.45;
+  mask-image: linear-gradient(transparent 5%, #000);
+}
+.navlist > div {
+  animation: slide 0.25s both;
+}
+.navlist button {
+  border-radius: 8px;
+  font-weight: 500;
+}
+.navlist small {
+  font-size: 10px;
+  letter-spacing: 1.35px;
+  color: #626579;
+}
+.navlist button.active {
+  background: linear-gradient(120deg, var(--pale), color-mix(in srgb, var(--b) 14%, white));
+  border: 1px solid white;
+  box-shadow: 0 2px 8px #3136650c;
+}
+.active {
+  color: var(--blue);
+}
+.shortcut {
+  border: none;
+  background: #fff6;
+}
+.palette {
+  padding: 12px 17px;
+}
+.tints {
+  border: 1px solid #ffffffbc;
+  background: #ffffff7a;
+  border-radius: 30px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-around;
+}
+.tints button {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(130deg, var(--b), var(--blue) 65%, var(--c));
+  padding: 0;
+  color: white;
+}
+.tints button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 3px var(--blue);
+}
+.tints button.motion {
+  background: transparent;
+  color: #36374a;
+}
+.motion svg {
+  width: 13px;
+}
+.tints svg {
+  stroke-width: 2.5;
+}
+.top {
+  background: #fffefa;
+}
+.top small {
+  color: #25745d;
+}
+.stage {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  border: none;
+  padding: 17px;
+  background: #f7f6f5;
+}
+.stage::before {
+  opacity: 0.23;
+}
+.screen {
+  border-radius: 4px;
+  box-shadow:
+    0 8px 18px #2a24442b,
+    0 1px 3px #2a244426;
+}
+.stage:fullscreen {
+  padding: 0;
+  background: black;
+}
+.stage:fullscreen::before {
+  display: none;
+}
+.inspect header {
+  background: linear-gradient(110deg, #fff 10%, var(--pale) 80%, color-mix(in srgb, var(--b) 23%, white));
+}
+.inspect header .active {
+  background: transparent;
+  font-weight: 660;
+}
+.page {
+  isolation: isolate;
+  position: relative;
+  background: var(--paper);
+}
+.page::before {
+  opacity: 0.2;
+  inset: 0 0 auto 0;
+  height: 290px;
+  mask-image: linear-gradient(black, transparent);
+  animation: pulse 14s ease infinite;
+}
+.page h2 {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.card {
+  box-shadow: 0 1px 4px #20244406;
+}
+.grid .card {
+  animation: veil 0.4s both;
+}
+.grid .card:nth-child(3n + 2) {
+  animation-delay: 60ms;
+}
+.grid .card:nth-child(3n + 3) {
+  animation-delay: 120ms;
+}
+button,
+.card,
+.primary,
+input,
+textarea,
+select,
+.logo i {
+  transition:
+    color 0.16s,
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.23s cubic-bezier(0.24, 0.81, 0.37, 1);
+}
+button:not(.clip):active {
+  transform: scale(0.96);
+}
+.primary:hover,
+.play:hover {
+  background: var(--blue);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--blue) 23%, transparent);
+  transform: translateY(-1px);
+}
+button svg,
+.thumb img {
+  transition: transform 0.34s cubic-bezier(0.2, 0.6, 0.23, 1);
+}
+button:hover svg {
+  transform: scale(1.09);
+}
+.thumb:hover img {
+  transform: scale(1.05);
+}
+.form,
+.forms,
+.workspace,
+.page,
+details[open] > select,
+.welcome section,
+.compare {
+  animation: veil 0.32s ease both;
+}
+dialog[open] {
+  animation: openDialog 0.24s ease-out;
+}
+dialog::backdrop {
+  animation: appear 0.26s ease-out;
+}
+.busy svg {
+  animation: turning 1s linear infinite;
+}
+.busy,
+.toast,
+.clip {
+  animation: appear 0.2s ease both;
+}
+@media (max-height: 800px) {
+  .palette {
+    padding: 4px 15px;
+  }
+  .shortcut {
+    padding: 9px 16px;
+  }
+  .welcome section {
+    padding: 30px;
+  }
+  .navlist button {
+    padding: 7px 9px;
+  }
+}
+[data-pause="true"] *,
+[data-pause="true"] *::before,
+[data-pause="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.bin {
+  white-space: normal;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px;
+  border: 1px solid var(--border);
+}
+.bin img,
+.bin > span {
+  width: 84px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  background: var(--pale);
+  font-size: 24px;
+}
+.bin div {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.bin small {
+  display: block;
+}

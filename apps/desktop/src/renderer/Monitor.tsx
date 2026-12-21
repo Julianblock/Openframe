@@ -1,29 +1,126 @@
-import {useEffect,useRef} from 'react'
-import {SkipBack,SkipForward,Maximize,Play,Pause,StepBack,StepForward} from 'lucide-react'
-import {url,tc,enabled,end,frame,duration,type Clip,type Asset,type Session} from './shared.js'
-function Layer({s,c,a,playing,volume}:{s:Session;c:Clip;a?:Asset;playing:boolean;volume:number}){
- const ref=useRef<HTMLVideoElement>(null)
- const t=s.time-c.start,visible=t>=0&&t<c.length
- const opacity=Math.min(1,c.fadeIn?t/c.fadeIn:1,c.fadeOut?(c.length-t)/c.fadeOut:1)
- useEffect(()=>{
- const el=ref.current;if(!el)return
- if(!visible){el.pause();return}
- const target=(c.offset+t*c.rate)/1000
- if(Math.abs(el.currentTime-target)>(playing?.10:.015))el.currentTime=target
- el.playbackRate=c.rate;el.volume=Math.max(0,Math.min(1,c.volume*volume*opacity))
- if(playing&&el.paused)void el.play().catch(()=>{});else if(!playing)el.pause()
- },[visible,playing,t,c,opacity,volume])
- const style={opacity,display:visible?'':'none'}
- if(!a)return <span className="title" style={{...style,fontSize:c.size/10.8+'cqh'}}>{c.text}</span>
- if(a.kind==='image')return <img alt={a.name} style={style} src={url(s.p,a)}/>
- return <video aria-label={a.name} style={{...style,display:a.kind==='audio'?'none':style.display}} preload="auto" src={url(s.p,a)} ref={ref}/>
+import { useEffect, useRef } from 'react'
+import { SkipBack, SkipForward, Maximize, Play, Pause, StepBack, StepForward } from 'lucide-react'
+import { url, tc, enabled, end, frame, duration, type Clip, type Asset, type Session } from './shared.js'
+function Layer({
+  s,
+  c,
+  a,
+  playing,
+  volume,
+}: {
+  s: Session
+  c: Clip
+  a?: Asset
+  playing: boolean
+  volume: number
+}) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const t = s.time - c.start,
+    visible = t >= 0 && t < c.length
+  const opacity = Math.min(1, c.fadeIn ? t / c.fadeIn : 1, c.fadeOut ? (c.length - t) / c.fadeOut : 1)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (!visible) {
+      el.pause()
+      return
+    }
+    const target = (c.offset + t * c.rate) / 1000
+    if (Math.abs(el.currentTime - target) > (playing ? 0.1 : 0.015)) el.currentTime = target
+    el.playbackRate = c.rate
+    el.volume = Math.max(0, Math.min(1, c.volume * volume * opacity))
+    if (playing && el.paused) void el.play().catch(() => {})
+    else if (!playing) el.pause()
+  }, [visible, playing, t, c, opacity, volume])
+  const style = { opacity, display: visible ? '' : 'none' }
+  if (!a)
+    return (
+      <span className="title" style={{ ...style, fontSize: c.size / 10.8 + 'cqh' }}>
+        {c.text}
+      </span>
+    )
+  if (a.kind === 'image') return <img alt={a.name} style={style} src={url(s.p, a)} />
+  return (
+    <video
+      aria-label={a.name}
+      style={{ ...style, display: a.kind === 'audio' ? 'none' : style.display }}
+      preload="auto"
+      src={url(s.p, a)}
+      ref={ref}
+    />
+  )
 }
-export function Monitor({s,playing,toggle}:{s:Session;playing:boolean;toggle:()=>void}){
- const {p,edit,time,seek}=s,total=duration(p)
- const ref=useRef<HTMLDivElement>(null)
- return <section className="monitor"><header><b>Program</b><span className="dim">24 fps</span><div className="grow"/><select aria-label="Canvas ratio" value={p.ratio} onChange={e=>edit(d=>{d.ratio=e.target.value as typeof d.ratio})}>{['16:9','9:16','1:1'].map(r=><option key={r}>{r}</option>)}</select><button type="button" title="Fullscreen preview" onClick={()=>ref.current?.requestFullscreen()}><Maximize/></button></header>
- <div className="stage" ref={ref}><div className="screen" style={{aspectRatio:p.ratio.replace(':','/'),width:'min(100cqw, '+(p.ratio==='16:9'?177.77:p.ratio==='1:1'?100:56.25)+'cqh)'}}>
- {!p.clips.length&&<span>Import media or generate a shot to begin</span>}
- {enabled(p).filter(c=>c.start<time+1100&&end(c)>time-250).map(c=><Layer key={c.id} s={s} c={c} a={s.snap.assets.find(a=>a.id===c.asset)} playing={playing} volume={1}/>)}</div></div>
- <footer className="transport"><code>{tc(time)}</code><div className="row"><button type="button" title="Start" onClick={()=>seek(0)}><SkipBack/></button><button type="button" title="Previous frame" onClick={()=>seek(Math.max(0,frame(time-42)))}><StepBack/></button><button type="button" className="play" title="Play or pause (Space)" onClick={toggle}>{playing?<Pause/>:<Play/>}</button><button type="button" title="Next frame" onClick={()=>seek(frame(time+42))}><StepForward/></button><button type="button" title="End" onClick={()=>seek(Math.max(0,total-1))}><SkipForward/></button></div><code>{tc(total)}</code></footer></section>
+export function Monitor({ s, playing, toggle }: { s: Session; playing: boolean; toggle: () => void }) {
+  const { p, edit, time, seek } = s,
+    total = duration(p)
+  const ref = useRef<HTMLDivElement>(null)
+  return (
+    <section className="monitor">
+      <header>
+        <b>Program</b>
+        <span className="dim">24 fps</span>
+        <div className="grow" />
+        <select
+          aria-label="Canvas ratio"
+          value={p.ratio}
+          onChange={(e) =>
+            edit((d) => {
+              d.ratio = e.target.value as typeof d.ratio
+            })
+          }
+        >
+          {['16:9', '9:16', '1:1'].map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+        <button type="button" title="Fullscreen preview" onClick={() => ref.current?.requestFullscreen()}>
+          <Maximize />
+        </button>
+      </header>
+      <div className="stage" ref={ref}>
+        <div
+          className="screen"
+          style={{
+            aspectRatio: p.ratio.replace(':', '/'),
+            width: 'min(100cqw, ' + (p.ratio === '16:9' ? 177.77 : p.ratio === '1:1' ? 100 : 56.25) + 'cqh)',
+          }}
+        >
+          {!p.clips.length && <span>Import media or generate a shot to begin</span>}
+          {enabled(p)
+            .filter((c) => c.start < time + 1100 && end(c) > time - 250)
+            .map((c) => (
+              <Layer
+                key={c.id}
+                s={s}
+                c={c}
+                a={s.snap.assets.find((a) => a.id === c.asset)}
+                playing={playing}
+                volume={1}
+              />
+            ))}
+        </div>
+      </div>
+      <footer className="transport">
+        <code>{tc(time)}</code>
+        <div className="row">
+          <button type="button" title="Start" onClick={() => seek(0)}>
+            <SkipBack />
+          </button>
+          <button type="button" title="Previous frame" onClick={() => seek(Math.max(0, frame(time - 42)))}>
+            <StepBack />
+          </button>
+          <button type="button" className="play" title="Play or pause (Space)" onClick={toggle}>
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <button type="button" title="Next frame" onClick={() => seek(frame(time + 42))}>
+            <StepForward />
+          </button>
+          <button type="button" title="End" onClick={() => seek(Math.max(0, total - 1))}>
+            <SkipForward />
+          </button>
+        </div>
+        <code>{tc(total)}</code>
+      </footer>
+    </section>
+  )
 }
