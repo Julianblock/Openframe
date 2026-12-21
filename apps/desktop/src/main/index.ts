@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { Store } from '../../../../packages/core/store.js'
 import { blank, project, uid, jobInput } from '../../../../packages/core/schema.js'
 import { pack, unpack } from '../../../../packages/core/portable.js'
-import { demo } from '../../../../packages/media/demo.js'
+import { demo, practice } from '../../../../packages/media/demo.js'
 import { ff, input, run, ingest, checksum } from '../../../../packages/media/files.js'
 import { render, settings } from '../../../../packages/media/render.js'
 import { Queue } from '../../../../packages/providers/queue.js'
@@ -199,6 +199,7 @@ async function start() {
       return checkConnection(provider, what === 'testDraft' ? vault.pending(provider) : vault.read(provider))
     }
     if (action === 'new') return db.save(blank(a.name || 'Untitled', a.type))
+    if (action === 'practice') return practice(db, art)
     if (action === 'demo') return demo(db, art)
     if (action === 'unpack') {
       const [src] = await pick(['oframe'])

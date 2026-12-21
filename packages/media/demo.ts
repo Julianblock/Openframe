@@ -63,13 +63,7 @@ export async function demo(db: Store, art: string) {
       })
     }
     const song = join(dir, 'score.wav')
-    await ff([
-      '-f',
-      'lavfi',
-      '-i',
-      'aevalsrc=(0.15*sin(2*PI*110*t)+0.08*sin(2*PI*165*t)+0.1*sin(2*PI*220*t)+0.06*sin(2*PI*329.63*t))*exp(-3*mod(t\\,0.5)):d=12:s=44100',
-      song,
-    ])
+    await score(song, 12)
     const a = await ingest(db, p.id, song, 'Glass & stone', 'Demo • synthesized')
     p.clips.push({ ...placement(p.tracks[2].id, 0, 12000, a.id), fadeOut: 900 })
     const ref = await ingest(db, p.id, join(art, 'ridge.png'), 'Mara • key art', 'Demo • AI concept art')
@@ -94,5 +88,37 @@ export async function demo(db: Store, art: string) {
     throw e
   } finally {
     await rm(dir, { recursive: true })
+  }
+}
+
+function score(song: string, seconds: number) {
+  return ff([
+    '-f',
+    'lavfi',
+    '-i',
+    'aevalsrc=(0.15*sin(2*PI*110*t)+0.08*sin(2*PI*165*t)+0.1*sin(2*PI*220*t)+0.06*sin(2*PI*329.63*t))*exp(-3*mod(t\\,0.5)):d=' +
+      seconds +
+      ':s=44100',
+    song,
+  ])
+}
+export async function practice(db: Store, art: string) {
+  const p = db.save(blank('My first movie'))
+  const dir = await mkdtemp(join(tmpdir(), 'of-lesson-'))
+  try {
+    for (const [i, path] of ['ridge.png', 'fog.jpg'].entries()) {
+      const a = await ingest(db, p.id, join(art, path), i ? 'Forest' : 'Above the clouds', 'Practice photo')
+      p.clips.push(placement(p.tracks[0].id, i * 4000, 4000, a.id))
+    }
+    const song = join(dir, 'music.wav')
+    await score(song, 7)
+    const a = await ingest(db, p.id, song, 'Practice music', 'Synthesized')
+    p.clips.push({ ...placement(p.tracks[2].id, 0, a.duration, a.id), fadeOut: 800 })
+    return db.save(p)
+  } catch (e) {
+    db.remove(p.id)
+    throw e
+  } finally {
+    await rm(dir, { recursive: true, force: true })
   }
 }
