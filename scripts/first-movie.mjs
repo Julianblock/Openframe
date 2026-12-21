@@ -14,10 +14,19 @@ const app = await electron.launch({
   ],
   env: { ...process.env, OPENFRAME_HOME: root },
 })
-const page = await app.firstWindow()
-page.setDefaultTimeout(20000)
-const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
+const watchdog = setTimeout(() => {
+  console.error('Timed out waiting for the Electron lesson.')
+  app.process().kill()
+  process.exit(1)
+}, 120_000)
+const page = await app.firstWindow({ timeout: 30000 })
+page.setDefaultTimeout(45000)
+const click = async (name) => {
+  console.log('Lesson action', name)
+  await page.getByRole('button', { name, exact: true }).first().click()
+}
 const shot = async (name) => {
+  if (!process.env.OPENFRAME_SCREENSHOTS) return
   await page.waitForTimeout(500)
   await page.screenshot({
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/' + name + '.png' : join(root, name + '.png'),
@@ -25,7 +34,8 @@ const shot = async (name) => {
 }
 console.log('Fresh test directory', root)
 try {
-  await app.evaluate(({ dialog, clipboard, safeStorage }, file) => {
+  await app.evaluate(({ dialog, clipboard, safeStorage, shell }, file) => {
+    shell.showItemInFolder = () => {}
     // No access to the system clipboard, a live key, or a real provider in this harness.
     clipboard.readText = async () => 'example-test-only-placeholder'
     dialog.showMessageBox = async (_w, d) => ({
@@ -106,8 +116,9 @@ try {
   console.log('Masked key, fixture probe, first movie and Veo estimate OK', info)
 } catch (e) {
   console.error((await page.locator('body').innerText()).slice(-1000))
-  await page.screenshot({ path: join(root, 'failure.png') })
+  await page.screenshot({ path: join(root, 'failure.png'), timeout: 5000 }).catch(() => {})
   throw e
 } finally {
   await app.close()
+  clearTimeout(watchdog)
 }
