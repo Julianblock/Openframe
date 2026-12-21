@@ -36,7 +36,7 @@ import {
   project,
   Dialog,
   type Asset,
-  type Init,
+  type Init,type Provider,
   model,
   type Session,
   type Snapshot,
@@ -105,7 +105,7 @@ function App() {
     [p, P] = useState<Project>(),
     [snap, S] = useState(empty),
     [page, G] = useState('Studio'),
-    [modal, D] = useState(''),
+    [focusProvider,FocusProvider]=useState<Provider>(),[modal, D] = useState(''),
     [error, E] = useState(''),
     [busy, B] = useState(''),
     [saved, A] = useState('Saved'),
@@ -292,7 +292,7 @@ function App() {
       H(false)
       Preview(asset)
     },
-    openProviders: () => D('Providers'),
+    openProviders: provider=>{FocusProvider(provider);D('Providers')},
     openExport: () => {
       H(false)
       D('Export')
@@ -480,10 +480,10 @@ function App() {
                 </span>
                 <ArrowRight />
               </button>
-              <button type="button" className="guide" onClick={() => D('Providers')}>
+              <button type="button" className="guide" onClick={()=>s.openProviders()}>
                 <KeyRound />
                 <span>
-                  API keys & models<small>Cloud providers and local inference</small>
+                  API keys & models<small>Veo, Kling, Gemini, OpenAI, Runway and more</small>
                 </span>
                 <ArrowRight />
               </button>
@@ -652,8 +652,8 @@ function App() {
           )}
           {(modal === 'Setup' || modal === 'Providers') && init && (
             <>
-              <Setup providersOnly={modal === 'Providers'} init={init} refresh={configure} />
-              {p && (
+              <Setup focus={modal==='Providers'?focusProvider:undefined} choose={p?key=>s.load(preset(key,r.prompt)):undefined} providersOnly={modal === 'Providers'} init={init} refresh={configure} />
+              {p && modal==="Setup" && (
                 <button type="button" className="outline" onClick={() => navigate('Tour')}>
                   Start guided tour
                 </button>

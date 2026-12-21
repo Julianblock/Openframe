@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import {useEffect, useState } from 'react'
 import {
   ChevronDown,
-  KeyRound,
+  KeyRound,ClipboardPaste,ExternalLink,
   Check,
   Search,
   ShieldCheck,
@@ -10,11 +10,11 @@ import {
   HardDrive,
   FileInput,
 } from 'lucide-react'
-import { api, type Init, type Provider, providers, field } from './shared.js'
+import { api, type Init, type Provider,models, providers, field } from './shared.js'
 import logo from '../../../../demo/mark.svg'
 const files = import.meta.glob('./marks/*.svg', { eager: true, import: 'default' }) as Record<string, string>
 const marks: Record<string, string> = {
-  'fal.ai': 'fal-color',
+  Gemini:'gemini-color',OpenAI:'openai',Runway:'runway','fal.ai': 'fal-color',
   ElevenLabs: 'elevenlabs',
   'Vertex AI': 'vertexai-color',
   Replicate: 'replicate',
@@ -31,9 +31,12 @@ export function Mark({ name }: { name: string }) {
   )
 }
 const descriptions: Record<Provider | string, [string, string]> = {
+  Gemini:['Google · Omni Flash video, Nano Banana images','Use a Google AI Studio API key. Choose Omni Flash to make a video. For Veo 3.1, use a Runway or fal.ai key.'],
+  OpenAI:['GPT Image · Flare and Sunburst','Create an API key on the OpenAI platform and set up API billing. A ChatGPT subscription is separate. OpenAI has discontinued the Sora API.'],
+  Runway:['Gen-4.5, Veo, Kling, Seedance, Wan','Open Runway Dev, create a project and copy a key from API Keys. Use your Runway credits for any model listed here, including Kling.'],
   'fal.ai': [
-    'Image, video & sound',
-    'Import a plain text file containing your fal key. Wan, Veo, FLUX and Stable Audio are available in Generate.',
+    'Veo, Wan, FLUX and Stable Audio',
+    'Sign in to fal.ai, create an API key and copy the whole code. Choose Veo 3.1 Fast for a movie from a description, or animate an image with Veo 3.1.',
   ],
   Replicate: ['FLUX image generation', 'Use your Replicate API token to generate stills with FLUX schnell.'],
   'Sync Labs': [
@@ -66,145 +69,78 @@ const descriptions: Record<Provider | string, [string, string]> = {
     'Start Ollama on port 11434 and enter an installed model tag in the assistant or Script. Check local-only operation before using private material.',
   ],
 }
-export function Credentials({ init, refresh }: { init: Init; refresh: () => Promise<void> }) {
-  const [q, F] = useState(''),
-    [tab, T] = useState('All'),
-    [open, O] = useState(''),
-    [status, S] = useState(''),
-    [working, W] = useState('')
-  const cloud = providers.filter((x) => !['Demo', 'ComfyUI', 'OmniVoice', 'Local HTTP'].includes(x))
-  const local = [...providers.filter((x) => !cloud.includes(x)), 'Ollama']
-  async function configure(n: string, clear = false) {
-    W(n)
-    S('')
-    try {
-      await api('credential', { provider: n as Provider, type: clear ? 'clear' : 'install' })
-      await refresh()
-    } catch (e) {
-      S(String(e))
-    } finally {
-      W('')
-    }
-  }
-  return (
-    <section className="connections">
-      <div className="connectionTools row">
-        <div className="switches">
-          {['All', 'Cloud', 'Local'].map((x) => (
-            <button type="button" className={x === tab ? 'on' : ''} key={x} onClick={() => T(x)}>
-              {x}
-            </button>
-          ))}
-        </div>
-        <div className="grow" />
-        <label className="search">
-          <Search />
-          <input aria-label="Find provider" placeholder="Find a provider" {...field(q, F)} />
-        </label>
-      </div>
-      <div className="security">
-        <ShieldCheck />
-        <span>
-          Keys stay in your OS keyring. Import a temporary file containing only the token, then delete the
-          file. Connecting does not test or spend credits.
-        </span>
-      </div>
-      {[cloud, local].map((group, i) => {
-        const label = i ? 'Local' : 'Cloud'
-        const rows = group.filter(
-          (n) =>
-            (tab === 'All' || tab === label) &&
-            (n + descriptions[n].join(' ')).toLowerCase().includes(q.toLowerCase()),
-        )
-        if (!rows.length) return null
-        return (
-          <section key={label}>
-            <div className="overline">
-              {label} · {rows.length}
-            </div>
-            {rows.map((n) => {
-              const set = init.configured.includes(n as Provider),
-                configurable = i === 0 || n === 'ComfyUI',
-                expanded = open === n
-              const action = n === 'ComfyUI' ? 'graph' : n === 'Vertex AI' ? 'token' : 'key'
-              return (
-                <div key={n} className={'connection ' + (expanded ? 'expanded' : '')}>
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    onClick={() => {
-                      O(expanded ? '' : n)
-                      S('')
-                    }}
-                  >
-                    <Mark name={n} />
-                    <b>{n}</b>
-                    <span>{descriptions[n][0]}</span>
-                    <small className={set ? 'connected' : ''}>
-                      {n === 'Demo'
-                        ? 'Demo mode'
-                        : n === 'Ollama' || n === 'Local HTTP'
-                          ? 'On demand'
-                          : n === 'OmniVoice'
-                            ? set
-                              ? 'Installed'
-                              : 'Not installed'
-                            : set
-                              ? 'Configured'
-                              : 'Not configured'}
-                    </small>
-                    <ChevronDown />
-                  </button>
-                  {expanded && (
-                    <div className="connectionInfo">
-                      <p>{descriptions[n][1]}</p>
-                      {n === 'OmniVoice' && !set && (
-                        <code>npm run voice:setup -- --accept-noncommercial</code>
-                      )}
-                      {configurable && (
-                        <div className="row">
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={!!working}
-                            onClick={() => configure(n)}
-                          >
-                            <FileInput />
-                            {working === n ? 'Waiting…' : (set ? 'Replace ' : 'Import ') + action}
-                          </button>
-                          {set && (
-                            <button type="button" disabled={!!working} onClick={() => configure(n, true)}>
-                              Remove {action}
-                            </button>
-                          )}
-                          <small>{set ? 'Stored · Live access unverified' : 'Native file picker'}</small>
-                        </div>
-                      )}
-                      {status && <p role="alert">{status}</p>}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </section>
-        )
-      })}
-      {![...cloud, ...local].some((n) =>
-        (n + descriptions[n].join(' ')).toLowerCase().includes(q.toLowerCase()),
-      ) && <p>No matching provider.</p>}
-    </section>
-  )
+type ConnectionsProps={init:Init;refresh:()=>Promise<void>;focus?:Provider;choose?:(key:string)=>void}
+const cloud=providers.filter(x=>!['Demo','ComfyUI','OmniVoice','Local HTTP'].includes(x))
+const local=[...providers.filter(x=>!cloud.includes(x)),'Ollama']
+function KeyEditor({provider,init,refresh}:{provider:Provider}&ConnectionsProps){
+ const [pending,P]=useState(false),[busy,B]=useState(''),[message,M]=useState('')
+ const set=init.configured.includes(provider)
+ useEffect(()=>()=>{void api('credential',{provider,type:'forget'})},[provider])
+ async function act(type:string){
+ if(busy)return
+ B(type);M('')
+ try{
+ const status=await api('credential',{provider,type})
+ if(status==='Cancelled')return
+ if(type==='paste')P(true)
+ if(['clear','install','save','forget'].includes(type)){P(false);await refresh()}
+ M(status)
+ }catch(e){M(String(e).replace(/.*Error: /,''))}
+ finally{B('')}
+ }
+ const graph=provider==='ComfyUI'
+ return <div className="keyEditor">
+ {!graph&&<>
+ <div className="row spread">
+ <b>{provider==='Vertex AI'?'Access token':provider+' API key'}</b>
+ <button type="button" className="getKey" disabled={!!busy} onClick={()=>act('portal')}>{provider==='Vertex AI'?'Token instructions':'Get a key'} <ExternalLink/></button></div>
+ <div className="row"><input type="password" aria-label={provider+' key'} autoComplete="off" readOnly value={pending||set?'••••••••••••••••':''} placeholder="Paste your key here" onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='v'){e.preventDefault();void act('paste')}}} onPaste={e=>{e.preventDefault();void act('paste')}}/>
+ <button type="button" className="outline" disabled={!!busy} onClick={()=>act('paste')}><ClipboardPaste/>Paste</button></div>
+ <small>{pending?'Unsaved key · Save within five minutes.':set?'Saved on this computer. Paste a new key to replace it.':'Copy the key from your account. Click Paste, confirm, then Save key.'}</small></>}
+ <div className="row keyActions">
+ {!graph&&<>
+ <button type="button" className="primary" disabled={!!busy||!pending} onClick={()=>act('save')}>Save key</button>
+ <button type="button" className="outline" disabled={!!busy||(!set&&!pending)} onClick={()=>act(pending?'testDraft':'test')}>{busy.startsWith('test')?'Checking…':'Test connection'}</button></>}
+ <button type="button" disabled={!!busy} onClick={()=>act('install')}><FileInput/>{graph?'Import graph':'Import key'}</button>
+ {(pending||set)&&<button type="button" disabled={!!busy} onClick={()=>act(pending?'forget':'clear')}>{pending?'Discard':graph?'Remove graph':'Remove key'}</button>}
+ </div>
+ {message&&<p role="status">{message}</p>}
+ </div>
 }
-export function Setup({
-  init,
-  refresh,
-  providersOnly = false,
-}: {
-  init: Init
-  refresh: () => Promise<void>
-  providersOnly?: boolean
-}) {
-  const [tab, T] = useState(providersOnly ? 1 : 0)
+export function Credentials({init,refresh,focus,choose}:ConnectionsProps){
+ const [q,F]=useState(''),[tab,T]=useState('All'),[open,O]=useState<string>(focus||'')
+ const shown=(group:string[],category:string)=>group.filter(n=>(tab==='All'||tab===category)&&[n,...descriptions[n],...models.filter(m=>m.provider===n).map(m=>m.title+' '+m.mode)].join(' ').toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>Number(b===focus)-Number(a===focus))
+ const groups=[shown([...cloud],'Cloud'),shown(local,'Local')]
+ return <section className="connections">
+ <h3>What do you want to make?</h3>
+ <p>One account is enough. An API key is a private code that lets OpenFrame use that account. Your provider may charge for each result.</p>
+ <div className="connectionTools row"><label className="search grow"><Search/><input aria-label="Find provider" placeholder="Find a model or company" {...field(q,x=>{F(x);O('')})}/></label>
+ <div className="switches">{['All','Cloud','Local'].map(x=><button type="button" className={x===tab?'on':''} key={x} onClick={()=>{T(x);O('')}}>{x}</button>)}</div></div>
+ <div className="row findModel">{['Veo','Kling','Wan','Seedance','Gemini','OpenAI','Lip sync'].map(n=><button type="button" key={n} aria-pressed={q===n} onClick={()=>{T('All');F(q===n?'':n);O('')}}>{n}</button>)}</div>
+ <div className="security"><ShieldCheck/><span>Saved keys are encrypted on this device. Testing contacts the provider without generating media or spending credits.</span></div>
+ {groups.map((rows,i)=>!rows.length?null:<section key={i?'local':'cloud'}>
+ <div className="overline">{i?'On your computer':'Cloud accounts'} · {rows.length}</div>
+ {rows.map(n=>{
+ const set=init.configured.includes(n as Provider),expanded=open===n
+ const options=models.filter(m=>m.provider===n)
+ return <div key={n} className={'connection '+(expanded?'expanded':'')}>
+ <button type="button" aria-expanded={expanded} onClick={()=>O(expanded?'':n)}>
+ <Mark name={n}/><b>{n}</b><span>{descriptions[n][0]}</span>
+ <small className={set?'connected':''}>{n==='Demo'?'Demo mode':n==='Ollama'||n==='Local HTTP'?'On demand':n==='OmniVoice'?set?'Installed':'Not installed':set?'Key saved':n==='ComfyUI'?'Import graph':'+ Add key'}</small>
+ <ChevronDown/></button>
+ {expanded&&<div className="connectionInfo">
+ <p>{descriptions[n][1]}</p>
+ {n==='OmniVoice'&&!set&&<code>npm run voice:setup -- --accept-noncommercial</code>}
+ {(i===0||n==='ComfyUI')&&<KeyEditor provider={n as Provider} init={init} refresh={refresh}/>}
+ {options.map(m=><div key={m.id} className="modelLine"><div><b>{m.title}</b> · {m.mode}<small>{m.unit}</small></div>
+ {choose&&<button type="button" className="outline" onClick={()=>choose(m.id)}>Use model</button>}</div>)}
+ </div>}</div>
+ })}</section>)}
+ {!groups.flat().length&&<p>No match. Clear the search or try a model name like Veo.</p>}
+ </section>
+}
+export function Setup({init,refresh,focus,choose,providersOnly=false}:ConnectionsProps&{providersOnly?:boolean}){
+ const [tab, T] = useState(providersOnly ? 1 : 0)
   return (
     <div className="setup">
       <div className="switches">
@@ -249,7 +185,7 @@ export function Setup({
           </button>
         </>
       ) : tab === 1 ? (
-        <Credentials init={init} refresh={refresh} />
+        <Credentials focus={focus} choose={choose} init={init} refresh={refresh} />
       ) : (
         <>
           {tour.map(([title, detail]) => (

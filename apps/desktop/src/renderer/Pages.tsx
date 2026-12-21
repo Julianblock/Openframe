@@ -291,7 +291,7 @@ export function Page({ s, name, importMedia }: { s: Session; name: string; impor
           </div>
         </>
       ) : name === 'Provider Integrations' ? (
-        <Credentials init={init} refresh={refresh} />
+        <Credentials choose={key=>s.load(preset(key))} init={init} refresh={refresh} />
       ) : name === 'Cost Analytics' ? (
         <Costs s={s} />
       ) : name === 'Settings' ? (

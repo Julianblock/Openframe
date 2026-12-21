@@ -43,7 +43,7 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
     result = snap.assets.find((a) => a.id === latest?.asset)
   async function submit() {
     if (!s.init.configured.includes(m.provider)) {
-      s.go('Provider Integrations')
+      s.openProviders(m.provider)
       return
     }
     validate(r, snap.assets)
@@ -77,6 +77,10 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
         <>
           <div className="forms">
             <label>
+              Make something
+              <span className="formatTabs">{[['Video','Text to video'],['Image','Text to image'],['Audio','Text to speech']].map(([name,mode])=><button type="button" aria-pressed={m.mode===mode} key={name} onClick={()=>s.load(preset(mode==='Text to video'?'fal-ai/veo3.1/fast':models.find(x=>x.mode===mode)!.id,r.prompt))}>{name}</button>)}</span>
+            </label>
+            <label>
               Generation type
               <select
                 {...field(m.mode, (mode) =>
@@ -100,6 +104,9 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   ))}
               </select>
             </label>
+            {m.provider==='Demo'?<button type="button" className="outline" onClick={()=>s.openProviders()}>Connect an API key</button>:<button type="button" className="connectionShortcut" onClick={()=>s.openProviders(m.provider)}><Mark name={m.provider}/>{m.provider}<span>{s.init.configured.includes(m.provider)?'Manage →':'Add key →'}</span></button>}
+            {m.videoRate&&<div className="row"><label>Length<select aria-label="Video length" value={r.seconds??6} onChange={e=>update({seconds:Number(e.target.value) as 4|6|8})}>{[4,6,8].map(n=><option key={n} value={n}>{n} seconds</option>)}</select></label>
+            {m.videoRate.audio!==undefined&&<label className="row"><input type="checkbox" checked={!!r.soundtrack} onChange={e=>update({soundtrack:e.target.checked})}/>Sound</label>}</div>}
             {models.filter((x) => x.mode === m.mode).length > 1 && (
               <details>
                 <summary>Compare & route</summary>
@@ -129,7 +136,7 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
               </details>
             )}
             {m.provider === 'Demo' && (
-              <small>Offline demo · Returns an illustrated fixture. No inference.</small>
+              <small>Free practice image. Choose Video above to make a movie from your description.</small>
             )}
             {m.mode !== 'Lip sync' && (
               <>
@@ -273,7 +280,7 @@ export function Inspector({ s, r, set }: { s: Session; r: Input; set: (v: Input)
                   Aspect
                   <select {...field(r.ratio || '', (ratio) => update({ ratio: ratio || undefined }))}>
                     <option value={''}>Default</option>
-                    {['16:9', '9:16', '1:1'].map((t) => (
+                    {(m.videoRate?['16:9','9:16']:['16:9', '9:16', '1:1']).map((t) => (
                       <option key={t}>{t}</option>
                     ))}
                   </select>

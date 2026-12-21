@@ -148,7 +148,7 @@ export function Performance({
     if (busy) return
     if (!ready) {
       stop()
-      s.openProviders()
+      s.openProviders(m.provider)
       return
     }
     B(voice ? 'Preparing reference…' : 'Preparing matched segments…')
