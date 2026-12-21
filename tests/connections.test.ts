@@ -134,3 +134,25 @@ test.each([
   )
   await expect(a.submit()).rejects.toThrow(/Invalid response/)
 })
+test.each(['gen4_turbo', 'gen4.5', 'veo3.1_fast', 'veo3.1', 'kling3.0_standard', 'kling3.0_pro'])(
+  'Runway %s sends a cropped photo to the image endpoint',
+  async (remote) => {
+    const mock = vi.fn(async (_url: unknown, _opts?: RequestInit) => Response.json({ id: 'ok' }))
+    const j = job('runway/image/' + remote)
+    if (remote.startsWith('gen')) delete j.input.soundtrack
+    expect(() => validate(j.input, [])).toThrow(/media/)
+    await adapter(j, token, ['demo/0.png'], signal, mock).submit()
+    expect(mock.mock.calls[0][0]).toBe('https://api.dev.runwayml.com/v1/image_to_video')
+    expect(JSON.parse(String(mock.mock.calls[0][1]?.body))).toMatchObject({
+      model: remote,
+      duration: 4,
+      promptText: 'waves',
+      promptImage: expect.stringMatching(/^data:image\/jpeg;base64,/),
+      ratio: remote.endsWith('_pro') ? '1080:1920' : '720:1280',
+    })
+  },
+)
+test('Veo Fast photo price is per second, Turbo has no sound option', () => {
+  expect(estimate({ ...input, model: 'fal-ai/veo3.1/fast/image-to-video' })).toBe(0.6)
+  expect(estimate({ ...input, model: 'runway/image/gen4_turbo', soundtrack: undefined })).toBe(0.2)
+})

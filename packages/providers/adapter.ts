@@ -100,10 +100,13 @@ export function adapter(
               : landscape
                 ? '1280:720'
                 : '720:1280'
+          const withImage = m.mode === 'Image to video'
+          const promptImage = withImage ? await firstFrame(paths[0], landscape, signal) : undefined
           return accepted(
             (
-              await json(runway + '/text_to_video', {
-                model: m.id,
+              await json(runway + (withImage ? '/image_to_video' : '/text_to_video'), {
+                model: m.remoteId ?? m.id,
+                promptImage,
                 promptText: r.prompt,
                 duration: r.seconds ?? 6,
                 ratio,
@@ -230,6 +233,30 @@ function decoded(data: unknown): Result {
   const buffer = Buffer.from(data, 'base64')
   if (!buffer.length) throw Error('Invalid response')
   return { data: buffer }
+}
+// Match the framing shown in Studio and keep inline images below the Runway data URI limit.
+async function firstFrame(path: string, wide: boolean, signal: AbortSignal) {
+  const size = wide ? '1280:720' : '720:1280'
+  const bytes = await ff(
+    [
+      ...input(path),
+      '-vf',
+      'scale=' + size + ':force_original_aspect_ratio=increase,crop=' + size + ',setsar=1',
+      '-frames:v',
+      '1',
+      '-q:v',
+      '2',
+      '-f',
+      'image2pipe',
+      '-c:v',
+      'mjpeg',
+      'pipe:1',
+    ],
+    signal,
+  )
+  const uri = 'data:image/jpeg;base64,' + bytes.toString('base64')
+  if (uri.length > 5000000) throw Error('Choose a smaller picture')
+  return uri
 }
 async function falInput(m: Model, j: Job, paths: string[], signal: AbortSignal) {
   const { prompt, seed, ratio = '16:9', negative, frames, resolution } = j.input

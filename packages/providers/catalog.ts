@@ -15,6 +15,7 @@ export const providers = [
 ] as const
 export type Provider = (typeof providers)[number]
 export interface Model {
+  remoteId?: string
   id: string
   provider: Provider
   title: string
@@ -87,6 +88,15 @@ function veo(path: string, title: string, silent: number, audio: number, image =
     rate.unit,
     rate,
   )
+}
+function firstFrame(source: Model): Model {
+  return {
+    ...source,
+    id: 'runway/image/' + source.id,
+    remoteId: source.id,
+    mode: 'Image to video',
+    refs: ['image'],
+  }
 }
 export const models: Model[] = [
   {
@@ -214,6 +224,13 @@ export const models: Model[] = [
   ),
   veo('veo3.1/fast', 'Veo 3.1 Fast', 0.1, 0.15),
   veo('veo3.1', 'Veo 3.1', 0.2, 0.4),
+  veo('veo3.1/fast/image-to-video', 'Veo 3.1 Fast', 0.1, 0.15, true),
+  firstFrame(runway('gen4_turbo', 'Gen-4 Turbo', 0.05)),
+  firstFrame(runway('gen4.5', 'Gen-4.5', 0.12)),
+  firstFrame(runway('veo3.1_fast', 'Veo 3.1 Fast', 0.1, 0.15)),
+  firstFrame(runway('veo3.1', 'Veo 3.1', 0.2, 0.4)),
+  firstFrame(runway('kling3.0_standard', 'Kling 3 Standard', 0.09, 0.13)),
+  firstFrame(runway('kling3.0_pro', 'Kling 3 Pro', 0.12, 0.17, '1080p')),
   veo('veo3.1/image-to-video', 'Veo 3.1', 0.2, 0.4, true),
   runway('gen4.5', 'Gen-4.5', 0.12),
   runway('veo3.1', 'Veo 3.1', 0.2, 0.4),
