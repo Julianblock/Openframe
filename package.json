@@ -25,7 +25,8 @@
     "package": "npm run build && electron-builder --publish never",
     "demo": "node scripts/art.mjs",
     "licenses": "node scripts/licenses.mjs",
-    "test:mcp": "npm run build && node scripts/mcp-test.mjs"
+    "test:mcp": "npm run build && node scripts/mcp-test.mjs",
+    "voice:setup": "node scripts/setup-voice.mjs"
   },
   "build": {
     "appId": "org.openframe.studio",
@@ -52,7 +53,8 @@
       "target": "AppImage"
     },
     "extraResources": [
-      "demo"
+      "demo",
+      "workers/voice_worker.py"
     ],
     "icon": "demo/icon.png"
   },
