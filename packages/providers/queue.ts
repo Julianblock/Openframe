@@ -35,9 +35,9 @@ export class Queue{
  return this.make(j,key,m.provider==='Demo'?[join(this.art,j.created%3+'.png')]:j.input.refs.map(a=>this.db.path(j.project,a)),signal)
  }
  async cancel(j:Job){
- if(j.state==='Queued'||j.external&&active(j)){
+ if(j.state==='Queued'||j.external&&active(j)&&j.state!=='Processing'){
  if(j.external)await this.client(j,AbortSignal.timeout(20000)).cancel()
- this.running.get(j.id)?.abort();this.db.put({...j,state:'Cancelled'})
+ const latest=this.db.jobs(j.project).find(x=>x.id===j.id);if(!latest||!active(latest)||latest.state==='Processing')throw Error('Result already processing');this.running.get(j.id)?.abort();this.db.put({...j,state:'Cancelled'})
  }else throw Error('Cannot cancel at this stage')
  }
  async tick(limit=1,only?:string){
@@ -54,6 +54,14 @@ export class Queue{
  await Promise.all(started)
  }
  private async step(j:Job){
+ if(j.state==='Queued'){
+ const claimed=this.db.atomic(()=>{
+ const row=this.db.jobs(j.project).find(v=>v.id===j.id)
+ if(row?.state!=='Queued')return false
+ this.db.put({...j,state:'Uploading'});return true
+ })
+ if(!claimed)return
+ }else if(!j.external)return
  const controller=new AbortController()
  this.running.set(j.id,controller)
  const save=(state:Job['state'])=>{if(!controller.signal.aborted){j.state=state;this.db.put(j)}}

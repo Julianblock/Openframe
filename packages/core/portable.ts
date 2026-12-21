@@ -2,6 +2,7 @@ import {open,mkdtemp,rm} from 'node:fs/promises'
 import {createReadStream} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {models} from '../providers/catalog.js'
 import {z} from 'zod'
 import {id,uid,project,jobInput} from './schema.js'
 import type {Store} from './store.js'
@@ -27,6 +28,7 @@ export async function unpack(db:Store,path:string){
  if(size>16000000)throw Error('Invalid manifest size')
  const bytes=Buffer.alloc(size);await file.read(bytes)
  const data=manifest.parse(JSON.parse(String(bytes)))
+ if(!data.project.scenes.length||data.project.prompts.some(p=>!models.some(m=>p.model===m.id)))throw Error('Unsupported project or preset')
  let pos=4+size
  if(data.assets.reduce((n,a)=>n+a.bytes,pos)!==(await file.stat()).size)throw Error('Media length mismatch')
  const p=db.save({...data.project,id:key,revision:0});created=true
