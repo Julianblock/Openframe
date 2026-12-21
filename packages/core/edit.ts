@@ -80,3 +80,52 @@ export function breakdown(p: Project) {
     }
   })
 }
+
+export const cuts = ['Cut', 'Dissolve', 'Fade out & in'] as const
+export type Cut = (typeof cuts)[number]
+export function sequence(p: Project, track: string) {
+  return p.clips.filter((c) => c.track === track).sort((a, b) => a.start - b.start)
+}
+// Represent a join using existing clip positions and fades. A dissolve brings the next
+// shot forward over the first and leaves the first fully opaque under it.
+export function joinStyle(a: Clip, b: Clip): Cut | undefined {
+  const overlap = end(a) - b.start
+  if (overlap > 0 && overlap === b.fadeIn && !a.fadeOut) return 'Dissolve'
+  if (overlap === 0) return a.fadeOut && b.fadeIn ? 'Fade out & in' : 'Cut'
+}
+export function audioTail(p: Project, a: Clip) {
+  if (a.fadeOut || !a.asset) return a.fadeOut
+  return (
+    p.clips.find((b) => b.track === a.track && b.start > a.start && b.fadeIn && end(a) - b.start === b.fadeIn)
+      ?.fadeIn || 0
+  )
+}
+export function transition(p: Project, left: string, style: Cut, ms: number) {
+  const a = p.clips.find((c) => c.id === left)
+  if (!a || !p.tracks.find((t) => t.id === a.track && !t.lock && t.kind === 'video'))
+    throw Error('Select an unlocked picture track.')
+  const lane = sequence(p, a.track)
+  const i = lane.indexOf(a),
+    b = lane[i + 1]
+  if (!b || !joinStyle(a, b)) throw Error('Move these shots together first.')
+  const length = style === 'Cut' ? 0 : style === 'Dissolve' ? ms : Math.round(ms / 2)
+  if (
+    length >= Math.min(a.length - a.fadeIn, b.length - b.fadeOut - audioTail(p, b)) ||
+    (length && length < 40)
+  )
+    throw Error('Choose a shorter transition or longer shots.')
+  const shift = end(a) - b.start - (style === 'Dissolve' ? length : 0)
+  for (const item of lane.slice(i + 1)) item.start += shift
+  b.fadeIn = length
+  a.fadeOut = style === 'Fade out & in' ? length : 0
+}
+export function replaceShot(p: Project, source: string, take: Asset) {
+  const c = p.clips.find((x) => x.id === source)
+  if (!c || take.kind !== 'video' || !p.tracks.some((t) => t.id === c.track && !t.lock && t.kind === 'video'))
+    throw Error('Select an unlocked shot.')
+  if (take.duration <= c.fadeIn + Math.max(c.fadeOut, audioTail(p, c)))
+    throw Error('Use a longer take or shorten the fades first.')
+  const change = take.duration - c.length
+  for (const later of p.clips) if (later.track === c.track && later.start > c.start) later.start += change
+  Object.assign(c, { asset: take.id, offset: 0, rate: 1, length: take.duration })
+}

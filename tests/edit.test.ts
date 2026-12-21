@@ -24,3 +24,22 @@ test('reject unsupported workflow actions, break down screenplay and detect peak
   )
   expect(detect(Array.from({ length: 80 }, (_, i) => (i % 25 ? 0 : 100)))).toEqual([500, 1000, 1500])
 })
+import { transition, audioTail, joinStyle } from '../packages/core/edit.js'
+test('changing a join reverses its overlap without moving separate music', () => {
+  const p = blank('Cut')
+  const [a, b, c] = [0, 4000, 8000].map((at) => placement(p.tracks[0].id, at, 4000, id()))
+  const song = placement(p.tracks[2].id, 100, 12000, id())
+  p.clips = [b, a, c, song]
+  transition(p, a.id, 'Dissolve', 500)
+  expect(joinStyle(a, b)).toBe('Dissolve')
+  expect([a.fadeOut, audioTail(p, a), b.start, b.fadeIn, c.start, song.start]).toEqual([
+    0, 500, 3500, 500, 7500, 100,
+  ])
+  transition(p, a.id, 'Fade out & in', 1000)
+  expect([a.fadeOut, b.fadeIn, b.start, c.start]).toEqual([500, 500, 4000, 8000])
+  transition(p, a.id, 'Cut', 0)
+  expect(a.fadeOut + b.fadeIn).toBe(0)
+  expect(() => transition(p, a.id, 'Dissolve', 4100)).toThrow(/shorter/)
+  p.tracks[0].lock = true
+  expect(() => transition(p, a.id, 'Dissolve', 500)).toThrow(/unlocked/)
+})

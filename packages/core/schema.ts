@@ -206,7 +206,7 @@ export const duration = (p: Project) => p.clips.reduce((t, c) => Math.max(t, end
 export const enabled = (p: Project) =>
   p.tracks
     .filter((t) => !t.mute && (!p.tracks.some((x) => x.solo && x.kind === t.kind) || t.solo))
-    .flatMap((t) => p.clips.filter((c) => c.track === t.id))
+    .flatMap((t) => p.clips.filter((c) => c.track === t.id).sort((a, b) => a.start - b.start))
 export const newShot = (prompt = ''): z.infer<typeof shot> => ({
   id: id(),
   title: 'New shot',

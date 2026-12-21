@@ -1,6 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { SkipBack, SkipForward, Maximize, Play, Pause, StepBack, StepForward } from 'lucide-react'
-import { url, tc, enabled, end, frame, duration, type Clip, type Asset, type Session } from './shared.js'
+import {
+  audioTail,
+  url,
+  tc,
+  enabled,
+  end,
+  frame,
+  duration,
+  type Clip,
+  type Asset,
+  type Session,
+} from './shared.js'
 function Layer({
   s,
   c,
@@ -28,7 +39,11 @@ function Layer({
     const target = (c.offset + t * c.rate) / 1000
     if (Math.abs(el.currentTime - target) > (playing ? 0.1 : 0.015)) el.currentTime = target
     el.playbackRate = c.rate
-    el.volume = Math.max(0, Math.min(1, c.volume * volume * opacity))
+    const tail = audioTail(s.p, c)
+    el.volume = Math.max(
+      0,
+      Math.min(1, c.volume * volume * Math.min(opacity, tail ? (c.length - t) / tail : 1)),
+    )
     if (playing && el.paused) void el.play().catch(() => {})
     else if (!playing) el.pause()
   }, [visible, playing, t, c, opacity, volume])

@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import { z } from 'zod'
 import { duration, enabled, end, type Project } from '../core/schema.js'
-import { checkClips } from '../core/edit.js'
+import { checkClips, audioTail } from '../core/edit.js'
 import type { Store } from '../core/store.js'
 import { ff, input, probe } from './files.js'
 export const settings = z.object({
@@ -76,10 +76,11 @@ export async function render(
       if (still) args.push('-loop', '1', '-framerate', String(f))
       else args.push('-ss', String(c.offset / 1000))
       args.push('-t', String(still ? l : l * c.rate), ...input(src))
+      const tail = audioTail(p, c)
       const fade = (audio: boolean) =>
         [
           [c.fadeIn, 0, 'in'],
-          [c.fadeOut, l - c.fadeOut / 1000, 'out'],
+          [audio ? tail : c.fadeOut, l - (audio ? tail : c.fadeOut) / 1000, 'out'],
         ]
           .filter((t) => t[0])
           .map(
