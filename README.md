@@ -6,6 +6,8 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 ![OpenFrame Studio running on macOS with the Beyond the Ridge demo](docs/studio.png)
 
+[Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
+
 **0.2 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
@@ -31,9 +33,19 @@ The launch desk appears on every start. Choose **Setup & tutorial** to check sto
 - Analyze a song for transients, correct markers, assemble a rough cut and add timed lyrics. Prepare short MP4 and WAV segments for lip sync.
 - Choose from 12 palettes, pause decorative motion, resize the workspace or press Cmd/Ctrl K to navigate. Save an editable archive with source media.
 
-![Assistant navigating the demo](docs/assistant.png)
+### Inside the studio
 
-![Storyboard with original key art and CC0 landscape footage](docs/storyboard.png)
+Open any screenshot for a closer look. These are captures from the packaged app using demo media and synthetic test speech.
+
+| [Plan the sequence](docs/README.md#plan-a-sequence) | [Make a cut](docs/README.md#make-a-cut) |
+|---|---|
+| [![Shot list and storyboard](docs/storyboard.png)](docs/storyboard.png) | [![Right-click menu and clip inspector](docs/clip-menu.png)](docs/clip-menu.png) |
+| **[Ask the assistant](docs/README.md#navigate-by-chat)** | **[Follow the guided tour](docs/README.md#set-up-the-workspace)** |
+| [![Project summary and approved edits in chat](docs/assistant.png)](docs/assistant.png) | [![Tour spotlight on the editing timeline](docs/tour.png)](docs/tour.png) |
+| **[Clone a permitted voice locally](docs/performance.md)** | **[Check replacement audio](docs/performance.md#match-a-performance)** |
+| [![A completed OmniVoice take made from synthetic speech](docs/voice.png)](docs/voice.png) | [![Source timing preview before cloud lip sync](docs/timing.png)](docs/timing.png) |
+| **[Choose a workspace palette](docs/README.md#choose-a-palette)** | **[Export a movie](docs/README.md#export-a-movie)** |
+| [![Daylight and eleven optional palettes](docs/palettes.png)](docs/palettes.png) | [![MP4 delivery settings](docs/export.png)](docs/export.png) |
 
 [Editing guide](docs/editing.md) · [Agent and CLI guide](docs/agents.md) · [Platform troubleshooting](docs/release.md)
 
