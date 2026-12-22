@@ -28,6 +28,7 @@ jobs:
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/shot-test.mjs
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/create.mjs
       - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/planning.mjs
+      - run: xvfb-run -a -s "-screen 0 1920x1080x24" node scripts/cast.mjs
   compile:
     strategy:
       matrix:
