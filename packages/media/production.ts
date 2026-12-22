@@ -2,7 +2,7 @@ import { join, basename } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { setTimeout as wait } from 'node:timers/promises'
-import { type Brief, type Progress, plan, quote } from '../core/brief.js'
+import { type Brief, type Progress, plan, quote, requiredInputs } from '../core/brief.js'
 import { blank, newShot, placement, type Asset, type Job } from '../core/schema.js'
 import { active } from '../core/store.js'
 import { detect } from '../core/edit.js'
@@ -47,6 +47,10 @@ export async function produce(
     ms = Math.round(b.seconds * 1000)
   if (b.audio === 'song' && (!song || (await checkSong(song)).duration !== ms))
     throw Error('Choose your song again. Its length has changed.')
+  const needs = requiredInputs(b)
+  if (needs.sync || needs.photo)
+    throw Error('This request needs a performance or photo setup. No text-only job was sent.')
+  if (needs.song && b.audio !== 'song') throw Error('Attach the requested recording first.')
   const { cost, count } = quote(b)
   const m = b.engine === 'offline' ? null : model(b.engine)
   if (

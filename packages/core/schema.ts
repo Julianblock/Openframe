@@ -71,6 +71,23 @@ export const jobInput = z.object({
 })
 export const steps = z.enum(['Storyboard', 'Analyze beats', 'Assemble', 'Insert', 'Approval', 'Render'])
 export const project = z.object({
+  performance: z
+    .object({
+      song: uid,
+      stem: uid.optional(),
+      sync: z.boolean(),
+      engine: z.enum([
+        'fal-ai/veo3.1/fast/image-to-video',
+        'runway/image/veo3.1_fast',
+        'runway/image/gen4.5',
+        'runway/image/kling3.0_standard',
+      ]),
+      rows: z
+        .array(z.object({ shot: uid, start: ms, length: ms.min(1000).max(8000), sing: z.boolean() }))
+        .min(1)
+        .max(200),
+    })
+    .optional(),
   version: z.literal(1),
   id: uid,
   revision: z.int().nonnegative(),

@@ -266,6 +266,8 @@ export const briefSchema = z.object({
   portrait: z.boolean(),
   engine: z.enum(engines),
   audio: z.enum(['song', 'score', 'silent']),
+  requireSync: z.boolean().optional(),
+  requirePhoto: z.boolean().optional(),
   story: z
     .array(z.object({ title: z.string().max(70), description: z.string().max(550) }))
     .min(1)
@@ -274,6 +276,25 @@ export const briefSchema = z.object({
   edits: z.array(z.string().trim().min(1).max(900)).max(200).optional(),
 })
 export type Brief = z.infer<typeof briefSchema>
+export function requiredInputs(b: Pick<Brief, 'idea' | 'answers' | 'requireSync' | 'requirePhoto'>) {
+  const text = [b.idea, ...Object.values(b.answers)].join(' ')
+  const sync =
+    !!b.requireSync ||
+    /lip[ -]?(?:sync|synch|sing)|sing(?:ing|s)? (?:along|to (?:my|the) (?:song|track))|mouth (?:animation|movements?)/i.test(
+      text,
+    )
+  const photo =
+    !!b.requirePhoto ||
+    /\bavatars?\b|(?:upload|attach|supply|bring|provide|use|animate|reference|my|own|from)\b.{0,48}\b(?:images?|portraits?|pictures?|photos?|headshots?|pics?)\b|(?:image|photo)[ -]to[ -]video|character references?/i.test(
+      text,
+    )
+  const song =
+    sync ||
+    /(?:uploaded|existing|recorded|my|attached)\s+(?:song|track|recording)|(?:song|track).{0,18}recorded|sync.{0,20}(?:song|music|track)/i.test(
+      text,
+    )
+  return { sync, photo, song }
+}
 export type Song = { name: string; duration: number }
 export type Progress = { message: string; fraction: number; key?: string }
 export function plan(b: Brief, wave: number[] = []) {
