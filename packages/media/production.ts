@@ -56,7 +56,7 @@ export async function produce(
   if (
     m &&
     !(await confirm(
-      `Send ${count} shot descriptions to ${m.provider} for ${m.title}? Your audio stays here.\n\n${m.unit} · estimated ${money(cost)} USD for all shots. Actual charges may vary. Stopping may still incur charges for shots already submitted.`,
+      `Send ${count} shot descriptions to ${m.provider} for ${m.title}? Text only. No uploaded characters, photo references or lip sync. Your audio stays here.\n\n${m.unit} · estimated ${money(cost)} USD for all shots. Actual charges may vary. Stopping may still incur charges for shots already submitted.`,
     ))
   )
     return
@@ -101,6 +101,23 @@ export async function produce(
         (m ? 'Generating' : 'Illustrating') + ' shot ' + (i + 1) + ' of ' + count,
         0.04 + (0.74 * i) / count,
       )
+      if (
+        m?.output === 'video' &&
+        i > 0 &&
+        !(await confirm(
+          'Continue with text-only shot ' +
+            (i + 1) +
+            ' of ' +
+            count +
+            '? No photo references or lip sync. Estimated ' +
+            money(cost / count) +
+            ' USD for this shot via ' +
+            m.provider +
+            '. Cancel to stop and keep the earlier takes.',
+        ))
+      )
+        throw Error('Stopped before the next charge. Open the partial project to review.')
+      signal.throwIfAborted()
       const shot = p.scenes[0].shots[i]
       const start = m ? c.start : Math.round((frame(c.start) * 1000) / 24)
       const frames = frame(c.start + c.length) - frame(c.start)

@@ -280,7 +280,7 @@ export function requiredInputs(b: Pick<Brief, 'idea' | 'answers' | 'requireSync'
   const text = [b.idea, ...Object.values(b.answers)].join(' ')
   const sync =
     !!b.requireSync ||
-    /lip[ -]?(?:sync|synch|sing)|sing(?:ing|s)? (?:along|to (?:my|the) (?:song|track))|mouth (?:animation|movements?)/i.test(
+    /lip[\s-]?(?:syn|sing)|sing(?:ing|s)? (?:along|to (?:my|the) (?:song|track))|mouth (?:animation|movements?)/i.test(
       text,
     )
   const photo =
