@@ -239,6 +239,10 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
     go('review')
   }
   function next(quick = false) {
+    if (/sk-(?:proj-)?[\w-]{20,}|AIza[\w-]{20,}/i.test(idea + reply)) {
+      warn('That looks like a private key. Remove it and use API keys & models.')
+      return
+    }
     if (!idea.trim()) {
       box.current?.focus()
       warn('Describe what you’d like to see, or try an example.')

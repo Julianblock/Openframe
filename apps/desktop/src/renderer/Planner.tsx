@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronDown, Check, KeyRound } from 'lucide-react'
+import { ArrowRight, ChevronDown, Check, KeyRound, Info } from 'lucide-react'
 import {
   planners,
   textModels,
@@ -98,7 +98,10 @@ export function Requirements({
       ? required + ' key saved'
       : required + ' key needed'
     : 'No visual key needed'
-  const summary = !ready ? 'Install video tools' : suggested
+  const limitation = rows.some(
+    (x) => x.task === 'Separate step needed' || x.task === 'Check unsupported requests',
+  )
+  const summary = !ready ? 'Install video tools' : limitation ? 'Review limitations' : suggested
   const content = (
     <div className="needList">
       <p>
@@ -107,7 +110,7 @@ export function Requirements({
       </p>
       {rows.map(({ task, detail, provider, later }) => (
         <div className="needRow" key={task}>
-          {provider ? <Mark name={provider} /> : <Check />}
+          {provider ? <Mark name={provider} /> : <Info />}
           <div>
             <b>{task}</b>
             {later && <small>Finish in Studio</small>}
@@ -147,7 +150,7 @@ export function Requirements({
         </details>
       )}
       <small>
-        Planning on this computer · ${init.planEstimate.toFixed(5)} estimated across all projects
+        AI planning history · ${init.planEstimate.toFixed(5)} estimated across all projects
         {init.planUnknown ? ' · ' + init.planUnknown + ' calls with unknown cost' : ''}. Media estimates are
         separate.
       </small>
