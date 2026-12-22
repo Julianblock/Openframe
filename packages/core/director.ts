@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { engines, formats, type Brief } from './brief.js'
+import { requiredInputs, engines, formats, type Brief } from './brief.js'
 import { model, models, type Provider } from '../providers/catalog.js'
 
 export const planners = ['OpenAI', 'Gemini'] as const
@@ -114,6 +114,24 @@ export function checklist(b: Brief, extras: Direction['extras'], ready: boolean)
       task: 'Install video tools',
       detail: 'Open Setup to check FFmpeg, FFprobe and H.264 support.',
     })
+  const required = requiredInputs(b)
+  if (required.sync || required.photo) {
+    const provider = b.engine !== 'offline' && model(b.engine).provider === 'Runway' ? 'Runway' : 'fal.ai'
+    list.push({
+      task: 'Avatar photos',
+      detail:
+        'Add one portrait per performer. Choose who appears in each shot. Motion sends the selected photo and description.',
+      provider,
+    })
+    if (required.sync)
+      list.push({
+        task: 'Lip sync',
+        detail:
+          'Approve each face video and matching song excerpt separately. A full-length isolated vocal track is optional.',
+        provider: 'Sync Labs',
+      })
+    return list
+  }
   if (b.engine === 'offline')
     list.push({ task: 'Animated scenery', detail: 'Made on this computer. No visual provider key.' })
   else {
