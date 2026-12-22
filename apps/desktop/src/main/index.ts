@@ -1,3 +1,5 @@
+import { checkSong, produce } from '../../../../packages/media/production.js'
+import { briefSchema } from '../../../../packages/core/brief.js'
 import { cameraMove } from '../../../../packages/media/motion.js'
 import { checkConnection, portals } from '../../../../packages/providers/connections.js'
 import { suggest } from '../../../../packages/providers/local.js'
@@ -107,6 +109,7 @@ async function start() {
     )
     .catch(() => [])
   let controller: AbortController | undefined
+  win.on('closed', () => production?.abort())
   async function pick(extensions: string[], multiple = false) {
     const r = await dialog.showOpenDialog(win, {
       properties: multiple ? ['openFile', 'multiSelections'] : ['openFile'],
@@ -122,7 +125,9 @@ async function start() {
   const confirm = async (message: string) =>
     (await dialog.showMessageBox(win, { message, buttons: ['Cancel', 'Confirm'], defaultId: 0, cancelId: 0 }))
       .response === 1
+  let song: string | undefined, production: AbortController | undefined
   const schema = z.object({
+    brief: briefSchema.optional(),
     key: uid.optional(),
     asset: uid.optional(),
     job: uid.optional(),
@@ -200,6 +205,39 @@ async function start() {
       }
       return checkConnection(provider, what === 'testDraft' ? vault.pending(provider) : vault.read(provider))
     }
+    if (action === 'chooseSong') {
+      if (production) throw Error('Finish this movie first.')
+      const path = drop?.[0] ?? (await pick(['wav', 'mp3', 'flac', 'm4a', 'aac', 'aiff', 'ogg']))[0]
+      if (!path) return
+      const info = await checkSong(path)
+      song = path
+      return info
+    }
+    if (action === 'stopMovie') {
+      production?.abort()
+      return
+    }
+    if (action === 'produce') {
+      if (production) throw Error('Already making a movie.')
+      const brief = briefSchema.parse(a.brief)
+      const selected = brief.engine === 'offline' ? undefined : model(brief.engine)
+      if (selected && !vault.has(selected.provider)) throw Error('Connect ' + selected.provider + ' first.')
+      production = new AbortController()
+      try {
+        return await produce(
+          queue,
+          brief,
+          song,
+          confirm,
+          (info) => {
+            if (!win.isDestroyed()) win.webContents.send('production', info)
+          },
+          production.signal,
+        )
+      } finally {
+        production = undefined
+      }
+    }
     if (action === 'new') return db.save(blank(a.name || 'Untitled', a.type))
     if (action === 'practice') return practice(db, art)
     if (action === 'demo') return demo(db, art)
@@ -215,6 +253,17 @@ async function start() {
     const k = uid.parse(a.key),
       p = db.read(k)
     switch (action) {
+      case 'saveMovie': {
+        const movie = db
+          .assets(k)
+          .find((x) => x.id === a.asset && x.kind === 'video' && x.origin === 'Guided export')
+        if (!movie) throw Error('Movie missing from project.')
+        const path = await output('OpenFrame.mp4')
+        if (!path) return
+        await copyFile(db.path(k, movie.id), path, 1)
+        shell.showItemInFolder(path)
+        return basename(path)
+      }
       case 'suggest':
         if (
           a.name &&
@@ -425,6 +474,8 @@ async function start() {
     )
       throw Error('Invalid sender')
     try {
+      if (action === 'native-song')
+        return await handle('chooseSong', {}, [z.string().min(1).max(4096).parse(data)])
       if (action === 'native-media') {
         const request = z
           .object({ key: uid, paths: z.array(z.string().min(1).max(4096)).min(1).max(32) })

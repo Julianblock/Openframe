@@ -1,3 +1,4 @@
+import type { Progress, Brief, Song } from '../../../../packages/core/brief.js'
 import { useEffect, useRef, type ReactNode, type ChangeEvent } from 'react'
 import type { Project, Asset, Job, Input, Track, Clip } from '../../../../packages/core/schema.js'
 import type { Options } from '../../../../packages/media/render.js'
@@ -23,6 +24,7 @@ export interface Snapshot {
   history: { time: number; event: string }[]
 }
 export type Data = {
+  brief?: Brief
   key?: string
   asset?: string
   job?: string
@@ -38,6 +40,10 @@ export type Data = {
   length?: number
 }
 interface Actions {
+  chooseSong: Song | undefined
+  stopMovie: void
+  produce: { key: string; asset: string } | undefined
+  saveMovie: string | undefined
   relink: void
   detach: void
   suggest: string | undefined
@@ -69,6 +75,8 @@ interface Actions {
 declare global {
   interface Window {
     studio: {
+      songFile: (file: File) => Promise<Song>
+      onProduction: (fn: (p: Progress) => void) => () => void
       drop: (key: string, files: File[]) => Promise<string[]>
       invoke: <K extends keyof Actions>(action: K, data?: Data) => Promise<Actions[K]>
       onProgress: (fn: (n: number) => void) => () => void
