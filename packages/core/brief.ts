@@ -269,7 +269,7 @@ export const briefSchema = z.object({
   edits: z.array(z.string().trim().min(1).max(900)).max(200).optional(),
 })
 export type Brief = z.infer<typeof briefSchema>
-export type Song = { name: string; duration: number; wave: number[] }
+export type Song = { name: string; duration: number }
 export type Progress = { message: string; fraction: number; key?: string }
 export function plan(b: Brief, wave: number[] = []) {
   const length = Math.round(b.seconds * 1000)

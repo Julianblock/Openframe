@@ -91,7 +91,7 @@ export async function demo(db: Store, art: string) {
   }
 }
 
-function score(song: string, seconds: number) {
+export function score(song: string, seconds: number) {
   return ff([
     '-f',
     'lavfi',
