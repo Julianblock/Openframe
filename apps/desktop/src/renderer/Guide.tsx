@@ -74,6 +74,8 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
       const p = source
         ? await api(source.performance ? 'open' : 'recoverSong', { key: source.id })
         : await api('castStart', { brief })
+      if (!p.performance || p.performance.rows.some((r) => !p.scenes[0]?.shots.some((s) => s.id === r.shot)))
+        throw Error('The storyboard changed. Restore missing shots in Studio first.')
       showCast(p)
       picker(false)
       await refresh()
@@ -83,6 +85,12 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
       read(false)
     }
   }
+  useEffect(() => {
+    if (!init.resumeCast || sessionStorage.castOpened) return
+    sessionStorage.castOpened = 'true'
+    const first = castProjects.find((x) => x.performance)
+    if (first) void enterCast(first)
+  }, [])
   const [small, collapse] = useState(localStorage.collapsed === 'true')
   const [idea, write] = useState(''),
     [reply, say] = useState(''),

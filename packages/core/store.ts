@@ -39,6 +39,26 @@ export class Store {
   set(key: string, value: string) {
     this.db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run(key, value)
   }
+  castList() {
+    const candidates = this.db
+      .prepare(`
+ SELECT p.id, json_type(data,'$.performance') IS NOT NULL AS performance,
+ (json_type(data,'$.performance') IS NULL AND json_array_length(data,'$.scenes')=1
+ AND json_array_length(data,'$.scenes[0].shots')>0 AND EXISTS (
+ SELECT 1 FROM assets a JOIN json_each(data,'$.clips') c
+ ON a.id=json_extract(c.value,'$.asset')
+ WHERE a.project=p.id AND json_extract(info,'$.kind')='audio'
+ AND json_extract(info,'$.origin')='Imported'
+ AND json_extract(c.value,'$.start')=0 AND json_extract(c.value,'$.length')=json_extract(info,'$.duration')
+ )) AS repairable FROM projects p`)
+      .all()
+    const byId = new Map(candidates.map((x) => [x.id, x]))
+    return this.list().map((item) => ({
+      ...item,
+      repairable: !!byId.get(item.id)?.repairable,
+      performance: !!byId.get(item.id)?.performance,
+    }))
+  }
   list() {
     return this.db
       .prepare(

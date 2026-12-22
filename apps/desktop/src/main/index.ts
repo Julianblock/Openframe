@@ -151,22 +151,8 @@ async function start() {
     const a = schema.parse(data || {})
     if (action === 'init')
       return {
-        list: db.list().map((item) => {
-          const project = db.read(item.id)
-          const repairable =
-            !project.performance &&
-            project.scenes.length === 1 &&
-            project.scenes[0].shots.length > 0 &&
-            db
-              .assets(item.id)
-              .some(
-                (a) =>
-                  a.kind === 'audio' &&
-                  a.origin === 'Imported' &&
-                  project.clips.some((c) => c.asset === a.id && c.start === 0 && c.length === a.duration),
-              )
-          return { ...item, repairable, performance: !!project.performance }
-        }),
+        list: db.castList(),
+        resumeCast: process.argv.includes('--resume-cast'),
         current: db.get('current'),
         library: db.library,
         binaries,

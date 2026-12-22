@@ -8,6 +8,7 @@ export * from '../../../../packages/core/schema.js'
 export * from '../../../../packages/core/edit.js'
 export * from '../../../../packages/providers/catalog.js'
 export interface Init {
+  resumeCast?: boolean
   planEstimate: number
   planUnknown: number
   list: {
