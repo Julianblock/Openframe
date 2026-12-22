@@ -405,11 +405,22 @@ export function Setup({
       </div>
       {tab === 0 ? (
         <>
-          <h3>Start here</h3>
-          <p>
-            You can edit your own videos for free. Try animating a sample photo first. To create new footage
-            with AI, connect one account under API keys & models.
-          </p>
+          <h3>Make a first cut from one idea</h3>
+          <ol className="firstSteps">
+            <li>On Create, describe what you want to see. Try “A music video of a city at midnight.”</li>
+            <li>
+              Drop in your song, or use the sample music. Choose <b>Start</b> for a few questions or{' '}
+              <b>Choose for me</b> to skip them.
+            </li>
+            <li>
+              Try the free illustrated draft to check timing. For custom footage, choose AI video and connect
+              the account shown.
+            </li>
+            <li>
+              Play the result, then choose <b>Save MP4</b>. To change the shots, choose <b>Edit in Studio</b>.
+            </li>
+          </ol>
+          <h3>Prefer to practice editing photos?</h3>
           <button type="button" className="primary" onClick={practice}>
             Make my first movie
           </button>
