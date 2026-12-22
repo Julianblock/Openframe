@@ -8,7 +8,7 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 [Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
 
-**0.5 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.6 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
 
@@ -19,11 +19,23 @@ npm ci
 npm run dev
 ```
 
+## Connect your AI guide
+
+Choose **OpenAI** or **Gemini**. Click **Get a key**, copy the code from the provider, then **Paste → Test connection → Save key**. Continue with that account. For a private rehearsal choose **Work offline**. You can switch later using the button above the idea box.
+
+![OpenAI and Gemini first-run setup](docs/ai-setup.png)
+
+The AI asks questions about your idea and writes the shot descriptions. Open **What you’ll need** to see which accounts and recordings the plan calls for. OpenFrame looks up these requirements in its model catalog. You can correct suggested tasks, choose a different model and connect a missing account before making anything.
+
+![Example setup checklist for Kling and lip sync with a mocked planning response](docs/requirements.png)
+
+Planning uses paid or free-tier text calls on your account. Each call requires confirmation. Media generation has a separate estimate and approval. Never paste keys into the idea box or chat.
+
 ## Make a first cut
 
 1. Type “A music video of a midnight drive through Tokyo in the rain.” Drop in a song or leave the sample music turned on.
 2. Click **Start** for a couple of questions, or **Choose for me** to skip straight to the plan. Try a skit, commercial, movie, show or YouTube video to get different questions.
-3. Check the plan and click **Make my music video**. The free version makes an animated timing sketch with illustrated skylines, coastlines or mountains. For custom people and actions, choose **AI video**, connect the account shown and review the estimated total before confirming.
+3. Check the plan and click **Make my music video**. The free illustrated draft makes an animated timing sketch with illustrated skylines, coastlines or mountains. For custom people and actions, choose **AI video**, connect the account shown and review the estimated total before confirming.
 4. Watch the result. **Save MP4** saves a copy. **Change plan** lets you try another version. **Edit in Studio** opens each shot and the sound on separate tracks.
 
 | Answer in your own words | Check the plan |
@@ -32,7 +44,7 @@ npm run dev
 
 ![An illustrated draft playing locally with an imported test track](docs/first-cut.png)
 
-The guide uses local templates and keyword matching. You can inspect and edit every shot before making a movie. The song stays on this computer. [See the complete walkthrough and limits](docs/README.md#start-a-project).
+Offline mode uses local templates and keyword matching. You can inspect and edit every shot before making a movie. The song stays on this computer. [See the complete walkthrough and limits](docs/README.md#start-a-project).
 
 For an existing project use **Projects**. To practice editing, select **Studio → Open offline demo**. Scrub the ruler, press S to split a selected shot, then drag a clip edge. Demo generation history is simulated.
 
@@ -99,6 +111,7 @@ Open any screenshot for a closer look. These are captures from the packaged app 
 
 | Integration | Current surface | Verification |
 |---|---|---|
+| OpenAI or Gemini planning | Creative questions, shot descriptions and setup suggestions | Mocked |
 | Demo | Offline illustrative fixture | Desktop and CLI tested |
 | Gemini | Omni Flash 1.2 video and Nano Banana 3 images | Mocked |
 | OpenAI | GPT Image 2.6 Flare and Sunburst | Mocked |
