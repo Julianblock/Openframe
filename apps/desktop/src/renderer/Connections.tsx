@@ -37,11 +37,11 @@ export function Mark({ name }: { name: string }) {
 }
 const descriptions: Record<Provider | string, [string, string]> = {
   Gemini: [
-    'Google · Omni Flash video, Nano Banana images',
+    'Google · Omni Flash video, Nano Banana images, AI planning',
     'Use a Google AI Studio API key. Choose Omni Flash to make a video. For Veo 3.1, use a Runway or fal.ai key.',
   ],
   OpenAI: [
-    'GPT Image · Flare and Sunburst',
+    'GPT Image · Flare and Sunburst, AI planning',
     'Create an API key on the OpenAI platform and set up API billing. A ChatGPT subscription is separate. OpenAI has discontinued the Sora API.',
   ],
   Runway: [
@@ -118,7 +118,7 @@ export function Account({
     </div>
   )
 }
-function KeyEditor({ provider, init, refresh }: { provider: Provider } & ConnectionsProps) {
+export function KeyEditor({ provider, init, refresh }: { provider: Provider } & ConnectionsProps) {
   const [pending, P] = useState(false),
     [busy, B] = useState(''),
     [message, M] = useState('')
@@ -251,8 +251,8 @@ export function Credentials({ init, refresh, focus, choose }: ConnectionsProps) 
     <section className="connections">
       <h3>What do you want to make?</h3>
       <p>
-        One account is enough. An API key is a private code that lets OpenFrame use that account. Your
-        provider may charge for each result.
+        Choose an account for the task you want. An API key is a private code that lets OpenFrame use that
+        account. Your provider may charge for each result.
       </p>
       <div className="connectionTools row">
         <label className="search grow">
