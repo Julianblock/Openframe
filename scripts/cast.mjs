@@ -1,7 +1,8 @@
+import { portraits } from './portraits.mjs'
 import { _electron as electron } from 'playwright'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { ff } from '../dist/packages/media/files.js'
 const root = mkdtempSync(join(tmpdir(), 'openframe-cast-'))
@@ -35,13 +36,13 @@ try {
       }
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [files.shift()] })
     },
-    [song, resolve('demo/1.png'), resolve('demo/2.png')],
+    [song, ...portraits(root)],
   )
   await click('Work offline')
   await page
     .getByLabel('Describe your idea')
     .fill(
-      'An animated music video. I can upload images of both avatars. Match lipsyncing to my recorded song.',
+      'River and Sky trade verses on the night ferry. Warm deck lights, sea mist. I can upload images of both avatars for lip sync to my song.',
     )
   await click('Choose for me')
   await page.getByText(/Your song → avatar photos/).waitFor()
@@ -63,6 +64,10 @@ try {
   await page.waitForFunction(() => document.querySelector('.castPreview audio')?.currentTime > 5.15)
   await page.getByRole('button', { name: /Pause/ }).click()
   assert(await page.getByRole('button', { name: /Animate shot 2/ }).isDisabled())
+  await page
+    .locator('.castPreview textarea')
+    .fill('Sky sings the response from the top deck. Amber lamps pass behind her as the ferry pulls away.')
+  await page.locator('.castPreview textarea').blur()
   await shot('cast', true)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1080, 730))
   await shot('compact-cast')
