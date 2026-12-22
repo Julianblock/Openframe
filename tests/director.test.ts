@@ -108,3 +108,12 @@ test('catalog alone determines account, local mode and manual follow-up work', (
   expect(rows.slice(2).every((x) => x.later)).toBe(true)
   expect(checklist({ ...b, engine: 'offline' }, [], true).some((x) => x.provider)).toBe(false)
 })
+test('avoid unsupported named services and noncommercial voice claims', () => {
+  for (const idea of ['Use Sora', 'A Suno track', 'Generate through Luma', 'Use Seedance']) {
+    expect(chooseEngine(content, ['Runway'], idea)).toBe('offline')
+    expect(checklist({ ...b, idea }, [], true)[0].task).toBe('Separate step needed')
+  }
+  expect(
+    checklist({ ...b, format: 'Commercial' }, ['clone voice'], true).some((x) => x.provider === 'OmniVoice'),
+  ).toBe(false)
+})

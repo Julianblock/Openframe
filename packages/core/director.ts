@@ -64,10 +64,23 @@ export const directionSchema = z.strictObject({
 })
 export type Direction = z.infer<typeof directionSchema>
 export type Advice = Direction & { estimate: number | null; planner: Planner }
+// Named routes are restricted to the subset supported by automatic assembly.
+export function otherRoute(text: string) {
+  if (/\bsuno\b/i.test(text))
+    return 'OpenFrame can import an exported song from Suno. It cannot generate through Suno.'
+  if (/\b(sora|luma|higgsfield|minimax)\b/i.test(text))
+    return 'This guide cannot submit to the named service. Choose an alternative or import existing footage.'
+  if (/\b(wan|seedance|nano banana|omni flash|gpt image|gen[- ]?4 turbo)\b/i.test(text))
+    return 'That model family is in Studio, outside automatic assembly. Use Models to check the exact version and account.'
+  if (/\b(transcri(?:be|ption)|vocal separation|remove vocals|upscal(?:e|ing))\b/i.test(text))
+    return 'This guide cannot transcribe, separate stems or upscale. Prepare those inputs separately.'
+}
 export function chooseEngine(direction: Direction, configured: Provider[], idea: string): Brief['engine'] {
   const output = direction.visual === 'moving footage' ? 'video' : 'image'
   if (
     direction.visual === 'illustrated timing draft' ||
+    direction.extras.includes('unsupported') ||
+    !!otherRoute(idea) ||
     /\b(offline|free only|no paid|no cloud)\b/i.test(idea)
   )
     return 'offline'
@@ -82,7 +95,8 @@ export function chooseEngine(direction: Direction, configured: Provider[], idea:
           ? m.title.includes('Gen-4.5')
           : true
   })
-  const options = named.length ? named : allowed
+  if (!named.length) return 'offline'
+  const options = named
   return (
     options.find((x) => idea.toLowerCase().includes(model(x).provider.toLowerCase())) ??
     options.find((x) => configured.includes(model(x).provider)) ??
@@ -93,6 +107,8 @@ export function chooseEngine(direction: Direction, configured: Provider[], idea:
 export type Requirement = { task: string; detail: string; provider?: Provider; later?: boolean }
 export function checklist(b: Brief, extras: Direction['extras'], ready: boolean) {
   const list: Requirement[] = []
+  const limitation = otherRoute([b.idea, ...Object.values(b.answers)].join(' '))
+  if (limitation) list.push({ task: 'Separate step needed', detail: limitation })
   if (!ready)
     list.push({
       task: 'Install video tools',
@@ -108,7 +124,11 @@ export function checklist(b: Brief, extras: Direction['extras'], ready: boolean)
         'This selection uses ' +
         m.provider +
         ' for ' +
-        (m.output === 'video' ? 'video clips.' : 'still images.'),
+        (m.output === 'video' ? 'video clips.' : 'still images.') +
+        (m.title === 'Veo 3.1 Fast'
+          ? ' Choose either Runway or fal.ai here. A Gemini key cannot pay for these routes.'
+          : ''),
+
       provider: m.provider,
     })
   }
@@ -159,6 +179,15 @@ export function checklist(b: Brief, extras: Direction['extras'], ready: boolean)
         })
         break
       case 'clone voice':
+        if (b.format === 'Commercial') {
+          list.push({
+            later,
+            task: 'Commercial voice rights',
+            detail:
+              'Use licensed recordings. The bundled workflow for local voice cloning uses noncommercial weights.',
+          })
+          break
+        }
         list.push({
           later,
           task: 'Local voice cloning',
