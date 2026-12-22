@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — local preview
+
+- Fixed a costly failure where the guided cut could submit text-only video despite a request for photos and lip sync. Older builds should be closed before generating.
+- Added Cast & song with a free timed still preview, one photo per performer, vocal handoffs and separate approvals for image animation and lip sync.
+- Recover eligible older plans into a copy and reuse existing footage as silent cutaways. The original ledger and edit stay in place.
+- Text-only video now states that it excludes these inputs and requires confirmation for each further shot. No automatic refunds or provider credits.
+
 ## 0.6.0 — local preview
 
 - Start with OpenAI, Gemini or an explicit offline choice. Remember the choice and keep the editor accessible.

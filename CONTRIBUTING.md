@@ -15,3 +15,5 @@ Run `node scripts/shot-test.mjs` after building for native file drops, the in-ed
 Run `node scripts/create.mjs` after building for the skit, documentary and song paths. It captures the creation guide with OPENFRAME_SCREENSHOTS=1. Regenerate the sky texture with `node scripts/sky.mjs` using system FFmpeg.
 
 Run `node scripts/planning.mjs` after building. The harness uses a synthetic credential and intercepts outbound planning requests. Keep the mock label on its screenshot. No API keys should be set in the test environment.
+
+Run `node scripts/cast.mjs` after building to exercise song import, performer assignment, preview and handoff. Use the bundled synthetic fixtures. Adapter payloads, refusal paths and rendered audio are tested in `tests/cast.test.ts`.

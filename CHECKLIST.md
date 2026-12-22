@@ -52,7 +52,8 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 
 ## Performance correction
 
-- [ ] Block generic generation for performance and reference requests
-- [ ] Recover a copy of an existing song project without spending
-- [ ] Import avatar images, assign singers, sync exact song excerpts and preview each shot
-- [ ] Test media, approval boundaries, recovery and packaged UI without paid calls
+- [x] Block generic generation for performance and reference requests
+- [x] Recover a copy of an existing song project without spending
+- [x] Import avatar images, assign singers, sync exact song excerpts and preview each shot
+- [x] Test media, approval boundaries, recovery and packaged UI without paid calls
+- [ ] Verify singing and identity preservation with fresh, authorized live credentials and spend approval
