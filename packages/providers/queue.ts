@@ -16,6 +16,9 @@ export class Queue {
     private make = adapter,
     private worker = join(art, '..', 'workers', 'voice_worker.py'),
   ) {}
+  configured(provider: Provider) {
+    return !!this.secret(provider)
+  }
   recover() {
     for (const j of this.db.jobs().filter(active)) {
       const linked = this.db.assets(j.project).find((a) => a.origin === j.id)

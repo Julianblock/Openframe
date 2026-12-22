@@ -20,7 +20,7 @@ export async function checkSong(path: string) {
   return { name: basename(path), duration: song.duration }
 }
 
-async function result(queue: Queue, j: Job, signal: AbortSignal) {
+export async function result(queue: Queue, j: Job, signal: AbortSignal) {
   while (active(j)) {
     if (signal.aborted) {
       await queue.cancel(j).catch(() => {})
