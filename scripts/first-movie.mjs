@@ -85,6 +85,7 @@ try {
   await click('Remove key')
   await page.getByText(/Copy the key from/).waitFor()
   await click('Close dialog')
+  await click('Studio')
   await page.getByText('Make my first movie').first().click()
   await click('Make free clip')
   await click('Replace shot')

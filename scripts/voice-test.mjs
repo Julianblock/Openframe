@@ -27,6 +27,7 @@ try {
   await app.evaluate(({ dialog }, file) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] })
   }, resolve(reference))
+  await click('Studio')
   await click('New project')
   await page.getByLabel('Project name').fill('Synthetic recording')
   await click('Create project')

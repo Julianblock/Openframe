@@ -69,6 +69,7 @@ try {
     path: process.env.OPENFRAME_SCREENSHOTS ? 'docs/connections.png' : join(root, 'connections.png'),
   })
   await click('Close dialog')
+  await click('Studio')
   await click('Open offline demo')
   await page
     .locator('.screen video')
