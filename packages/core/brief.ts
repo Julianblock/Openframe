@@ -266,6 +266,11 @@ export const briefSchema = z.object({
   portrait: z.boolean(),
   engine: z.enum(engines),
   audio: z.enum(['song', 'score', 'silent']),
+  story: z
+    .array(z.object({ title: z.string().max(70), description: z.string().max(550) }))
+    .min(1)
+    .max(12)
+    .optional(),
   edits: z.array(z.string().trim().min(1).max(900)).max(200).optional(),
 })
 export type Brief = z.infer<typeof briefSchema>
@@ -311,10 +316,14 @@ export function plan(b: Brief, wave: number[] = []) {
     'Slow push in',
   ]
   return points.slice(0, -1).map((start, i) => {
-    const title = beats[n === 1 ? 0 : Math.round((i * (beats.length - 1)) / (n - 1))]
+    const part = b.story?.[n === 1 ? 0 : Math.round((i * (b.story.length - 1)) / (n - 1))]
+    const title = part?.title ?? beats[n === 1 ? 0 : Math.round((i * (beats.length - 1)) / (n - 1))]
     const line = lines[Math.min(lines.length - 1, Math.floor((i * lines.length) / n))] || b.idea
     const prompt =
       b.edits?.[i] ??
+      (part
+        ? part.description + (n > (b.story?.length || 0) ? '. ' + angles[i % angles.length] : '')
+        : undefined) ??
       [
         brief.slice(0, 684),
         title,
