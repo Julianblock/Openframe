@@ -2,13 +2,13 @@
 
 **Your models. Your API keys. Your footage. Your workflow.**
 
-A local-first desktop editor for planning shots, generating takes and cutting a film to music. Start with your own footage or the included 12-second demo. Edit and export offline without an account, subscription, hosted database or telemetry.
+A local-first desktop editor for planning shots, generating takes and cutting a film to music. Start with one sentence. Add a song if you have one, answer a few questions and watch your first cut. Edit and export offline without an account, subscription, hosted database or telemetry.
 
-![OpenFrame Studio running on macOS with the Beyond the Ridge demo](docs/studio.png)
+![Create a film from an idea or drop in a song](docs/welcome.png)
 
 [Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
 
-**0.4 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.5 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
 
 ## Quick start
 
@@ -19,9 +19,22 @@ npm ci
 npm run dev
 ```
 
-The launch desk appears on every start. Choose **Setup & tutorial** to check storage and FFmpeg, or **Continue** to resume your last project. Select **Open offline demo** to explore. Scrub the ruler, select a shot, press S to split, then trim a clip edge. Click **Export**, choose MP4 and a new destination. The demo history and the built-in image fixture are explicitly simulated. No API request or API key is needed.
+## Make a first cut
 
-![First launch and media setup](docs/welcome.png)
+1. Type “A music video of a midnight drive through Tokyo in the rain.” Drop in a song or leave the sample music turned on.
+2. Click **Start** for a couple of questions, or **Choose for me** to skip straight to the plan. Try a skit, commercial, movie, show or YouTube video to get different questions.
+3. Check the plan and click **Make my music video**. The free version makes an animated timing sketch with illustrated skylines, coastlines or mountains. For custom people and actions, choose **AI video**, connect the account shown and review the estimated total before confirming.
+4. Watch the result. **Save MP4** saves a copy. **Change plan** lets you try another version. **Edit in Studio** opens each shot and the sound on separate tracks.
+
+| Answer in your own words | Check the plan |
+|---|---|
+| [![A skit follow-up question](docs/interview.png)](docs/interview.png) | [![Music video timing and visual options](docs/plan.png)](docs/plan.png) |
+
+![An illustrated draft playing locally with an imported test track](docs/first-cut.png)
+
+The guide uses local templates and keyword matching. You can inspect and edit every shot before making a movie. The song stays on this computer. [See the complete walkthrough and limits](docs/README.md#start-a-project).
+
+For an existing project use **Projects**. To practice editing, select **Studio → Open offline demo**. Scrub the ruler, press S to split a selected shot, then drag a clip edge. Demo generation history is simulated.
 
 ## Turn a picture into a video
 
@@ -40,7 +53,7 @@ Play the result and choose **Replace shot** or **Add to end**. The original stay
 
 ## Your first movie
 
-Choose **Make my first movie** for a free practice run with two pictures and music. Follow the strip above the preview. Choose **Make free clip**, **Replace shot**, **Dissolve**, then **Save movie → Save MP4**. Your finished video runs 7.5 seconds with the default settings.
+Choose **Studio → Make my first movie** for a free practice run with two pictures and music. Follow the strip above the preview. Choose **Make free clip**, **Replace shot**, **Dissolve**, then **Save movie → Save MP4**. Your finished video runs 7.5 seconds with the default settings.
 
 ![Practice project showing where to click Dissolve](docs/lesson.png)
 
@@ -52,7 +65,7 @@ Open **API keys & models** on the launch screen or **Setup → API keys & models
 |---|---|
 | [![Gemini connection with masked paste and test controls](docs/keys.png)](docs/keys.png) | [![Veo Fast duration, sound and estimate](docs/video.png)](docs/video.png) |
 
-For **Veo**, open **Text to video** at launch or **Studio → More → Video**. Pick Veo 3.1 or Veo 3.1 Fast with either fal.ai or Runway. Click **Add key** beside the account name. You can also ask the assistant “Where is Veo?” to open the setup panel.
+For **Veo**, open **Studio → Text to video** at launch or **Studio → More → Video**. Pick Veo 3.1 or Veo 3.1 Fast with either fal.ai or Runway. Click **Add key** beside the account name. You can also ask the assistant “Where is Veo?” to open the setup panel.
 
 ## Make a production
 
@@ -65,6 +78,8 @@ For **Veo**, open **Text to video** at launch or **Studio → More → Video**. 
 - Choose from 12 palettes, pause decorative motion, resize the workspace or press Cmd/Ctrl K to navigate. Save an editable archive with source media.
 
 ### Inside the studio
+
+![OpenFrame Studio running on macOS with the Beyond the Ridge demo](docs/studio.png)
 
 Open any screenshot for a closer look. These are captures from the packaged app using demo media and synthetic test speech.
 
