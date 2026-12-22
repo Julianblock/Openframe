@@ -218,7 +218,33 @@ export function Cast({
       <div className="castGrid" inert={!!busy}>
         <section className="castLeft">
           <h3>1 · Add your performers</h3>
-          <p>One clear face per image. Add everyone before assigning shots.</p>
+          <label>
+            How many performers?
+            <select
+              value={run.performers ?? ''}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                void edit((_, plan) => {
+                  plan.performers = n
+                })
+              }}
+            >
+              <option value="" disabled>
+                Choose a count
+              </option>
+              {run.rows.map((row, n) => (
+                <option key={row.shot} value={n + 1}>
+                  {n + 1} {n === 0 ? 'performer' : 'performers'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            {run.performers && actors.length < run.performers
+              ? 'Add photo ' + (actors.length + 1) + ' of ' + run.performers + '. '
+              : ''}
+            One clear face per image.
+          </p>
           <button
             type="button"
             className="portraitDrop"

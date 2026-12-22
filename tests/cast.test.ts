@@ -7,8 +7,9 @@ import { Store } from '../packages/core/store.js'
 import { id } from '../packages/core/schema.js'
 import { checkClips } from '../packages/core/edit.js'
 import { requiredInputs, type Brief } from '../packages/core/brief.js'
-import { assign, remaining } from '../packages/core/cast.js'
-import { ff, ingest } from '../packages/media/files.js'
+import { assign, remaining, moveCut, blocker } from '../packages/core/cast.js'
+import { render, defaults } from '../packages/media/render.js'
+import { ff, ingest, probe, peaks } from '../packages/media/files.js'
 import { produce } from '../packages/media/production.js'
 import { recoverSong, startCast, runCast } from '../packages/media/cast.js'
 const b: Brief = {
@@ -74,7 +75,14 @@ test('recovery, per-singer motion and a second-shot sync use independent, approv
     const photos = await Promise.all([1, 2].map((i) => ingest(db, p.id, 'demo/' + i + '.png')))
     p.characters = photos.map((a) => ({ name: a.name, id: id(), details: {}, description: '', refs: [a.id] }))
     assign(p, one, photos, p.characters[0].id)
+    p.performance!.performers = 2
+    assign(p, two, photos, p.characters[0].id)
+    expect(blocker(p, db.assets(p.id))).toMatch(/each performer/)
     assign(p, two, photos, p.characters[1].id)
+    expect(() => moveCut(p, 0, 500)).toThrow()
+    moveCut(p, 0, 4550)
+    expect(p.clips.find((x) => x.id === two.clip)?.start).toBe(4550)
+    expect(one.length + two.length).toBe(9100)
     const ready = db.save(p)
     expect(remaining(ready)).toBeGreaterThan(1.6)
     await expect(run()).rejects.toThrow(/Sync Labs/)
@@ -89,6 +97,8 @@ test('recovery, per-singer motion and a second-shot sync use independent, approv
       seconds: 6,
     })
     expect(motion.performance!.rows[1].motion).toBeTruthy()
+    await expect(runCast(q, motion, one.shot, false, yes, signal)).rejects.toThrow(/previous take/)
+    expect(() => moveCut(motion, 0, 4600)).toThrow()
     await expect(run()).rejects.toThrow()
     const synced = await run(true)
     const req = db.jobs()[0].input
@@ -105,6 +115,14 @@ test('recovery, per-singer motion and a second-shot sync use independent, approv
     })
     expect(synced.clips[0]).toMatchObject({ length: 9100, volume: 1, start: 0 })
     checkClips(synced, db.assets(p.id))
+    const movie = join(dir, 'show.mp4')
+    await render(db, synced, movie, { ...defaults, height: 360, fps: 25 })
+    const out = await probe(movie),
+      track = await peaks(movie)
+    expect(out.audio).toBe(true)
+    expect(Math.abs(out.duration - 9100)).toBeLessThan(80)
+    expect(track[25]).toBe(0)
+    expect(track[300]).toBeGreaterThan(0)
     expect(yes).toHaveBeenCalledTimes(2)
     expect(submit).toHaveBeenCalledTimes(2)
     await expect(run(true)).rejects.toThrow()

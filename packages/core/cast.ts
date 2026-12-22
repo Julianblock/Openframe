@@ -143,6 +143,10 @@ export function blocker(p: Project, assets: Asset[]) {
     return 'Restore the full song at the start of the timeline.'
   if (run.stem && Math.abs((available(run.stem, 'audio')?.duration ?? 0) - song.duration) > 42)
     return 'Choose a vocal track aligned to the full song.'
+  if (!run.performers) return 'Set the number of performers and add one avatar each.'
+  const images = new Set(p.characters.filter((c) => available(c.refs[0], 'image')).map((c) => c.refs[0]))
+  if (images.size < run.performers) return 'Add ' + (run.performers - images.size) + ' more avatar photo(s).'
+  const assigned = new Set<string>()
   let at = 0
   for (const [i, r] of run.rows.entries()) {
     const { shot, actor } = castInfo(p, r)
@@ -151,12 +155,15 @@ export function blocker(p: Project, assets: Asset[]) {
     if (r.reuse && !r.sing && available(r.reuse, 'video')) continue
     if (!actor?.name.trim() || !available(actor.refs[0], 'image'))
       return 'Assign an avatar to shot ' + (i + 1) + ' or choose an existing cutaway.'
+    assigned.add(actor.refs[0])
     if (
       !shot.prompt.trim() ||
       (model(run.engine).provider === 'Runway' && requestFor(p, r, false).prompt.length > 1000)
     )
       return 'Check the description for shot ' + (i + 1) + '.'
   }
+  if (assigned.size !== run.performers)
+    return 'Check the cast count. Assign each performer to at least one shot.'
   if (at !== song.duration) return 'Shot lengths must cover the full recording.'
   if (run.sync && !run.rows.some((r) => r.sing)) return 'Choose at least one singing shot for lip sync.'
 }

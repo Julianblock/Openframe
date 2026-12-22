@@ -74,6 +74,7 @@ export const project = z.object({
   performance: z
     .object({
       song: uid,
+      performers: z.int().min(1).max(200).optional(),
       stem: uid.optional(),
       sync: z.boolean(),
       engine: z.enum([

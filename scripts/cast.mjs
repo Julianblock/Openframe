@@ -48,6 +48,8 @@ try {
   assert(await page.getByRole('button', { name: 'Set up cast for free' }).isDisabled())
   await click('Add song')
   await click('Set up cast for free')
+  await page.getByLabel('How many performers?').selectOption('2')
+  await page.getByText(/Add photo 1 of 2/).waitFor()
   await click('Add avatar or drop photos')
   await page.locator('.performer input').first().fill('River')
   await page.locator('.performer input').first().blur()
