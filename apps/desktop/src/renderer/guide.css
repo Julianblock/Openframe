@@ -1,0 +1,441 @@
+.guideHome {
+  --surface: color-mix(in srgb, var(--paper), #eae0cf 21%);
+  display: grid;
+  grid-template-columns: clamp(222px, 17.3vw, 302px) 1fr;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+  height: 100vh;
+  transition: grid-template-columns 0.44s var(--ease);
+  color: #1c2222;
+  font-size: 15px;
+  letter-spacing: -0.018em;
+}
+.guideHome.collapsed {
+  grid-template-columns: 72px 1fr;
+}
+.guideRail,
+.canvas {
+  border-radius: 18px;
+  background: var(--surface);
+  min-width: 0;
+  overflow: hidden;
+}
+.guideRail {
+  padding: 24px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.railBrand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px 0 8px;
+  margin-bottom: 30px;
+}
+.railBrand .logo {
+  font-size: clamp(20px, 1.6vw, 27px);
+  letter-spacing: -0.06em;
+}
+.guideHome svg {
+  width: 19px;
+  height: 19px;
+}
+.guideRail > button,
+.recents button {
+  justify-content: flex-start;
+  border-radius: 30px;
+  gap: 14px;
+  padding: 0 16px;
+  color: #535554;
+  min-height: 48px;
+  font-weight: 510;
+  letter-spacing: -0.02em;
+}
+.guideRail > button.active {
+  background: #1c211f12;
+  color: #191f1e;
+  font-weight: 650;
+}
+.guideRail > button.active svg {
+  color: var(--blue);
+}
+.guideRail > button:hover svg {
+  transform: translateY(-1px);
+}
+.recents {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  margin-top: 25px;
+}
+.recents small {
+  display: block;
+  margin: 6px 16px 12px;
+  font-weight: 600;
+  color: #686965;
+}
+.recents button {
+  font-size: 14px;
+  width: 100%;
+  min-height: 38px;
+}
+.recents span,
+.attachSound span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recents svg {
+  width: 15px;
+}
+.collapsed .guideRail {
+  padding-inline: 10px;
+}
+.collapsed .guideRail > button span,
+.collapsed .recents > *,
+.collapsed .railBrand .logo {
+  display: none;
+}
+.collapsed .railBrand {
+  justify-content: center;
+  padding: 0;
+}
+.canvas {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.headland {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("../../../../demo/headland.jpg") 58% 100% / 100% 95% no-repeat;
+  animation: seaLight 20s ease-in-out alternate infinite;
+  transform-origin: center bottom;
+}
+.canvas:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    var(--surface) 5%,
+    color-mix(in srgb, var(--surface) 70%, transparent) 36%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+.canvas:not(.idea):before {
+  background: linear-gradient(var(--surface) 5%, #faf7f0eb 50%, #faf7f01a 100%);
+}
+@keyframes seaLight {
+  to {
+    transform: scale(1.033);
+    filter: saturate(1.09);
+  }
+}
+.guideContent {
+  width: min(90%, 830px);
+  animation: askIn 0.55s var(--ease) both;
+}
+@keyframes askIn {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+}
+.idea .guideContent {
+  margin-bottom: 19vh;
+  text-align: center;
+  position: relative;
+}
+.guideContent h1 {
+  font:
+    560 clamp(44px, 4.35vw, 74px) / 1.1 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.069em;
+  margin: 0 0 clamp(28px, 4vh, 48px);
+  color: #172220;
+}
+.promptBox,
+.guideSheet {
+  background: #fffefaef;
+  border: 1px solid #493c272d;
+  box-shadow:
+    0 12px 36px #4630160d,
+    0 2px 5px #46301608;
+  border-radius: 24px;
+  padding: 16px;
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
+  animation: askIn 0.65s var(--ease) both;
+}
+.promptBox:focus-within {
+  box-shadow:
+    0 14px 40px #68370b10,
+    0 2px 5px #46301608;
+  border-color: #85765a6e;
+}
+.promptBox textarea,
+.promptBox textarea:focus {
+  background: transparent;
+  padding: 5px 8px;
+  margin: 0 0 14px;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  resize: none;
+  font-size: 19px;
+  letter-spacing: -0.024em;
+  line-height: 1.44;
+}
+.promptBox textarea::placeholder {
+  color: #737574;
+}
+.composerTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.flexSpace {
+  flex: 1;
+}
+.composerTools button,
+.guideSheet .attachSound,
+.formatButtons button,
+.backGuide,
+.formatNote {
+  border-radius: 32px;
+  font-size: 14px;
+  letter-spacing: -0.016em;
+  padding: 11px 16px;
+  font-weight: 550;
+}
+.composerTools button {
+  min-height: 45px;
+  color: #4c504b;
+}
+.composerTools .goGuide {
+  font-size: 16px;
+  font-weight: 620;
+  min-width: 118px;
+  color: #fff;
+  background: var(--blue);
+  padding-inline: 21px;
+}
+.composerTools .goGuide:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue), black 12%);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px #66391424;
+}
+.goGuide svg {
+  transition: transform 0.26s var(--ease);
+}
+.goGuide:hover svg {
+  transform: translateX(3px);
+}
+.attachSound {
+  border: 1px solid #39302230;
+  max-width: 44%;
+}
+.formatButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin: 19px auto 0;
+}
+.formatButtons button {
+  animation: askIn 0.48s 0.08s var(--ease) backwards;
+  padding: 10px 14px;
+  color: #353937;
+  border: 1px solid #39302220;
+  background: #fffdf7b8;
+  backdrop-filter: blur(10px);
+}
+.formatButtons button:nth-child(n + 3) {
+  animation-delay: 0.14s;
+}
+.formatButtons button:nth-child(n + 5) {
+  animation-delay: 0.2s;
+}
+.formatButtons button:hover {
+  transform: translateY(-2px);
+}
+.formatButtons button[aria-pressed="true"] {
+  background: #202825;
+  color: #fff;
+}
+.formatButtons svg {
+  width: 17px;
+  height: 17px;
+}
+.guideContent .formatNote,
+.guideError {
+  background: #fffef8e6;
+  margin: 12px auto 0;
+}
+.guideError {
+  padding: 10px 18px;
+  color: #8c2916;
+  border-radius: 12px;
+  max-width: 680px;
+  text-align: center;
+}
+.backGuide {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+.conversation {
+  margin-bottom: 14vh;
+}
+.yourIdea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-height: 16vh;
+  overflow: auto;
+}
+.yourIdea span {
+  max-width: 84%;
+  padding: 13px 20px;
+  background: #223732;
+  color: #fff;
+  border-radius: 22px 22px 4px 22px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.askGuide {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font:
+    580 clamp(26px, 2.3vw, 38px) / 1.15 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.052em;
+  margin: 4vh 0 16px;
+}
+.askGuide img {
+  width: 34px;
+  animation: blade 0.6s var(--ease);
+}
+.conversation .formatButtons {
+  justify-content: flex-start;
+  margin: 0 0 22px;
+}
+.guideSheet {
+  padding: clamp(22px, 3vw, 38px);
+  display: grid;
+  gap: 17px;
+  max-height: 82vh;
+  overflow: auto;
+  scroll-behavior: smooth;
+}
+.guideSheet h2 {
+  margin: 0;
+  font-size: 36px;
+}
+.guideSheet p {
+  line-height: 1.54;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.guideSheet .planIdea {
+  color: #202721;
+  font-size: 18px;
+  font-weight: 550;
+  max-height: 10vh;
+  overflow: auto;
+}
+.reviewFields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr 1fr minmax(120px, 1.3fr);
+  align-items: end;
+}
+.guideSheet label {
+  font-size: 14px;
+  color: #3a423d;
+}
+.guideSheet select,
+.guideSheet input,
+.reviewFields .attachSound {
+  min-height: 42px;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.guideSheet summary {
+  display: flex;
+  justify-content: space-between;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 13px;
+}
+.shotPlan,
+.studioChoices {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0;
+}
+.studioChoices button {
+  justify-content: flex-start;
+  font-size: 16px;
+  padding: 12px;
+  gap: 18px;
+}
+.progressSheet {
+  text-align: center;
+  justify-items: center;
+  gap: 22px;
+}
+.progressSheet progress {
+  width: 75%;
+}
+.progressSheet > svg {
+  width: 38px;
+  height: 38px;
+  animation: spin 1.4s linear infinite;
+  color: var(--blue);
+}
+.finished video {
+  background: #15201d;
+  width: 100%;
+  height: min(51vh, 480px);
+  border-radius: 14px;
+}
+@media (max-width: 1230px) {
+  .guideRail {
+    padding-inline: 10px;
+  }
+  .guideRail > button {
+    font-size: 14px;
+    gap: 11px;
+  }
+  .guideContent {
+    width: 92%;
+  }
+  .formatButtons button {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+}
+@media (max-height: 810px) {
+  .guideSheet {
+    padding: 20px;
+    gap: 12px;
+  }
+  .guideSheet h2 {
+    font-size: 30px;
+  }
+  .idea .guideContent {
+    margin-bottom: 16vh;
+  }
+}

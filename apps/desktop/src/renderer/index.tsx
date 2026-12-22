@@ -28,7 +28,6 @@ import {
   Mic2,
   Speech,
   LifeBuoy,
-  KeyRound,
   ArrowRight,
   LoaderCircle,
 } from 'lucide-react'
@@ -70,6 +69,7 @@ import { Bin, Viewer, Menu, editorMenu, Tour, type Context } from './EditorTools
 import './style.css'
 import './motion.css'
 import './desk.css'
+import { Guide } from './Guide.js'
 const pages = [
   'Projects',
   'Studio',
@@ -556,102 +556,14 @@ function App() {
   return (
     <>
       {init && !p && (
-        <div className="welcome">
-          <div className="intro">
-            <div className="poster" />
-            <div className="credit">
-              <small>01　/　DEMO FILM</small>
-              <h1>
-                Beyond
-                <br />
-                the Ridge
-              </h1>
-              <button type="button" onClick={() => create('demo')}>
-                <Clapperboard /> Open offline demo <ArrowRight />
-              </button>
-            </div>
-          </div>
-          <section>
-            <div className="row spread">
-              {logo}
-              <Color />
-            </div>
-            <div className="launch">
-              <h2>What do you want to make?</h2>
-              <button type="button" className="startPhoto" onClick={() => create('Blank', 'Photo movie')}>
-                <span>
-                  Photo to video<small>Drop a picture. Describe the action or try a free camera move.</small>
-                </span>
-                <ArrowRight />
-              </button>
-              <div className="choices">
-                <button
-                  type="button"
-                  className="outline"
-                  onClick={async () => {
-                    await create('Blank', 'New scene')
-                    R(preset('fal-ai/veo3.1/fast'))
-                    ToolPanel('Generate')
-                  }}
-                >
-                  Text to video
-                </button>
-                <button
-                  type="button"
-                  className="outline"
-                  onClick={async () => {
-                    await create('Blank', 'Dialogue')
-                    ToolPanel('Lip sync')
-                  }}
-                >
-                  Lip sync
-                </button>
-              </div>
-              {last && (
-                <button type="button" className="outline" onClick={() => open(last.id)}>
-                  Continue {last.name} <ArrowRight />
-                </button>
-              )}
-              <div className="choices">
-                <button type="button" className="outline" onClick={() => D('New project')}>
-                  <Plus />
-                  New project
-                </button>
-                <button type="button" className="outline" onClick={() => D('Projects')}>
-                  <FolderOpen /> Open…
-                </button>
-              </div>
-              <button className="practice" type="button" onClick={startLesson}>
-                <Clapperboard />
-                <span>
-                  Make my first movie<small>Animate a photo, blend two shots and save · Free</small>
-                </span>
-                <ArrowRight />
-              </button>
-
-              <button type="button" className="guide" onClick={() => D('Setup')}>
-                <LifeBuoy />
-                <span>
-                  Setup & tutorial
-                  <small>
-                    {init.binaries.every(Boolean)
-                      ? 'FFmpeg and FFprobe ready · Choose storage'
-                      : 'Install FFmpeg and FFprobe to edit'}
-                  </small>
-                </span>
-                <ArrowRight />
-              </button>
-              <button type="button" className="guide" onClick={() => s.openProviders()}>
-                <KeyRound />
-                <span>
-                  API keys & models<small>Veo, Kling, Gemini, OpenAI, Runway and more</small>
-                </span>
-                <ArrowRight />
-              </button>
-            </div>
-            <small>OpenFrame Studio　/　{init.version}</small>
-          </section>
-        </div>
+        <Guide
+          init={init}
+          open={open}
+          dialog={D}
+          keys={s.openProviders}
+          photo={() => create('Blank', 'Photo movie')}
+          refresh={configure}
+        />
       )}
       {p && init && (
         <div
@@ -714,7 +626,22 @@ function App() {
           </nav>
           <main>
             <header className="top">
-              {logo}
+              <button
+                type="button"
+                aria-label="Back to Create"
+                title="Back to Create"
+                onClick={async () => {
+                  H(false)
+                  await chain.current
+                  if (failed.current) throw Error('Fix the save error before leaving.')
+                  current.current = ''
+                  P(undefined)
+                  go('Studio')
+                  await refresh('')
+                }}
+              >
+                {logo}
+              </button>
               <span className="line" />
               <button type="button" onClick={() => D('Projects')}>
                 <strong>{p.name}</strong>
@@ -808,6 +735,49 @@ function App() {
       {p && preview && <Viewer s={s} a={preview} close={() => Preview(undefined)} />}
       {modal && modal !== 'Export' && (
         <Dialog title={modal} close={() => D('')}>
+          {modal === 'Studio' && (
+            <div className="studioChoices">
+              {last && (
+                <button type="button" onClick={() => open(last.id)}>
+                  <FolderOpen />
+                  Continue {last.name}
+                </button>
+              )}
+              <button type="button" onClick={() => D('New project')}>
+                <Plus />
+                New project
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await create('Blank', 'New scene')
+                  R(preset('fal-ai/veo3.1/fast'))
+                  ToolPanel('Generate')
+                }}
+              >
+                <ArrowRight />
+                Text to video
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await create('Blank', 'Dialogue')
+                  ToolPanel('Lip sync')
+                }}
+              >
+                <Speech />
+                Lip sync
+              </button>
+              <button type="button" onClick={startLesson}>
+                <LifeBuoy />
+                Make my first movie
+              </button>
+              <button type="button" onClick={() => create('demo')}>
+                <Clapperboard />
+                Open offline demo
+              </button>
+            </div>
+          )}
           {modal === 'Commands' && (
             <>
               <input autoFocus placeholder="Find a workspace…" {...field(query, F)} />

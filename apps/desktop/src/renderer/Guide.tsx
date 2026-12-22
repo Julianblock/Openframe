@@ -1,0 +1,620 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  AudioLines,
+  Check,
+  Clapperboard,
+  ChevronDown,
+  CircleHelp,
+  Dices,
+  Download,
+  Ellipsis,
+  Film,
+  FolderOpen,
+  ImagePlay,
+  KeyRound,
+  LoaderCircle,
+  Music2,
+  PanelLeft,
+  Play,
+  Plus,
+  Scissors,
+  SquarePen,
+  Theater,
+  Tv,
+  Video,
+  X,
+  Megaphone,
+} from 'lucide-react'
+import {
+  type Brief,
+  type Format,
+  type Progress,
+  type Song,
+  engines,
+  formats,
+  guides,
+  identify,
+  lengthInText,
+  plan,
+  quote,
+} from '../../../../packages/core/brief.js'
+import { type Init, type Provider, api, field, model, money, Dialog } from './shared.js'
+import { Color } from './Color.js'
+import mark from '../../../../demo/mark.svg'
+import './guide.css'
+
+type Props = {
+  init: Init
+  open: (key: string) => Promise<void>
+  dialog: (s: string) => void
+  keys: (p?: Provider) => void
+  photo: () => void
+  refresh: () => Promise<void>
+}
+const icons = [Music2, Theater, Play, Film, Tv, Megaphone]
+const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+type Step = 'idea' | 'format' | 'question' | 'review' | 'making' | 'done'
+type History = { step: Step; answers: Brief['answers']; format?: Format }
+export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
+  const [small, collapse] = useState(localStorage.collapsed === 'true')
+  const [idea, write] = useState(''),
+    [reply, say] = useState(''),
+    [format, pick] = useState<Format>(),
+    [more, expand] = useState(false)
+  const [song, attach] = useState<Song>(),
+    [loading, read] = useState(false),
+    [step, go] = useState<Step>('idea'),
+    [stack, remember] = useState<History[]>([])
+  const [answers, answer] = useState<Brief['answers']>({}),
+    [brief, change] = useState<Brief>(),
+    [error, warn] = useState(''),
+    [progress, report] = useState<Progress>(),
+    [movie, finish] = useState<{ key: string; asset: string }>(),
+    [saved, save] = useState('')
+  const box = useRef<HTMLTextAreaElement>(null)
+  const making = step === 'making'
+  const g = guides[format || 'Something else']
+  const recent = init.list.filter((x) => !x.archived).slice(0, 4)
+  const question = g.questions.find((q) => !answers[q.key] && !q.known?.test(idea))
+  const shots = brief ? plan(brief) : []
+  const service = brief && brief.engine !== 'offline' ? model(brief.engine) : undefined
+  const connected = !service || init.configured.includes(service.provider)
+  const ready = init.binaries.every(Boolean)
+  useEffect(() => window.studio.onProduction(report), [])
+  useEffect(() => {
+    if (step === 'idea' || step === 'question') box.current?.focus()
+  }, [step, question?.key])
+  function back() {
+    const prev = stack.at(-1)
+    if (!prev) return
+    say('')
+    warn('')
+    pick(prev.format)
+    answer(prev.answers)
+    go(prev.step)
+    remember(stack.slice(0, -1))
+  }
+  function reset() {
+    pick(undefined)
+    write('')
+    answer({})
+    say('')
+    go('idea')
+    remember([])
+    warn('')
+    attach(undefined)
+    save('')
+    finish(undefined)
+    report(undefined)
+    change(undefined)
+    box.current?.focus()
+  }
+  async function addSong(file?: File) {
+    if (loading || making) return
+    read(true)
+    warn('')
+    try {
+      const s = await (file ? window.studio.songFile(file) : api('chooseSong'))
+      if (s) {
+        attach(s)
+        if (!format) pick('Music video')
+        if (brief) change({ ...brief, audio: 'song', seconds: s.duration / 1000, edits: undefined })
+      }
+    } catch {
+      warn('Choose a song between 2 seconds and 10 minutes. Try WAV, MP3, M4A or FLAC.')
+    } finally {
+      read(false)
+    }
+  }
+  function advance(f?: Format, a = answers, quick = false) {
+    warn('')
+    say('')
+    remember([...stack, { step, answers, format }])
+    answer(a)
+    pick(f)
+    if (!f) {
+      go('format')
+      return
+    }
+    if (!quick && guides[f].questions.some((q) => !a[q.key] && !q.known?.test(idea))) {
+      go('question')
+      return
+    }
+    const filled = { ...a }
+    for (const q of guides[f].questions)
+      if (!filled[q.key] && !q.known?.test(idea)) filled[q.key] = q.options[0]
+    change({
+      format: f,
+      idea: idea.trim(),
+      answers: filled,
+      seconds: song ? song.duration / 1000 : (lengthInText(idea) ?? (f === 'Music video' ? 12 : 24)),
+      engine: 'offline',
+      audio: song ? 'song' : 'score',
+      portrait:
+        /portrait|vertical|9:16/i.test(idea) ||
+        (f === 'Short / Reel' && !/horizontal|landscape|16:9/i.test(idea)),
+    })
+    go('review')
+  }
+  function next(quick = false) {
+    if (!idea.trim()) {
+      box.current?.focus()
+      warn('Describe what you’d like to see, or try an example.')
+      return
+    }
+    if (step === 'question' && question)
+      advance(format, reply.trim() ? { ...answers, [question.key]: reply.trim() } : answers, quick)
+    else advance(format || identify(idea) || (quick ? 'Something else' : undefined), {}, quick)
+  }
+  async function make() {
+    if (!brief || making) return
+    if (!connected) {
+      keys(service?.provider)
+      return
+    }
+    warn('')
+    report(undefined)
+    go('making')
+    try {
+      const result = await api('produce', { brief })
+      if (result) {
+        finish(result)
+        go('done')
+      } else go('review')
+    } catch (e) {
+      warn(String(e).split('Error: ').at(-1) || 'Please try again.')
+      go('review')
+    } finally {
+      await refresh()
+    }
+  }
+  const add = (
+    <button type="button" className="attachSound" disabled={loading} onClick={() => void addSong()}>
+      {song ? <AudioLines /> : <Plus />}
+      {loading ? (
+        'Reading song…'
+      ) : song ? (
+        <span>
+          {song.name} · {clock(song.duration / 1000)}
+        </span>
+      ) : (
+        'Add song'
+      )}
+    </button>
+  )
+  const example = () => {
+    const f = format || 'Music video'
+    pick(f)
+    write(guides[f].example)
+    warn('')
+    box.current?.focus()
+  }
+  const formatButtons = (all = false) => (
+    <div className="formatButtons">
+      {formats.slice(0, all ? formats.length : 6).map((f, i) => {
+        const Icon = icons[i] || Video
+        return (
+          <button
+            type="button"
+            key={f}
+            aria-pressed={format === f}
+            onClick={() => {
+              expand(false)
+              if (step === 'format') advance(f)
+              else {
+                pick(f === format ? undefined : f)
+                box.current?.focus()
+              }
+            }}
+          >
+            <Icon />
+            {f}
+          </button>
+        )
+      })}
+      {!all && (
+        <button type="button" aria-label="More formats" title="More formats" onClick={() => expand(true)}>
+          <Ellipsis />
+        </button>
+      )}
+    </div>
+  )
+  return (
+    <div className={'guideHome' + (small ? ' collapsed' : '')}>
+      <div className="guideRail" inert={making || loading}>
+        <div className="railBrand">
+          <div className="logo">
+            <img src={mark} alt="" />
+            OpenFrame
+          </div>
+          <button
+            type="button"
+            aria-label="Toggle sidebar"
+            onClick={() => {
+              localStorage.collapsed = String(!small)
+              collapse(!small)
+            }}
+          >
+            <PanelLeft />
+          </button>
+        </div>
+        <button type="button" className="active" title="Create" onClick={reset}>
+          <SquarePen />
+          <span>Create</span>
+        </button>
+        <button type="button" title="Projects" onClick={() => dialog('Projects')}>
+          <FolderOpen />
+          <span>Projects</span>
+        </button>
+        <button type="button" title="Studio" onClick={() => dialog('Studio')}>
+          <Clapperboard />
+          <span>Studio</span>
+        </button>
+        <button type="button" title="Photo to video" className="startPhoto" onClick={photo}>
+          <ImagePlay />
+          <span>Photo to video</span>
+        </button>
+        <button type="button" title="API keys & models" onClick={() => keys()}>
+          <KeyRound />
+          <span>API keys & models</span>
+        </button>
+        <div className="recents">
+          {recent.length > 0 && <small>Recent projects</small>}
+          {recent.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              title={p.name}
+              aria-label={'Continue ' + p.name}
+              onClick={() => open(p.id)}
+            >
+              <Film />
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+        <Color />
+        <button type="button" title="Setup & tutorial" onClick={() => dialog('Setup')}>
+          <CircleHelp />
+          <span>Setup & tutorial</span>
+        </button>
+      </div>
+      <section
+        aria-label="Movie guide"
+        className={'canvas ' + step}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          if ((step === 'idea' || step === 'review') && e.dataTransfer.files.length)
+            void addSong(e.dataTransfer.files[0])
+        }}
+      >
+        <div className="headland" />
+        {stack.length > 0 && !making && step !== 'done' && (
+          <button type="button" className="backGuide" disabled={loading} onClick={back}>
+            <ArrowLeft />
+            Back
+          </button>
+        )}
+        <div className="guideContent" key={step + (question?.key || '')}>
+          {step === 'idea' && (
+            <>
+              <h1>What are we building?</h1>
+              <div className="promptBox">
+                <textarea
+                  ref={box}
+                  aria-label="Describe your idea"
+                  rows={2}
+                  maxLength={600}
+                  placeholder={format ? g.example : 'Describe the video you want to make…'}
+                  {...field(idea, write)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !loading) {
+                      e.preventDefault()
+                      next()
+                    }
+                  }}
+                />
+                <div className="composerTools">
+                  {add}
+                  {song && (
+                    <button type="button" aria-label="Remove song" onClick={() => attach(undefined)}>
+                      <X />
+                    </button>
+                  )}
+                  <div className="flexSpace" />
+                  {!idea.trim() ? (
+                    <button type="button" onClick={example}>
+                      <Dices />
+                      Try an example
+                    </button>
+                  ) : (
+                    <button type="button" disabled={loading} onClick={() => next(true)}>
+                      Choose for me
+                    </button>
+                  )}
+                  <button type="button" className="goGuide" disabled={loading} onClick={() => next()}>
+                    Start
+                    <ArrowRight />
+                  </button>
+                </div>
+              </div>
+              {formatButtons()}
+              {format && (
+                <button className="formatNote" type="button" onClick={() => pick(undefined)}>
+                  {format} selected ·{' '}
+                  {song ? 'I’ll use the full song.' : 'Describe your idea and press Start.'} <X />
+                </button>
+              )}
+              {more && (
+                <Dialog title="What are you making?" close={() => expand(false)}>
+                  {formatButtons(true)}
+                </Dialog>
+              )}
+            </>
+          )}
+          {(step === 'format' || step === 'question') && (
+            <div className="conversation">
+              <div className="yourIdea">
+                <span>{idea}</span>
+                {Object.values(answers).map((a, i) => (
+                  <span key={i}>{a}</span>
+                ))}
+              </div>
+              <div aria-live="polite" className="askGuide">
+                <img src={mark} alt="" />
+                {step === 'format' ? 'Which format fits your idea?' : question?.ask}
+              </div>
+              {step === 'format'
+                ? formatButtons(true)
+                : question && (
+                    <>
+                      <div className="formatButtons">
+                        {question.options.map((o) => (
+                          <button
+                            key={o}
+                            type="button"
+                            onClick={() => advance(format, { ...answers, [question.key]: o })}
+                          >
+                            {o}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="promptBox">
+                        <textarea
+                          ref={box}
+                          aria-label="Your answer"
+                          rows={2}
+                          placeholder="Or tell me in your own words…"
+                          maxLength={160}
+                          {...field(reply, say)}
+                          onKeyDown={(e) => {
+                            if (
+                              e.key === 'Enter' &&
+                              !e.shiftKey &&
+                              !e.nativeEvent.isComposing &&
+                              reply.trim()
+                            ) {
+                              e.preventDefault()
+                              next()
+                            }
+                          }}
+                        />
+                        <div className="composerTools">
+                          <button type="button" onClick={() => next(true)}>
+                            Choose for me
+                          </button>
+                          <div className="flexSpace" />
+                          <button
+                            type="button"
+                            className="goGuide"
+                            disabled={!reply.trim()}
+                            onClick={() => next()}
+                          >
+                            Next
+                            <ArrowRight />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+            </div>
+          )}
+          {step === 'review' && brief && (
+            <div className="guideSheet">
+              <h2>Here’s the plan</h2>
+              <p className="planIdea">{idea}</p>
+              <p>{Object.values(brief.answers).join(' · ')}</p>
+              <div className="reviewFields">
+                <label>
+                  Length in seconds
+                  <input
+                    type="number"
+                    min="2"
+                    max="600"
+                    step="any"
+                    disabled={brief.audio === 'song'}
+                    value={brief.seconds || ''}
+                    onChange={(e) =>
+                      change({ ...brief, seconds: Math.min(600, +e.target.value), edits: undefined })
+                    }
+                  />
+                </label>
+                <label>
+                  Screen
+                  <select
+                    value={String(brief.portrait)}
+                    onChange={(e) => change({ ...brief, portrait: e.target.value === 'true' })}
+                  >
+                    <option value="false">Wide · 16:9</option>
+                    <option value="true">Vertical · 9:16</option>
+                  </select>
+                </label>
+                <label>
+                  Sound
+                  <select
+                    value={brief.audio}
+                    onChange={(e) =>
+                      change({
+                        ...brief,
+                        audio: e.target.value as Brief['audio'],
+                        seconds: e.target.value === 'song' && song ? song.duration / 1000 : brief.seconds,
+                        edits: undefined,
+                      })
+                    }
+                  >
+                    {song && <option value="song">My song</option>}
+                    <option value="score">Sample music</option>
+                    <option value="silent">No music</option>
+                  </select>
+                </label>
+                {add}
+              </div>
+              <label>
+                How should I make the visuals?
+                <select
+                  value={brief.engine}
+                  onChange={(e) => change({ ...brief, engine: e.target.value as Brief['engine'] })}
+                >
+                  {engines.map((v) => (
+                    <option key={v} value={v}>
+                      {v === 'offline'
+                        ? 'Free illustrated draft · On this computer'
+                        : (model(v).output === 'image' ? 'AI stills' : 'AI video') +
+                          ' · ' +
+                          model(v).title +
+                          ' via ' +
+                          model(v).provider}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {brief.seconds >= 2 ? (
+                <>
+                  <p>
+                    {service
+                      ? service.unit +
+                        ' · ' +
+                        money(quote(brief).cost) +
+                        ' total estimate. Only shot descriptions are sent. You’ll confirm before spending.'
+                      : 'A moving sketch of a city, coast or mountains, chosen by keywords. For scenes with specific people or actions, choose AI video.'}
+                  </p>
+                  <details>
+                    <summary>
+                      {shots.length} {shots.length === 1 ? 'shot' : 'shots'} · Review or edit descriptions{' '}
+                      <ChevronDown />
+                    </summary>
+                    <div className="shotPlan">
+                      {shots.map((shot, i) => (
+                        <label key={i}>
+                          {i + 1} · {shot.title}
+                          <textarea
+                            rows={3}
+                            maxLength={900}
+                            value={shot.prompt}
+                            onChange={(e) =>
+                              change({
+                                ...brief,
+                                edits: shots.map((x, j) => (i === j ? e.target.value : x.prompt)),
+                              })
+                            }
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </details>
+                  <div className="composerTools">
+                    {progress?.key && (
+                      <button type="button" onClick={() => open(progress.key!)}>
+                        Open partial project
+                      </button>
+                    )}
+                    <div className="flexSpace" />
+                    <button type="button" className="goGuide" disabled={loading} onClick={make}>
+                      {connected
+                        ? 'Make my ' +
+                          (brief.format === 'Something else' ? 'video' : brief.format.toLowerCase())
+                        : 'Connect ' + service?.provider}
+                      <ArrowRight />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p role="alert">Enter a length between 2 and 600 seconds.</p>
+              )}
+            </div>
+          )}
+          {making && (
+            <div className="guideSheet progressSheet" role="status">
+              <LoaderCircle />
+              <h2>{progress?.message || 'Preparing your movie'}</h2>
+              <progress max={1} value={progress?.fraction || 0} />
+              <button type="button" onClick={() => api('stopMovie')}>
+                Stop after this step
+              </button>
+            </div>
+          )}
+          {movie && step === 'done' && (
+            <div className="guideSheet finished">
+              <h2>Your first cut</h2>
+              <video controls playsInline src={'studio://' + movie.key + '/' + movie.asset + '/proxy.mp4'} />
+              <div className="composerTools">
+                <button type="button" onClick={reset}>
+                  Start over
+                </button>
+                <div className="flexSpace" />
+                <button type="button" onClick={() => open(movie.key)}>
+                  <Scissors />
+                  Edit in Studio
+                </button>
+                <button
+                  type="button"
+                  className="goGuide"
+                  onClick={async () => {
+                    const dest = await api('saveMovie', movie)
+                    if (dest) save(dest)
+                  }}
+                >
+                  {saved ? <Check /> : <Download />}
+                  {saved ? 'Saved · Save again' : 'Save MP4'}
+                </button>
+              </div>
+            </div>
+          )}
+          {!ready && (
+            <button type="button" className="formatNote" onClick={() => dialog('Setup')}>
+              Install FFmpeg and FFprobe before making a movie →
+            </button>
+          )}
+          {error && (
+            <div role="alert" className="guideError">
+              {error}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
