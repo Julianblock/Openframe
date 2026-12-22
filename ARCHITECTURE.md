@@ -24,6 +24,14 @@ Media lives in UUID directories with the original, a playback proxy where needed
 
 A .oframe archive is a big-endian four-byte JSON length, a UTF-8 OpenFrame/1 manifest, then the exact concatenated original bytes in manifest order. Readers limit manifests to 16 MB and 2,000 assets, validate lengths and identifiers, verify SHA-256 and rebuild caches under fresh directories. Imported jobs are historical, never scheduled. Remote IDs, key material, machine paths and export events are omitted. Use a closed-app backup of the entire data directory plus media roots for full recovery. Restore into an empty directory and set OPENFRAME_HOME to it. Absolute external media paths may need relinking. OS-encrypted credentials may need reimport.
 
+## Guided creation
+
+The Create conversation lives in the renderer. The shared brief module matches a format, skips recognized answers, compiles a shot list and estimates the full run. A dropped file goes through webUtils in the sandboxed preload. The main process holds its path, validates the duration and returns the filename and milliseconds. The guide does not pass the local recording to an inference provider.
+
+The production service checks the brief again. Paid runs require one native confirmation for the whole estimate. The queue receives one shot at a time, with no automatic replacement jobs or cross-provider fallback. The project and each finished shot are committed as work progresses. On interruption the normal queue can reconcile accepted provider IDs. Unsubmitted shots and render orchestration do not restart. Inspect the saved project before retrying to avoid duplicate charges.
+
+Offline drafts use a seeded layered illustration, local sound and FFmpeg. Shot boundaries are rounded against a shared 24 fps clock. The service concatenates compatible local streams and uses the timeline renderer for cloud media. It probes the result and imports a separate MP4 master. Save MP4 copies that master to a new user-selected file. Subsequent editor changes require a new export.
+
 ## Editing and rendering
 
 Times are integer milliseconds. The program monitor uses 24 fps stepping and synchronizes active HTML media against a monotonic clock. Later tracks composite above earlier ones. Solo is per track kind. Native clip volume also affects embedded sound. Use overlapping layers with fades for a dissolve. FFmpeg decodes each trim from the original, changes presentation timestamps and tempo, pads to the canvas, overlays alpha fades, delays audio and mixes to stereo. It encodes to a temporary sibling, probes streams and timing, then uses an exclusive hard link to publish the result. Filesystems without hard links need an intermediate export to a local disk. Playback proxies, seek tolerances, caption rasterization and clipping above unity can differ from final output.

@@ -11,3 +11,5 @@ The [illustrated tour](docs/README.md) uses the packaged app in Daylight. Set OP
 Run `node scripts/first-movie.mjs` after building to test the beginner lesson and a simulated key lifecycle. It substitutes the clipboard, safeStorage and HTTP calls in a separate test process. The harness must never use a real token. Set OPENFRAME_SCREENSHOTS=1 for the keys, video and lesson images. Run `node scripts/check-docs.mjs` to verify links and gallery coverage.
 
 Run `node scripts/shot-test.mjs` after building for native file drops, the in-editor motion and voice path, and dissolve export. The test uses generated tones and sample art, blocks outbound provider fetches and exercises a temporary project. With OPENFRAME_SCREENSHOTS=1 it also refreshes the photo, transition and in-editor timing images.
+
+Run `node scripts/create.mjs` after building for the skit, documentary and song paths. It captures the creation guide with OPENFRAME_SCREENSHOTS=1. Regenerate the sky texture with `node scripts/sky.mjs` using system FFmpeg.
