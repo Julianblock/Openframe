@@ -60,7 +60,7 @@ try {
   })
   assert.equal(await page.locator('html').getAttribute('data-scheme'), 'Daylight')
   await page.getByText('Setup & tutorial').click()
-  await click('API keys & models')
+  await page.getByRole('dialog').getByRole('button', { name: 'API keys & models', exact: true }).click()
   assert.equal(await page.locator('.connection .mark img').count(), 11)
   await page.getByRole('button', { name: /Sync Labs/ }).click()
   await page.getByText('Import key', { exact: true }).waitFor()
