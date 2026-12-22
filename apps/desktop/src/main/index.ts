@@ -1,3 +1,5 @@
+import { direct } from '../../../../packages/providers/director.js'
+import { requestSchema } from '../../../../packages/core/director.js'
 import { checkSong, produce } from '../../../../packages/media/production.js'
 import { briefSchema } from '../../../../packages/core/brief.js'
 import { cameraMove } from '../../../../packages/media/motion.js'
@@ -126,7 +128,9 @@ async function start() {
     (await dialog.showMessageBox(win, { message, buttons: ['Cancel', 'Confirm'], defaultId: 0, cancelId: 0 }))
       .response === 1
   let song: string | undefined, production: AbortController | undefined
+  let planning = false
   const schema = z.object({
+    direction: requestSchema.optional(),
     brief: briefSchema.optional(),
     key: uid.optional(),
     asset: uid.optional(),
@@ -151,6 +155,8 @@ async function start() {
         library: db.library,
         binaries,
         encoders,
+        planEstimate: Number(db.get('planningUSD') || 0),
+        planUnknown: Number(db.get('planningUnknown') || 0),
         parallel: Number(db.get('parallel') || 1),
         configured: providers.filter((p) => vault.has(p)),
         version: app.getVersion(),
@@ -204,6 +210,34 @@ async function start() {
         return 'Saved on this computer'
       }
       return checkConnection(provider, what === 'testDraft' ? vault.pending(provider) : vault.read(provider))
+    }
+    if (action === 'direct') {
+      const r = requestSchema.parse(a.direction)
+      if (planning) throw Error('Finish the current AI request first.')
+      planning = true
+      let approved = false
+      const record = (cost: number | null) =>
+        db.atomic(() => {
+          const key = cost === null ? 'planningUnknown' : 'planningUSD'
+          db.set(key, String(Number(db.get(key) || 0) + (cost ?? 1)))
+        })
+      try {
+        const result = await direct(
+          r,
+          () => vault.read(r.planner),
+          async (msg) => {
+            approved = await confirm(msg)
+            return approved
+          },
+        )
+        if (result) record(result.estimate)
+        return result
+      } catch (e) {
+        if (approved) record(null)
+        throw e
+      } finally {
+        planning = false
+      }
     }
     if (action === 'chooseSong') {
       if (production) throw Error('Finish this movie first.')

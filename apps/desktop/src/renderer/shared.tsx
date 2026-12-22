@@ -1,3 +1,4 @@
+import type { DirectionRequest, Advice } from '../../../../packages/core/director.js'
 import type { Progress, Brief, Song } from '../../../../packages/core/brief.js'
 import { useEffect, useRef, type ReactNode, type ChangeEvent } from 'react'
 import type { Project, Asset, Job, Input, Track, Clip } from '../../../../packages/core/schema.js'
@@ -7,6 +8,8 @@ export * from '../../../../packages/core/schema.js'
 export * from '../../../../packages/core/edit.js'
 export * from '../../../../packages/providers/catalog.js'
 export interface Init {
+  planEstimate: number
+  planUnknown: number
   list: { name: string; id: string; updated: number; archived: number; type: string }[]
   current?: string
   library: string
@@ -24,6 +27,7 @@ export interface Snapshot {
   history: { time: number; event: string }[]
 }
 export type Data = {
+  direction?: DirectionRequest
   brief?: Brief
   key?: string
   asset?: string
@@ -40,6 +44,7 @@ export type Data = {
   length?: number
 }
 interface Actions {
+  direct: Advice | undefined
   chooseSong: Song | undefined
   stopMovie: void
   produce: { key: string; asset: string } | undefined
