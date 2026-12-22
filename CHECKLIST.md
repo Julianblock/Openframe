@@ -32,3 +32,11 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 - [x] Save a real offline photo movie without navigating the timeline
 - [x] Simplify first edit around visible changes and a single save step
 - [x] Verify packaged workflows and refresh the illustrated guides
+
+## Guided creation
+
+- [ ] Start with one question and tailor the conversation to the chosen format
+- [ ] Turn one idea and an optional soundtrack into a timed shot list
+- [ ] Render a free illustrated draft and offer approved AI generation from the same brief
+- [ ] Preview, save or enter the editor without requiring editor setup
+- [ ] Test packaged flows and update the illustrated guide
