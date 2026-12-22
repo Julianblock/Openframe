@@ -4,7 +4,7 @@ Catalog review date is December 21, 2026. All remote adapters have fixture cover
 
 ## Credentials and consent
 
-1. Choose the account below that matches your model. Your usual web subscription may have separate billing from the API. Start with a small provider spending limit. You can learn the editor using **Make my first movie** without any account.
+1. Choose the account below that matches your model. Your usual web subscription may have separate billing from the API. Start with a small provider spending limit. You can learn the editor using **Studio → Make my first movie** without any account.
 
 | What you want | Where you get the key | What to pick under Generate |
 |---|---|---|

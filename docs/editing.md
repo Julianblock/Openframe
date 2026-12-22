@@ -14,9 +14,9 @@ Click **+** between adjacent clips or use **Transition**. A cut changes shots in
 
 ## Offline rehearsal
 
-If this is your first edit, choose **Make my first movie** on the launch screen. Inside a project, open **Setup** to find the same lesson. It opens a separate practice movie and walks you through the actual edits. For a self-directed rehearsal, follow these steps.
+If this is your first edit, choose **Studio → Make my first movie** on the launch screen. Inside a project, open **Setup** to find the same lesson. It opens a separate practice movie and walks you through the actual edits. For a self-directed rehearsal, follow these steps.
 
-1. Select **Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
+1. Select **Studio → Open offline demo** at startup, or **Projects → Open demo** later. Allow a few seconds for FFmpeg to build the sequence.
 2. Play the program. Select a clip, scrub the ruler and press S. Drag either edge or enter millisecond bounds under Edit. Undo and redo with the toolbar.
 3. Use **Studio → More → Simulated image**. Enter a description and generate a fixture. The illustration is predetermined. Compare two results using Preview in the queue or library. Choose Add to timeline at the current playhead.
 4. Choose **Export**, open **Advanced settings** and select 360 for a quick MP4, and pick a fresh filename. A successful render opens its containing folder. See Settings for history. Use **Projects → Export portable project** for a file containing editable data and originals.

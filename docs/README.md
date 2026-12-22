@@ -6,13 +6,33 @@ These screenshots come from the packaged macOS previews in Daylight. Follow alon
 
 ## Start a project
 
-The launch desk opens every time. Choose **Open offline demo** for a populated project, **New project** to start empty or **Open…** to browse existing projects and archives. **Continue** appears when there is a current unarchived project.
+OpenFrame opens on **Create**. Use **Try an example** for a sample prompt, or type your own. For a music video, drop a song on the picture or use **Add song**. Audio can be 2 seconds to 10 minutes long. Try WAV, MP3, M4A or FLAC. No song handy? OpenFrame can make a short synth backing track.
 
-![The launch screen offers a local demo, project controls, setup and model connections](welcome.png)
+![Create with the sidebar expanded](welcome.png)
+
+Choose **Start**. The guide recognizes common format words. If it needs help, pick a format. Use **…** for more choices, including animation, documentary, podcast, trailer and explainer. Click an answer or type your own and press Enter. **Back** revisits an earlier choice. **Choose for me** uses suggested answers and jumps to the plan.
+
+![A question about the ending of a skit](interview.png)
+
+The plan shows the length, screen shape and sound. A song sets the length. If you want a shorter version, use a trimmed recording. Select **Vertical** for a phone. Open the shot list to rewrite individual descriptions after setting the length. Changing the length or soundtrack rebuilds that list.
+
+![Reviewing a music video with a short synthetic test recording](plan.png)
+
+- **Free illustrated draft** uses keywords to choose city, sea or mountain artwork. The camera moves through layers. Use it to test pace and framing. It cannot act out dialogue or draw a custom character.
+- **AI stills** asks for one image per shot. **AI video** requests clips. OpenFrame sends the shot descriptions and settings to the selected provider. Your recording stays local. Compare the total estimate, then confirm only if you accept the charges. Each run creates a separate project. You may still be billed for submitted shots if you stop.
+- The guide uses local questions and shot templates. Review story beats, continuity and timing yourself. It does not generate dialogue audio or automatically lip-sync a performance. Add a voice or sync a face in Studio.
+
+Press **Make my music video** or the equivalent for your format. Leave OpenFrame open while it works. If interrupted, check **Projects** and the project queue before starting again. Completed shots are saved as you go. The full sequence does not resume automatically.
+
+![Preview with Save MP4 and Edit in Studio](first-cut.png)
+
+Use **Save MP4** to copy the finished movie to a new filename. **Change plan** returns to the settings. **Edit in Studio** opens the timeline. Click the OpenFrame logo to return to Create. Unsubmitted answers last for this session only and are cleared when leaving the guide.
+
+Choose **Studio → Open offline demo** for a populated project, **Studio → New project** to start empty or **Projects** to browse existing projects and archives.
 
 ## Make a movie from pictures
 
-**Make my first movie** opens a new project with two pictures and music. A strip above the preview explains one action at a time. Click **Make free clip**. Play the small result and choose **Replace shot**. Click **Dissolve** to see one picture gradually turn into another. Choose **Save movie → Save MP4** and pick a new file name. Your practice project stays in Projects.
+**Studio → Make my first movie** opens a new project with two pictures and music. A strip above the preview explains one action at a time. Click **Make free clip**. Play the small result and choose **Replace shot**. Click **Dissolve** to see one picture gradually turn into another. Choose **Save movie → Save MP4** and pick a new file name. Your practice project stays in Projects.
 
 ![The lesson highlights the control that blends the pictures](lesson.png)
 
