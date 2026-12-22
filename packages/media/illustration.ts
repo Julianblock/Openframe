@@ -17,7 +17,10 @@ export async function illustrate(
     width = w + 320
   let seed = index + 1
   for (const c of prompt) seed = (seed * 31 + c.charCodeAt(0)) >>> 0
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
   const city = /neon|drive|city|tokyo|building|street|shop|train|urban|diner/i.test(prompt)
   const coast = !city && /boat|wave|sea\b|coast|water|ocean|island|beach|lake|surf/i.test(prompt)
   const dark = /space|night|neon|moon|dark|rain|midnight/i.test(prompt)
