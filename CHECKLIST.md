@@ -40,3 +40,11 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 - [x] Render a free illustrated draft and offer approved AI generation from the same brief
 - [x] Preview, save or enter the editor without requiring editor setup
 - [x] Test packaged flows and update the illustrated guide
+
+## AI-assisted setup
+
+- [ ] Make OpenAI or Gemini setup the first step in guided AI creation
+- [ ] Use approved text calls for tailored follow-ups and shot planning
+- [ ] Resolve equipment, inputs and keys from installed capabilities
+- [ ] Test both adapters, fail-closed responses and offline access
+- [ ] Verify the packaged flow and update the documentation
