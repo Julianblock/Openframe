@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { adapter } from '../packages/providers/adapter.js'
 import { Queue } from '../packages/providers/queue.js'
 import { Store } from '../packages/core/store.js'
 import { id } from '../packages/core/schema.js'
@@ -52,13 +53,31 @@ test('recovery, per-singer motion and a second-shot sync use independent, approv
     clip = join(dir, 'portrait.mp4')
   await ff(['-f', 'lavfi', '-i', 'sine=frequency=220:duration=4.55', '-af', 'adelay=4550', song])
   await ff(['-f', 'lavfi', '-i', 'color=size=160x90:duration=6:rate=25', '-c:v', 'libx264', clip])
-  const submit = vi.fn(async () => ({ data: readFileSync(clip) }))
+  const submit = vi.fn(async (dest: string, body: unknown) => {
+    if (dest === 'https://queue.fal.run/fal-ai/veo3.1/fast/image-to-video') {
+      const data = JSON.parse(String(body))
+      expect(data.generate_audio).toBe(false)
+      expect(data.image_url).toMatch(/^data:image\/png;base64,iVBOR/)
+      expect(data.prompt).toContain('2.png')
+      return Response.json({ request_id: 'camera' })
+    }
+    expect(dest).toBe('https://api.sync.so/v2/generate')
+    const form = body as FormData
+    expect(form.get('model')).toBe('lipsync-2')
+    expect((form.get('audio') as File).type).toBe('audio/wav')
+    expect((form.get('video') as File).type).toBe('video/mp4')
+    return Response.json({ id: 'sync' })
+  })
+  const network = vi.fn(async (dest: unknown, options?: RequestInit) => {
+    if (options?.method === 'POST') return submit(String(dest), options.body)
+    return Response.json({ status: 'COMPLETED', outputUrl: 'https://fixture.invalid/video' })
+  })
   let syncKey = false
   const q = new Queue(
     db,
     (p) => (p === 'Sync Labs' && !syncKey ? '' : 'test'),
     'demo',
-    () => ({ submit, poll: async () => ({ failed: true }), cancel: async () => {} }),
+    (job, key, paths, abort) => adapter(job, key, paths, abort, network, async () => readFileSync(clip)),
   )
   const signal = AbortSignal.timeout(45000),
     yes = vi.fn(async () => true)
@@ -66,7 +85,9 @@ test('recovery, per-singer motion and a second-shot sync use independent, approv
   try {
     const original = await startCast(db, b, song)
     const src = db.save({ ...original, performance: undefined })
+    expect(db.castList()[0].repairable).toBe(true)
     const p = recoverSong(db, src.id)
+    expect(db.castList().find((x) => x.id === p.id)?.performance).toBe(true)
     expect(db.read(src.id)).toEqual(src)
     expect(db.jobs()).toHaveLength(0)
     const [one, two] = p.performance!.rows
