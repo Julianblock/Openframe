@@ -117,6 +117,8 @@ export async function runCast(
   const assets = db.assets(p.id),
     problem = blocker(p, assets)
   if (problem) throw Error(problem)
+  if (!sync && run.rows.some((x) => x.motion && x.sing && !x.synced))
+    throw Error('Review and sync the previous take first.')
   const { actor, shot: s } = castInfo(p, r)
   const source = assets.find((a) => a.id === s.asset && !a.missing)
   if (

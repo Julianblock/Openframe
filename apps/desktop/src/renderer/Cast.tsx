@@ -20,6 +20,7 @@ import {
   assign,
   castInfo,
   remaining,
+  moveCut,
   requestFor,
   type Performance,
 } from '../../../../packages/core/cast.js'
@@ -60,11 +61,17 @@ export function Cast({
   const asset = (k?: string) => assets.find((a) => a.id === k && !a.missing)
   const song = asset(run.song),
     visual = asset(shot.asset)
+  const next = run.rows[i + 1]
   const camera = model(run.engine),
     sync = !!r.motion && r.sing && !r.synced
   const needSync = run.rows.some((x) => x.sing && !x.synced)
   const locked = !!r.motion || !!r.reuse
-  const problem = blocker(p, assets)
+  const waiting = run.rows.findIndex((x) => x.sing && x.motion && !x.synced)
+  const problem =
+    blocker(p, assets) ||
+    (!sync && waiting >= 0
+      ? 'Review and sync shot ' + (waiting + 1) + ' before paying for another take.'
+      : undefined)
   const keys: Provider[] = [
     ...(!run.rows.some((x) => !x.motion && !x.reuse) ? [] : [camera.provider]),
     ...(needSync ? ['Sync Labs' as const] : []),
@@ -135,6 +142,7 @@ export function Cast({
     fn(d, d.performance!)
     d.revision = await api('save', { key: p.id, project: d })
     set(d)
+    consent(false)
   }
   const edit = (fn: Parameters<typeof save>[0]) => task('Saving', () => save(fn))
   function add(stem = false, files?: File[]) {
@@ -302,6 +310,29 @@ export function Cast({
               {stamp(r.start)} – {stamp(r.start + r.length)}
             </time>
           </button>
+          {next && !locked && !next.motion && !next.reuse && (
+            <details>
+              <summary>Adjust where the next shot starts</summary>
+              <label key={next.start}>
+                Cut at (seconds from start)
+                <input
+                  type="number"
+                  step="0.01"
+                  min={Math.max(r.start + 1000, next.start + next.length - 8000) / 1000}
+                  max={Math.min(r.start + 8000, next.start + next.length - 1000) / 1000}
+                  defaultValue={next.start / 1000}
+                  onBlur={(e) => {
+                    const ms = Math.round(e.currentTarget.valueAsNumber * 1000)
+                    e.currentTarget.value = String(next.start / 1000)
+                    if (ms !== next.start) void edit((d) => moveCut(d, i, ms))
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                />
+              </label>
+            </details>
+          )}
           <label>
             Who’s on screen?
             <select
@@ -434,12 +465,18 @@ export function Cast({
               Set up {k}
             </button>
           ))}
+          {!locked && actor && (
+            <details>
+              <summary>See the exact motion prompt</summary>
+              <p>{requestFor(p, r, false).prompt}</p>
+            </details>
+          )}
           {problem && <p role="status">{problem}</p>}
           {!locked || sync ? (
             <>
               <label className="castCheck">
-                <input type="checkbox" checked={rights} onChange={() => consent(!rights)} />I have permission
-                to use these faces and recordings.
+                <input type="checkbox" checked={rights} onChange={() => consent(!rights)} />I checked every
+                performer and have permission to use these faces and recordings.
               </label>
               <button
                 type="button"
@@ -465,7 +502,7 @@ export function Cast({
           {busy}…{' '}
           {['Animating', 'Syncing'].includes(busy) && (
             <button type="button" onClick={() => api('stopMovie')}>
-              Stop monitoring
+              Request cancellation
             </button>
           )}
         </div>

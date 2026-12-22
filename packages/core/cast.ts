@@ -22,7 +22,17 @@ export function setup(p: Project, song: Asset, b?: Brief) {
   let start = 0
   p.scenes[0].shots = cuts.map((c) => ({
     ...newShot(
-      c.prompt.replace(/\. (Wide establishing view|Overhead angle|Extreme close-up|Low angle)$/i, ''),
+      b && !b.story && !b.edits
+        ? [
+            b.idea,
+            ...Object.entries(b.answers)
+              .filter(([k]) => k !== 'pace')
+              .map(([, v]) => v),
+            c.title,
+          ]
+            .join('. ')
+            .slice(0, 820)
+        : c.prompt.replace(/\. (Wide establishing view|Overhead angle|Extreme close-up|Low angle)$/i, ''),
     ),
     title: c.title,
     seconds: c.length / 1000,
@@ -149,4 +159,39 @@ export function blocker(p: Project, assets: Asset[]) {
   }
   if (at !== song.duration) return 'Shot lengths must cover the full recording.'
   if (run.sync && !run.rows.some((r) => r.sing)) return 'Choose at least one singing shot for lip sync.'
+}
+
+// Move the shared edge, keeping the original recording and every other boundary fixed.
+export function moveCut(p: Project, index: number, at: number) {
+  const rows = p.performance!.rows,
+    a = rows[index],
+    b = rows[index + 1]
+  if (!a || !b || a.motion || b.motion || a.reuse || b.reuse || p.tracks[0].lock)
+    throw Error('Adjust cuts before placing footage.')
+  const duration = b.start + b.length
+  if (!Number.isInteger(at) || [at - a.start, duration - at].some((n) => n < 1000 || n > 8000))
+    throw Error('Each shot must stay between 1 and 8 seconds.')
+  for (const x of [a, b]) {
+    const clip = p.clips.find((c) => c.id === x.clip)
+    const s = castInfo(p, x).shot
+    if (
+      s.asset &&
+      (!clip ||
+        clip.start !== x.start ||
+        clip.length !== x.length ||
+        clip.asset !== s.asset ||
+        clip.track !== p.tracks[0].id ||
+        clip.offset ||
+        clip.fadeIn ||
+        clip.fadeOut)
+    )
+      throw Error('This shot has already been edited in Studio.')
+    x.start = x === a ? a.start : at
+    x.length = x === a ? at - x.start : duration - at
+    s.seconds = x.length / 1000
+    if (clip) {
+      clip.start = x.start
+      clip.length = x.length
+    }
+  }
 }
