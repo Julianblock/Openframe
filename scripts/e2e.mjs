@@ -53,6 +53,7 @@ async function guide(name) {
 const click = async (name) => page.getByRole('button', { name, exact: true }).first().click()
 try {
   await launch()
+  await click('Work offline')
   await page.locator('.startPhoto').waitFor()
   await page.waitForTimeout(1200)
   await capture({

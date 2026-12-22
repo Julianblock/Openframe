@@ -35,6 +35,8 @@ try {
       throw Error('No network allowed in this test')
     }
   }, movie)
+  await shot('ai-setup',true)
+  await click('Work offline')
   const idea = page.getByLabel('Describe your idea')
   await idea.waitFor()
   await shot('welcome', true)

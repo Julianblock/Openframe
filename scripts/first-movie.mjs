@@ -57,6 +57,7 @@ try {
       return Response.json({ models: [{ name: 'test' }] })
     }
   }, output)
+  await click('Work offline')
   await page.getByText('API keys & models').click()
   await click('Veo')
   assert.equal(await page.locator('.connection').count(), 2)
