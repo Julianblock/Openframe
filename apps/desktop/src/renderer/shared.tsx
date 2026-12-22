@@ -10,7 +10,15 @@ export * from '../../../../packages/providers/catalog.js'
 export interface Init {
   planEstimate: number
   planUnknown: number
-  list: { name: string; id: string; updated: number; archived: number; type: string }[]
+  list: {
+    performance?: boolean
+    repairable?: boolean
+    name: string
+    id: string
+    updated: number
+    archived: number
+    type: string
+  }[]
   current?: string
   library: string
   binaries: (string | null)[]
@@ -44,6 +52,9 @@ export type Data = {
   length?: number
 }
 interface Actions {
+  castStart: Project
+  recoverSong: Project
+  castRun: Project
   direct: Advice | undefined
   chooseSong: Song | undefined
   stopMovie: void

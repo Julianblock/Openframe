@@ -1,3 +1,4 @@
+import { startCast, runCast, recoverSong } from '../../../../packages/media/cast.js'
 import { direct } from '../../../../packages/providers/director.js'
 import { requestSchema } from '../../../../packages/core/director.js'
 import { checkSong, produce } from '../../../../packages/media/production.js'
@@ -150,7 +151,22 @@ async function start() {
     const a = schema.parse(data || {})
     if (action === 'init')
       return {
-        list: db.list(),
+        list: db.list().map((item) => {
+          const project = db.read(item.id)
+          const repairable =
+            !project.performance &&
+            project.scenes.length === 1 &&
+            project.scenes[0].shots.length > 0 &&
+            db
+              .assets(item.id)
+              .some(
+                (a) =>
+                  a.kind === 'audio' &&
+                  a.origin === 'Imported' &&
+                  project.clips.some((c) => c.asset === a.id && c.start === 0 && c.length === a.duration),
+              )
+          return { ...item, repairable, performance: !!project.performance }
+        }),
         current: db.get('current'),
         library: db.library,
         binaries,
@@ -251,6 +267,7 @@ async function start() {
       production?.abort()
       return
     }
+    if (action === 'castStart') return startCast(db, briefSchema.parse(a.brief), song)
     if (action === 'produce') {
       if (production) throw Error('Already making a movie.')
       const brief = briefSchema.parse(a.brief)
@@ -287,6 +304,19 @@ async function start() {
     const k = uid.parse(a.key),
       p = db.read(k)
     switch (action) {
+      case 'recoverSong':
+        return recoverSong(db, k)
+      case 'castRun': {
+        if (production) throw Error('Finish this shot first.')
+        if (a.from !== p.revision) throw Error('Reopen the project to see the latest changes.')
+        const step = z.enum(['motion', 'sync']).parse(a.type)
+        production = new AbortController()
+        try {
+          return await runCast(queue, p, uid.parse(a.asset), step === 'sync', confirm, production.signal)
+        } finally {
+          production = undefined
+        }
+      }
       case 'saveMovie': {
         const movie = db
           .assets(k)
