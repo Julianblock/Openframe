@@ -49,3 +49,10 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 - [x] Test both adapters, fail-closed responses and offline access
 - [x] Verify the packaged flow and update the documentation
 - [ ] Test planning with fresh live credentials after appropriate approval
+
+## Performance correction
+
+- [ ] Block generic generation for performance and reference requests
+- [ ] Recover a copy of an existing song project without spending
+- [ ] Import avatar images, assign singers, sync exact song excerpts and preview each shot
+- [ ] Test media, approval boundaries, recovery and packaged UI without paid calls
