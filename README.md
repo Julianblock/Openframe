@@ -8,7 +8,15 @@ A local-first desktop editor for planning shots, generating takes and cutting a 
 
 [Take the illustrated tour](docs/README.md) · [Keyboard shortcuts](docs/editing.md#controls) · [Voice and lip sync](docs/performance.md) · [Provider setup](docs/providers.md)
 
-**0.6 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+**0.7 local preview** · macOS ARM64 tested. Windows and Linux targets configured. Cloud adapters have fixture coverage only. See the [verification matrix](ROADMAP.md) before using a paid model.
+
+## Make a performance from your own song
+
+Drop a song on Create and choose **Set up avatars & lip sync without an AI planning call**. Bring a portrait for each performer. Listen to the song one section at a time, choose who sings and adjust the cuts. The timed still preview is free. For an older guided video, open **Cast & song projects → Set up a copy** to reuse the recording and shot plan.
+
+![Choosing the second performer for a section of a test recording, using original illustrated fixtures](docs/cast.png)
+
+**Animate** sends one reference and prompt to fal.ai or Runway. Review the face before approving **Sync**, which sends that video and its matching audio excerpt to Sync Labs. Each step has a separate estimate and confirmation. Singing quality and live pricing are unverified. [Follow the performance walkthrough](docs/performance.md#cast-and-song).
 
 ## Quick start
 
@@ -44,7 +52,7 @@ Planning uses paid or free-tier text calls on your account. Each call requires c
 
 ![An illustrated draft playing locally with an imported test track](docs/first-cut.png)
 
-Offline mode uses local templates and keyword matching. You can inspect and edit every shot before making a movie. The song stays on this computer. [See the complete walkthrough and limits](docs/README.md#start-a-project).
+Offline mode uses local templates and keyword matching. You can inspect and edit every shot before making a movie. The song stays on this computer during planning and text-only cuts. Sync sends an approved excerpt. [See the complete walkthrough and limits](docs/README.md#start-a-project).
 
 For an existing project use **Projects**. To practice editing, select **Studio → Open offline demo**. Scrub the ruler, press S to split a selected shot, then drag a clip edge. Demo generation history is simulated.
 

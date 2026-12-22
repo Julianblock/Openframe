@@ -20,17 +20,23 @@ Choose **Start**. The guide recognizes common format words. If it needs help, pi
 
 With AI enabled, **Start** asks permission to send text to your chosen guide. Your idea, format, answers and the length of any attached song can be sent. The recording stays local. You’ll approve a second text request for the shot plan after answering. Using **Choose for me** immediately takes one text request. Declining a request stops there.
 
-Open **What you’ll need** while answering or reviewing. The example below uses a simulated AI reply. Kling 3 Standard is available here through Runway. The suggested mouth animation needs a separate video and vocal recording with permission. It runs later in Studio through Sync Labs. Neither action happens during planning. Use **Adjust the suggested tasks** to fix a misunderstanding.
+Open **What you’ll need** while answering or reviewing. The example below uses a simulated AI reply. Kling 3 Standard is available here through Runway. Cast & song asks for the recording and portraits before any performance footage. You approve motion and mouth animation one step at a time. Neither runs during planning.
 
 ![Mocked AI checklist with setup links](requirements.png)
 
-The plan shows the length, screen shape and sound. A song sets the length. If you want a shorter version, use a trimmed recording. Select **Vertical** for a phone. Open the shot list to rewrite individual descriptions after setting the length. Changing the length or soundtrack rebuilds that list.
+**Making a singing video?** Choose **Set up cast for free**, enter the number of performers and add one photo each. Select a section and press **Play section** to hear the line. Use **Who’s on screen?** to match each voice to a face. You can see every cut in Studio before paying for motion.
+
+![Two illustrated performers assigned to a synthetic test song](cast.png)
+
+Already have a song project? Choose **Create → Cast & song projects**. Use **Set up a copy** once, then **Resume** to keep working on the same cast. See [Cast and song](performance.md#cast-and-song) for costs, uploads and limits.
+
+For other videos, the plan shows the length, screen shape and sound. A song sets the length. If you want a shorter version, use a trimmed recording. Select **Vertical** for a phone. Open the shot list to rewrite individual descriptions after setting the length. Changing the length or soundtrack rebuilds that list.
 
 ![Reviewing a music video with a short synthetic test recording](plan.png)
 
 - **Free illustrated draft** uses keywords to choose city, sea or mountain artwork. The camera moves through layers. Use it to test pace and framing. It cannot act out dialogue or draw a custom character.
-- **AI stills** asks for one image per shot. **AI video** requests clips. OpenFrame sends the shot descriptions and settings to the selected provider. Your recording stays local. Compare the total estimate, then confirm only if you accept the charges. Each run creates a separate project. You may still be billed for submitted shots if you stop.
-- Offline mode uses local questions and shot templates. AI mode creates up to twelve story beats and varies the framing when there are more shots. Review story beats, continuity and timing yourself. It does not generate dialogue audio or automatically lip-sync a performance. Add a voice or sync a face in Studio.
+- **AI stills** asks for one image per shot. **AI video** requests clips. OpenFrame sends the shot descriptions and settings to the selected provider. Your recording stays local. Compare the total estimate, then confirm only if you accept the charges. Text-only video asks again before each additional shot. Each run creates a separate project. You may still be billed for submitted shots if you stop.
+- Offline mode uses local questions and shot templates. AI mode creates up to twelve story beats and varies the framing when there are more shots. Review story beats, continuity and timing yourself. It does not generate dialogue audio or automatically lip-sync a performance. Use Cast & song for singing or add dialogue in Studio.
 
 Press **Make my music video** or the equivalent for your format. Leave OpenFrame open while it works. If interrupted, check **Projects** and the project queue before starting again. Completed shots are saved as you go. The full sequence does not resume automatically.
 

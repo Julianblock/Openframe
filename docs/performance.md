@@ -1,5 +1,17 @@
 # Recording and sync
 
+## Cast and song
+
+1. Drop a recording on **Create**. Click **Set up avatars & lip sync without an AI planning call** for a free local plan. Or describe the performance to your AI guide and review each proposed text charge. Choose **Set up cast for free**. If you see a text-only estimate, stop and choose **Add avatars & lip sync**.
+2. **Recover an older cut** from **Create → Cast & song projects → Set up a copy**. Use a single guided scene whose 1–8 second shots add up to the original song. The copy reuses media on disk and starts with fresh picture placements. Original edits, jobs and estimates stay in the original. The copy starts with the remaining estimated project budget where set. Use **Resume** to avoid creating another copy.
+3. Enter the performer count. Add a clear portrait of each consenting person, then edit their names. Pick one person per shot. **Fill empty shots in order** cycles through your cast. Listen and correct it by hand. OpenFrame cannot identify the singer from a recording. For an instrumental break uncheck **Lip sync this section** or pick a long enough library video as a muted cutaway.
+4. **Play section** auditions the original song. **Adjust where the next shot starts** moves the shared cut in seconds from the start. Adjust before generating either shot. The suggestions use waveform changes and can miss lyric boundaries. Optional isolated vocals must start in the same place and match the song length within 42 ms. The full mix remains on the timeline.
+5. Read the prompt and estimate. A saved key cannot prove model access, remaining balance or whether a face will work. Test connections under **API keys & models**. Confirm only if you have upload and likeness rights. **Animate** sends one image and the motion description. The app requests silent 4, 6 or 8 second clips, then trims to the section.
+6. Play the take and inspect the face before paying for **Sync**. Sync Labs receives a silent MP4 and WAV from the song or vocal track starting at the selected cut. Matching inputs round up to a 25 fps frame. Check the returned mouth movements before doing more. A single visible singer works best. Simultaneous duets, automatic voice isolation and guarantees about face fidelity or singing quality are outside this workflow.
+7. Open in Studio for free editing and export. Each picture placement is muted. Any remaining stills stay still. Keep the shot layout intact until done with Cast. Interrupted jobs retain their history. Reopen the same step to collect a returned take. A failed or uncertain submission needs inspection in Queue and at the provider. No blind retries. Cancellation may still incur charges.
+
+For an offline check, run `npm run build`, then `node scripts/cast.mjs`. The screenshots use fictional vector portraits and a synthetic tone. The media test in `tests/cast.test.ts` intercepts requests to the [Veo first-frame route](https://fal.ai/models/fal-ai/veo3.1/fast/image-to-video/api) and [Sync Labs](https://sync.so/docs/models/lipsync). No live quality or billing test runs in CI.
+
 ## Add dialogue without leaving the edit
 
 In **Studio**, click a video and choose **Lip sync** in the right panel. Drop a recording or choose **Add voice**. Select the play icon under the waveform to check timing on the main preview. Open **Adjust timing in seconds** to change where each file starts. Preview plays at source speed. Use normal speed footage for alignment.
