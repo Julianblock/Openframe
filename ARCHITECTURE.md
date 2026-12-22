@@ -26,7 +26,9 @@ A .oframe archive is a big-endian four-byte JSON length, a UTF-8 OpenFrame/1 man
 
 ## Guided creation
 
-The Create conversation lives in the renderer. The shared brief module matches a format, skips recognized answers, compiles a shot list and estimates the full run. A dropped file goes through webUtils in the sandboxed preload. The main process holds its path, validates the duration and returns the filename and milliseconds. The guide does not pass the local recording to an inference provider.
+The Create conversation lives in the renderer. The first-run choice stores only the planner name or Offline. Approved AI calls use the main process vault and pinned HTTPS endpoints with redirects disabled, capped output tokens, an 85-second timeout and bounded JSON. No automatic retries run. AI output is treated as untrusted text. A strict schema limits questions, shot descriptions and suggested tasks. The model cannot set an endpoint, price, account, file path or approval. A local function maps categories and explicit preferences to catalog entries. User corrections remain available. Text usage totals live in application settings separately from the per-project media ledger.
+
+For offline planning, the shared brief module matches a format, skips recognized answers, compiles a shot list and estimates the full run. A dropped file goes through webUtils in the sandboxed preload. The main process holds its path, validates the duration and returns the filename and milliseconds. The guide does not pass the local recording to an inference provider.
 
 The production service checks the brief again. Paid runs require one native confirmation for the whole estimate. The queue receives one shot at a time, with no automatic replacement jobs or cross-provider fallback. The project and each finished shot are committed as work progresses. On interruption the normal queue can reconcile accepted provider IDs. Unsubmitted shots and render orchestration do not restart. Inspect the saved project before retrying to avoid duplicate charges.
 

@@ -2,6 +2,17 @@
 
 Catalog review date is December 21, 2026. All remote adapters have fixture coverage only. A configured key indicates encrypted material exists. None of the accounts, response hosts, access policies or prices have been tested against live billing. Verify the model page and account before approving an upload.
 
+## Planning an idea
+
+| Guide | Model | Standard text rates per million input / output tokens in USD |
+|---|---|---|
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/structured-outputs) | [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | 0.75 / 4.50 |
+| [Gemini generateContent](https://ai.google.dev/api/generate-content) | [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) | [0.25 / 1.50](https://ai.google.dev/gemini-api/docs/pricing) |
+
+A planner receives text only after native confirmation. Normal planning has one call for questions and one for shots. Choosing defaults from the opening screen uses one call. Preflight approximates input from UTF-8 bytes plus overhead and reserves the configured output token ceiling. The local planning history estimates costs from reported token usage. Missing usage or uncertain failures increment an unknown counter. These totals span projects on the computer and are separate from media budgets. They cannot enforce an invoice cap. Set limits with your provider. Free tiers, data policies and regional pricing can differ.
+
+Suggested tasks are editable. The guide chooses from supported automatic assembly routes. Veo 3.1 Fast uses either fal.ai or Runway. Kling 3 Standard uses Runway. FLUX stills use fal.ai or Replicate. Additional Studio features are listed separately. Model access, remaining credits, licensing and output quality require an account-specific check. Never enter secrets into a creative prompt. If a key is exposed, revoke it and issue a replacement.
+
 ## Credentials and consent
 
 1. Choose the account below that matches your model. Your usual web subscription may have separate billing from the API. Start with a small provider spending limit. You can learn the editor using **Studio → Make my first movie** without any account.
