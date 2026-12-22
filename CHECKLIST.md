@@ -43,8 +43,9 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 
 ## AI-assisted setup
 
-- [ ] Make OpenAI or Gemini setup the first step in guided AI creation
-- [ ] Use approved text calls for tailored follow-ups and shot planning
-- [ ] Resolve equipment, inputs and keys from installed capabilities
-- [ ] Test both adapters, fail-closed responses and offline access
-- [ ] Verify the packaged flow and update the documentation
+- [x] Make OpenAI or Gemini setup the first step in guided AI creation
+- [x] Use approved text calls for tailored follow-ups and shot planning
+- [x] Resolve equipment, inputs and keys from installed capabilities
+- [x] Test both adapters, fail-closed responses and offline access
+- [x] Verify the packaged flow and update the documentation
+- [ ] Test planning with fresh live credentials after appropriate approval

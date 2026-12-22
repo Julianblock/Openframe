@@ -13,3 +13,5 @@ Run `node scripts/first-movie.mjs` after building to test the beginner lesson an
 Run `node scripts/shot-test.mjs` after building for native file drops, the in-editor motion and voice path, and dissolve export. The test uses generated tones and sample art, blocks outbound provider fetches and exercises a temporary project. With OPENFRAME_SCREENSHOTS=1 it also refreshes the photo, transition and in-editor timing images.
 
 Run `node scripts/create.mjs` after building for the skit, documentary and song paths. It captures the creation guide with OPENFRAME_SCREENSHOTS=1. Regenerate the sky texture with `node scripts/sky.mjs` using system FFmpeg.
+
+Run `node scripts/planning.mjs` after building. The harness uses a synthetic credential and intercepts outbound planning requests. Keep the mock label on its screenshot. No API keys should be set in the test environment.

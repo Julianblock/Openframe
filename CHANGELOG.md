@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — local preview
+
+- Start with OpenAI, Gemini or an explicit offline choice. Remember the choice and keep the editor accessible.
+- Added structured creative questions and shot descriptions with separate opt-in text estimates, response validation and local cost totals.
+- Resolve model, key and media needs locally. Review tasks to finish in Studio and switch to compatible alternatives.
+- Mocked both text integrations. No production credentials, billing or real model output were tested.
+
 ## 0.5.0 — local preview
 
 - Start from a sentence or a song. Answer questions tailored to 13 formats, skip to defaults or rewrite the planned shots.
