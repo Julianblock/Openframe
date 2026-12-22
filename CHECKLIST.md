@@ -35,8 +35,8 @@ Checkmarks track working slices. See ROADMAP.md for detailed gaps and verificati
 
 ## Guided creation
 
-- [ ] Start with one question and tailor the conversation to the chosen format
-- [ ] Turn one idea and an optional soundtrack into a timed shot list
-- [ ] Render a free illustrated draft and offer approved AI generation from the same brief
-- [ ] Preview, save or enter the editor without requiring editor setup
-- [ ] Test packaged flows and update the illustrated guide
+- [x] Start with one question and tailor the conversation to the chosen format
+- [x] Turn one idea and an optional soundtrack into a timed shot list
+- [x] Render a free illustrated draft and offer approved AI generation from the same brief
+- [x] Preview, save or enter the editor without requiring editor setup
+- [x] Test packaged flows and update the illustrated guide

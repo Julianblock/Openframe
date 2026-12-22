@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — local preview
+
+- Start from a sentence or a song. Answer questions tailored to 13 formats, skip to defaults or rewrite the planned shots.
+- Preview an illustrated cut for free. Assemble a synthetic score or use an imported recording, watch the result and save an MP4 or open its timeline.
+- Compare supported AI still and video options with a total estimate. Native approval covers a single run. Cloud paths were tested with fixtures.
+- Added a collapsible sidebar, recent projects, an original coastal scene, drifting daylight and a shortcut back from Studio.
+
 ## 0.4.0 — local preview
 
 - Drop pictures into the timeline, type directions, review a price and place a returned video from the same editor. Added Veo Fast image requests on fal.ai and six Runway image models with offline contract tests.
