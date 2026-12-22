@@ -11,7 +11,7 @@ import type { Queue } from '../providers/queue.js'
 import { ff, ingest, input, probe } from './files.js'
 import { render, defaults, dimensions } from './render.js'
 import { illustrate } from './illustration.js'
-import { score } from './demo.js'
+import { pulse } from './pulse.js'
 
 export async function checkSong(path: string) {
   const song = await probe(path)
@@ -71,7 +71,7 @@ export async function produce(
     if (b.audio !== 'silent') {
       const sample = b.audio === 'score',
         path = sample ? join(dir, 'score.wav') : song!
-      if (sample) await score(path, b.seconds)
+      if (sample) await pulse(path, b.seconds, signal)
       sound = await ingest(
         db,
         p.id,
@@ -84,7 +84,7 @@ export async function produce(
       )
       if (Math.abs(sound.duration - ms) > 1) throw Error('Audio changed. Please attach it again.')
       p.beats = detect(sound.wave)
-      p.clips.push({ ...placement(p.tracks[2].id, 0, ms, sound.id), fadeOut: sample ? 500 : 0 })
+      p.clips.push(placement(p.tracks[2].id, 0, ms, sound.id))
     }
     const cuts = plan(b, sound?.wave)
     p.scenes[0].shots = cuts.map((c) => ({ ...newShot(c.prompt), title: c.title, seconds: c.length / 1000 }))
@@ -147,6 +147,9 @@ export async function produce(
           '-i',
           list,
           ...(sound ? input(db.path(p.id, sound.id)) : []),
+          '-map',
+          '0:v:0',
+          ...(sound ? ['-map', '1:a:0'] : []),
           '-c:v',
           'copy',
           '-c:a',
