@@ -14,3 +14,7 @@ Check `ffmpeg -version`, `ffprobe -version`, `ffmpeg -encoders`. H.264 with libx
 2. Run `npm run package` on each target OS. Artifacts are in release. The macOS ZIP is unsigned. Windows targets NSIS and Linux targets AppImage. The latter two builds still require native validation.
 3. Smoke test the packaged executable by setting OPENFRAME_BIN to its absolute path and running `node scripts/e2e.mjs`. The script uses a fresh data directory. Verify the demo, export, restore, permissions and offline startup on a clean machine.
 4. Before distributing, complete platform-specific license review, hardening, macOS signing and notarization, Windows signing, target testing and checksum generation. Current configuration disables publishing and Mac signing. No auto-update service is used.
+
+## Local timing check
+
+After building, run `node scripts/benchmark.mjs` to produce a three-minute offline music video in a temporary library. One Apple Silicon run took 69.4 seconds including the backing track, 30 illustrated skyline or landscape shots, their proxies, assembly, save and probe. The result was 180 seconds at 1280×720, 24 fps with audio. This is a single local observation while other tests ran. It does not predict inference throughput or provider turnaround.
