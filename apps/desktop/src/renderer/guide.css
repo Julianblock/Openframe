@@ -114,7 +114,7 @@
   inset: 0;
   z-index: -2;
   background: url("../../../../demo/headland.jpg") 58% 100% / 100% 95% no-repeat;
-  animation: seaLight 20s ease-in-out alternate infinite;
+
   transform-origin: center bottom;
 }
 .canvas:before {
@@ -133,11 +133,65 @@
 .canvas:not(.idea):before {
   background: linear-gradient(var(--surface) 5%, #faf7f0eb 50%, #faf7f01a 100%);
 }
-@keyframes seaLight {
-  to {
-    transform: scale(1.033);
-    filter: saturate(1.09);
+.skyDrift {
+  position: absolute;
+  inset: -6% -9% 27%;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(#000b 0%, #0007 39%, transparent 93%);
+  animation: skyTravel 24s ease-in-out alternate infinite;
+}
+.skyDrift::before,
+.skyDrift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffe089 url("../../../../demo/daybreak.jpg") center / cover;
+  background-blend-mode: screen;
+  animation: morning 22s ease-in-out infinite;
+}
+.skyDrift::after {
+  background-color: #7cd5c9;
+  animation-name: seaAir;
+}
+@keyframes skyTravel {
+  from {
+    transform: translateX(3%);
   }
+  to {
+    transform: translate(-3%, 1.5%) scale(1.06);
+  }
+}
+@keyframes morning {
+  0%,
+  10%,
+  90%,
+  100% {
+    opacity: 1;
+  }
+  34%,
+  66% {
+    opacity: 0;
+  }
+}
+@keyframes seaAir {
+  0%,
+  16%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
+:root[data-scheme="Daylight"] .composerTools .goGuide {
+  background: #121716;
+  box-shadow: 0 4px 9px #1b211c1c;
+}
+:root[data-scheme="Daylight"] .composerTools .goGuide:hover:not(:disabled) {
+  background: #153b36;
 }
 .guideContent {
   width: min(90%, 830px);
@@ -156,15 +210,15 @@
 }
 .guideContent h1 {
   font:
-    560 clamp(44px, 4.35vw, 74px) / 1.1 "Inter Variable",
+    640 clamp(44px, 4.35vw, 74px) / 1.1 "Inter Variable",
     sans-serif;
-  letter-spacing: -0.069em;
+  letter-spacing: -0.055em;
   margin: 0 0 clamp(28px, 4vh, 48px);
   color: #172220;
 }
 .promptBox,
 .guideSheet {
-  background: #fffefaef;
+  background: #fffefaed;
   border: 1px solid #493c272d;
   box-shadow:
     0 12px 36px #4630160d,
@@ -438,4 +492,16 @@
   .idea .guideContent {
     margin-bottom: 16vh;
   }
+}
+.firstSteps {
+  padding-left: 1.6em;
+  line-height: 1.6;
+  margin: 0;
+}
+.firstSteps li {
+  margin: 6px 0;
+}
+.firstSteps li::marker {
+  font-weight: 650;
+  color: var(--blue);
 }
