@@ -83,7 +83,18 @@ export const project = z.object({
         'runway/image/kling3.0_standard',
       ]),
       rows: z
-        .array(z.object({ shot: uid, start: ms, length: ms.min(1000).max(8000), sing: z.boolean() }))
+        .array(
+          z.object({
+            shot: uid,
+            clip: uid,
+            start: ms,
+            length: ms.min(1000).max(8000),
+            sing: z.boolean(),
+            motion: uid.optional(),
+            synced: uid.optional(),
+            reuse: uid.optional(),
+          }),
+        )
         .min(1)
         .max(200),
     })
