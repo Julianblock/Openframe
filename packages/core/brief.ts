@@ -301,7 +301,7 @@ export function plan(b: Brief, wave: number[] = []) {
     .split(/(?:\n|[.!?]\s+|,?\s+then\s+)/i)
     .map((x) => x.trim())
     .filter(Boolean)
-  const brief = [b.idea, ...Object.values(b.answers)].join('. ')
+  const brief = [b.format, b.idea, ...Object.values(b.answers)].join('. ')
   const angles = [
     'Wide establishing view',
     'Medium tracking shot',
@@ -314,7 +314,7 @@ export function plan(b: Brief, wave: number[] = []) {
     const title = beats[n === 1 ? 0 : Math.round((i * (beats.length - 1)) / (n - 1))]
     const line = lines[Math.min(lines.length - 1, Math.floor((i * lines.length) / n))] || b.idea
     const prompt =
-      b.edits?.[i] ||
+      b.edits?.[i] ??
       [
         brief.slice(0, 684),
         title,
