@@ -78,10 +78,10 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
   const g = guides[format || 'Something else']
   const recent = init.list.filter((x) => !x.archived).slice(0, 4)
   const question = g.questions.find((q) => !answers[q.key] && !q.known?.test(idea))
-  const shots = brief ? plan(brief) : []
+  const shots = brief && brief.seconds >= 2 ? plan(brief) : []
   const service = brief && brief.engine !== 'offline' ? model(brief.engine) : undefined
   const connected = !service || init.configured.includes(service.provider)
-  const ready = init.binaries.every(Boolean)
+  const ready = init.binaries.every(Boolean) && init.encoders.includes('libx264')
   useEffect(() => window.studio.onProduction(report), [])
   useEffect(() => {
     if (step === 'idea' || step === 'question') box.current?.focus()
@@ -170,6 +170,14 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
   }
   async function make() {
     if (!brief || making) return
+    if (!ready) {
+      dialog('Setup')
+      return
+    }
+    if (brief.edits?.some((x) => !x.trim())) {
+      warn('Fill in every shot description first.')
+      return
+    }
     if (!connected) {
       keys(service?.provider)
       return
@@ -312,6 +320,7 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
         }}
       >
         <div className="headland" />
+        <div className="skyDrift" aria-hidden="true" />
         {stack.length > 0 && !making && step !== 'done' && (
           <button type="button" className="backGuide" disabled={loading} onClick={back}>
             <ArrowLeft />
@@ -446,7 +455,7 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
             <div className="guideSheet">
               <h2>Here’s the plan</h2>
               <p className="planIdea">{idea}</p>
-              <p>{Object.values(brief.answers).join(' · ')}</p>
+              {Object.keys(brief.answers).length > 0 && <p>{Object.values(brief.answers).join(' · ')}</p>}
               <div className="reviewFields">
                 <label>
                   Length in seconds
@@ -515,7 +524,8 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
                 <>
                   <p>
                     {service
-                      ? service.unit +
+                      ? (shots[0].seconds ? shots.length + ' × ' + shots[0].seconds + ' s · ' : '') +
+                        service.unit +
                         ' · ' +
                         money(quote(brief).cost) +
                         ' total estimate. Only shot descriptions are sent. You’ll confirm before spending.'
@@ -533,11 +543,13 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
                           <textarea
                             rows={3}
                             maxLength={900}
-                            value={shot.prompt}
+                            value={brief.edits?.[i] ?? shot.prompt}
                             onChange={(e) =>
                               change({
                                 ...brief,
-                                edits: shots.map((x, j) => (i === j ? e.target.value : x.prompt)),
+                                edits: shots.map((x, j) =>
+                                  i === j ? e.target.value : (brief.edits?.[j] ?? x.prompt),
+                                ),
                               })
                             }
                           />
@@ -578,7 +590,21 @@ export function Guide({ init, open, dialog, keys, photo, refresh }: Props) {
           )}
           {movie && step === 'done' && (
             <div className="guideSheet finished">
-              <h2>Your first cut</h2>
+              <div className="row spread">
+                <h2>Your first cut</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    go('review')
+                    report(undefined)
+                    save('')
+                    finish(undefined)
+                  }}
+                >
+                  <ArrowLeft />
+                  Change plan
+                </button>
+              </div>
               <video controls playsInline src={'studio://' + movie.key + '/' + movie.asset + '/proxy.mp4'} />
               <div className="composerTools">
                 <button type="button" onClick={reset}>
